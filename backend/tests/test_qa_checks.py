@@ -267,3 +267,32 @@ class FrontendRunnerTests(unittest.TestCase):
         )
         with self.assertRaisesRegex(ValueError, "Test did not pass: .*regresses"):
             frontend_runner.passed_test_ids(report, self.root)
+
+
+class GitHubTemplateTests(unittest.TestCase):
+    def test_github_templates_include_required_sections(self):
+        github_dir = SCRIPTS.parent / ".github"
+        pr_template = (github_dir / "pull_request_template.md").read_text(encoding="utf-8")
+        for heading in ("## 对应 Issue", "## 本次修改", "## 验证方式", "## 尚存问题"):
+            self.assertIn(heading, pr_template)
+        self.assertIn("Closes #", pr_template)
+
+        issue_dir = github_dir / "ISSUE_TEMPLATE"
+        task_template = (issue_dir / "task.md").read_text(encoding="utf-8")
+        for heading in ("## 任务描述", "## 背景 / 原因", "## 验收标准", "## 负责人", "## 优先级"):
+            self.assertIn(heading, task_template)
+
+        bug_template = (issue_dir / "bug.md").read_text(encoding="utf-8")
+        for heading in (
+            "## Bug 描述",
+            "## 复现步骤",
+            "## 实际结果",
+            "## 期望结果",
+            "## 严重程度",
+            "## 环境",
+        ):
+            self.assertIn(heading, bug_template)
+        self.assertIn("labels: 'bug'", bug_template)
+
+        config = (issue_dir / "config.yml").read_text(encoding="utf-8")
+        self.assertIn("blank_issues_enabled: true", config)
