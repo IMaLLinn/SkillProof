@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { getCatalog, type Catalog, type User } from '../../api'
 import '../../styles/jobs.css'
+import { RoleReference } from '../../components/reports/RoleReference'
 
 type JobSelectionPageProps = {
   user: User
@@ -25,6 +26,7 @@ export default function JobSelectionPage({
   const [error, setError] = useState('')
   const [retryCount, setRetryCount] = useState(0)
   const [isSelecting, setIsSelecting] = useState(false)
+  const [referenceRole, setReferenceRole] = useState<string | null>(null)
 
   useEffect(() => {
     const controller = new AbortController()
@@ -120,6 +122,9 @@ export default function JobSelectionPage({
                   <p role="status">已选择：{selectedRole.name}</p>
                   <p>{selectedRole.description}</p>
                   <h3>六维能力与知识点</h3>
+                  <button type="button" aria-expanded={referenceRole === selectedRole.id}
+                    onClick={() => setReferenceRole(referenceRole === selectedRole.id ? null : selectedRole.id)}>查看六维参考</button>
+                  {referenceRole === selectedRole.id && <RoleReference key={selectedRole.id} roleId={selectedRole.id} />}
                   {catalog.dimensions.length === 0 && <p>暂无能力维度数据。</p>}
                   <dl className="job-dimensions">
                     {catalog.dimensions.map((dimension) => {

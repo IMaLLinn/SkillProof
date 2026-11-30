@@ -19,6 +19,26 @@ class PopulationTests(unittest.TestCase):
         self.assertEqual(response.status_code, 200, response.text)
         return response.json()
 
+    def test_role_presets_zero_samples_and_first_sample(self):
+        from app.role_baselines import ROLE_BASELINES
+        with closing(connect(self.settings)) as con:
+            con.execute('DELETE FROM attempts')
+        vectors = []
+        for role, preset in ROLE_BASELINES.items():
+            data = self.population(role)
+            self.assertEqual((data['sampleCount'], data['source'], data['weight']), (0, 'preset', 0))
+            self.assertEqual(data['vector'], preset)
+            self.assertEqual(set(preset), set(DIMENSION_IDS))
+            self.assertTrue(all(0 <= value <= 100 for value in preset.values()))
+            vectors.append(tuple(preset.values()))
+        self.assertEqual(len(set(vectors)), 4)
+        self.insert_attempt('first', 'submitted', dump(self.report))
+        self.update_scores('first', 20)
+        data = self.population()
+        self.assertEqual((data['sampleCount'], data['source']), (1, 'samples'))
+        self.assertEqual(data['vector'], dict.fromkeys(DIMENSION_IDS, 20))
+        self.assertEqual(self.population('frontend')['vector'], ROLE_BASELINES['frontend'])
+
     def update_scores(self, attempt_id, score):
         with closing(connect(self.settings)) as con:
             report = json.loads(con.execute('SELECT report_json FROM attempts WHERE id=?', (attempt_id,)).fetchone()[0])

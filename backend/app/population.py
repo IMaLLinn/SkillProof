@@ -7,6 +7,7 @@ from pydantic import BaseModel, ConfigDict, Field, field_validator
 
 from .catalog import DIMENSION_IDS, ROLE_MAP
 from .db import dump, now_iso, transaction
+from .role_baselines import ROLE_BASELINES
 from .security import get_db, require_admin, require_user
 
 router = APIRouter(prefix="/api", tags=["population"])
@@ -51,7 +52,7 @@ def refresh_population(con, role_id):
     if role_id not in ROLE_MAP:
         raise HTTPException(404, "岗位不存在")
     config = con.execute("SELECT * FROM population_config WHERE role_id=?", (role_id,)).fetchone()
-    preset = json.loads(config["preset_json"]) if config else dict.fromkeys(DIMENSION_IDS, 50)
+    preset = json.loads(config["preset_json"]) if config else ROLE_BASELINES[role_id].copy()
     weight = config["weight"] if config else 0
     current = {}
     rows = con.execute(
