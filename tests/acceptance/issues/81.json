@@ -1,0 +1,8 @@
+{
+  "required_tests": [
+    "test_assessments.AssessmentTests.test_same_role_resumes_existing_attempt",
+    "test_assessment_acceptance.AssessmentAcceptanceTests.test_saved_draft_survives_rejected_submission_and_completes_with_correct_report",
+    "frontend/tests/AppJobs.test.tsx > App job selection > shows the selected role details and sends the chosen role, with creation errors cleared on switch",
+    "frontend/tests/integration/apiIntegration.test.ts > API integration > creates and reports each open role with the released question bank"
+  ]
+}
