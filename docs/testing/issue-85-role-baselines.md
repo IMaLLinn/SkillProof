@@ -15,4 +15,22 @@
 
 选岗页选择岗位后点击“查看六维参考”，显示接口返回的六维明细、来源与实测样本数；切换岗位时旧参考不显示。加载失败可重试。
 
-自动化覆盖四岗位零样本、首个有效结果、岗位隔离，及已有管理员覆盖/加权测试。浏览器截图与全套 CI 状态需随交付验证补充。
+## 验收记录（2026-11-30）
+
+代码版本 `6a1ec8c`，Windows Chromium 无界面浏览器，桌面 1280×1000、手机 390×900。全新隔离 SQLite，浏览器注册专用测试账号，经真实 HTTP 完成选岗与交卷；未修改现有演示库。截图中的首次测评分数为测试账号选择每题首选项得到的功能验收结果，不作为用户调查数据。
+
+- 四岗位选岗后均可打开入口，显示各自预设与实测样本 0，页面六维与接口分值表一致。
+- 后端创建测评、保存全部答案并提交后，样本数变为 1、source 为 samples、weight 为 0，六维逐项等于该次报告。其他岗位的零样本隔离及管理员配置优先由专项后端测试验证。
+- 手机页面内容宽度 390px，与视口一致，无横向溢出。
+- 后端 196 项测试、Ruff、前端 lint/build、前端 89 项测试、真实前后端集成 6 项通过。
+- 初始提交的四项 CI 全部成功：[运行记录](https://github.com/SkillProof-Team/SkillProof/actions/runs/46428916616)。截图与本记录补交后的最终 CI 以 PR 检查结果为准。
+
+证据：
+
+- [后端零样本](../verification/85-role-baselines/zero-backend.png)
+- [前端零样本](../verification/85-role-baselines/zero-frontend.png)
+- [算法零样本](../verification/85-role-baselines/zero-algorithm.png)
+- [测试开发零样本](../verification/85-role-baselines/zero-qa.png)
+- [首次提交后](../verification/85-role-baselines/first-backend.png)
+- [手机首次提交后](../verification/85-role-baselines/mobile-first-backend.png)
+- [接口聚合结果及视口测量](../verification/85-role-baselines/observations.json)
