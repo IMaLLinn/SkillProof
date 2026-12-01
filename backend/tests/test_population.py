@@ -26,7 +26,7 @@ class PopulationTests(unittest.TestCase):
         vectors = []
         for role, preset in ROLE_BASELINES.items():
             data = self.population(role)
-            self.assertEqual((data['sampleCount'], data['source'], data['weight']), (0, 'preset', 0))
+            self.assertEqual((data['sampleCount'], data['source'], data['weight']), (0, 'preset', 10))
             self.assertEqual(data['vector'], preset)
             self.assertEqual(set(preset), set(DIMENSION_IDS))
             self.assertTrue(all(0 <= value <= 100 for value in preset.values()))
@@ -35,8 +35,11 @@ class PopulationTests(unittest.TestCase):
         self.insert_attempt('first', 'submitted', dump(self.report))
         self.update_scores('first', 20)
         data = self.population()
-        self.assertEqual((data['sampleCount'], data['source']), (1, 'samples'))
-        self.assertEqual(data['vector'], dict.fromkeys(DIMENSION_IDS, 20))
+        self.assertEqual((data['sampleCount'], data['source']), (1, 'weighted'))
+        for dimension in DIMENSION_IDS:
+            self.assertAlmostEqual(data['vector'][dimension], (10 * ROLE_BASELINES['backend'][dimension] + 20) / 11)
+        self.update_scores('first', 40)
+        self.assertAlmostEqual(self.population()['vector']['programming'], 71.81818181818181)
         self.assertEqual(self.population('frontend')['vector'], ROLE_BASELINES['frontend'])
 
     def update_scores(self, attempt_id, score):
@@ -74,6 +77,7 @@ class PopulationTests(unittest.TestCase):
         self.assertEqual(set(data), {'roleId','sampleCount','vector','preset','weight','source','updatedAt'})
 
     def test_auth_validation_and_sample_only_mean(self):
+        self.set_zero_weight()
         self.update_scores('attempt-1', 25)
         self.assertEqual(self.population()['source'], 'samples')
         self.assertEqual(self.population()['vector'], dict.fromkeys(DIMENSION_IDS, 25))
@@ -90,6 +94,7 @@ class PopulationTests(unittest.TestCase):
         self.assertEqual(self.client.get('/api/roles/backend/population').status_code, 401)
 
     def test_second_user_counts_once_and_mean_is_per_user(self):
+        self.set_zero_weight()
         from fastapi.testclient import TestClient
         self.update_scores('attempt-1', 20)
         owner = self.auth
@@ -103,3 +108,8 @@ class PopulationTests(unittest.TestCase):
         self.assertEqual(data['vector'], dict.fromkeys(DIMENSION_IDS, 50))
         with closing(connect(self.settings)) as con:
             self.assertEqual(con.execute('SELECT COUNT(*) FROM population_vectors').fetchone()[0], 2)
+
+    def set_zero_weight(self):
+        with closing(connect(self.settings)) as con:
+            con.execute('INSERT OR REPLACE INTO population_config VALUES(?,?,?)',
+                        ('backend', dump(dict.fromkeys(DIMENSION_IDS, 50)), 0))

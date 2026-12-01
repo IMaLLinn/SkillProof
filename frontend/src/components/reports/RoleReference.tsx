@@ -31,8 +31,8 @@ export function RoleReference({ roleId }: { roleId: string }) {
       : !data ? <p role="status">正在加载岗位参考…</p> : <>
         <h3>{data.source === 'preset' ? '岗位预设参考' : '同岗位群体参考'}</h3>
         <p>实测样本 {data.sampleCount}（每账号仅计最新有效结果）</p>
-        <p>{data.source === 'preset' ? '团队暂定参考，用于演示和自查，非实测均值或岗位胜任标准。'
-          : data.source === 'weighted' ? `含管理员预设的加权参考，虚拟样本权重 ${data.weight}。` : '按有效测评记录计算的六维均值。'}</p>
+        <p>{data.source === 'preset' ? `团队暂定参考，用于演示和自查，非实测均值或岗位胜任标准。虚拟样本权重 ${data.weight}，不计入实测样本数。`
+          : data.source === 'weighted' ? `预设与实测结果的加权参考，虚拟样本权重 ${data.weight}，不计入实测样本数。` : '按有效测评记录计算的六维均值。'}</p>
         <dl>{DIMENSION_ORDER.map((id, i) => <div key={id}><dt>{names[i]}</dt><dd>{scoreText(data.vector[id])} / 100</dd></div>)}</dl>
       </>}
   </section>

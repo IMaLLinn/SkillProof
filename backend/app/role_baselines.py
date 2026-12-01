@@ -1,6 +1,8 @@
 """Team-authored demonstration references, not measured occupational standards."""
 from .catalog import DIMENSION_IDS
 
+DEFAULT_BASELINE_WEIGHT = 10
+
 ROLE_BASELINES = {
     role: dict(zip(DIMENSION_IDS, scores, strict=True))
     for role, scores in {
