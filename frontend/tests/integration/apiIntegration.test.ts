@@ -13,6 +13,7 @@ import {
   setCsrfToken,
   submitAttempt,
 } from '../../src/api'
+import { fetchAttemptReview } from '../../src/lib/attemptReview'
 import { fetchHistory } from '../../src/lib/historyApi'
 import { buildComparison } from '../../src/lib/historyUtils'
 import { fetchRecommendations, fetchReport } from '../../src/lib/reportApi'
@@ -128,6 +129,28 @@ afterEach(() => {
 })
 
 describe('API integration', () => {
+  it('opens a submitted history report with the original ordered answers and verdicts', async () => {
+    installLiveBrowserFetch(requireApiBase())
+    const email = `review-${crypto.randomUUID().slice(0, 8)}@example.invalid`
+    const registered = await registerUser(email, '回看集成测试', 'IntegrationPass123!')
+    setCsrfToken(registered.csrfToken)
+    const { reloaded, saved } = await completeAttempt()
+    const history = await fetchHistory()
+    expect(history.ok).toBe(true)
+    if (!history.ok) throw new Error('History is unavailable')
+    expect(history.items[0].reportId).toBe(reloaded.id)
+    const report = await fetchReport(reloaded.id)
+    const review = await fetchAttemptReview(reloaded.id)
+    expect(report.ok).toBe(true)
+    if (!report.ok) throw new Error('Submitted report is unavailable')
+    expect(review.id).toBe(reloaded.id)
+    expect(review.questions.map((question) => question.id)).toEqual(reloaded.questions.map((question) => question.id))
+    expect(review.questions.map((question) => question.selected)).toEqual(reloaded.questions.map(({ id }) => saved.answers[id]))
+    expect(review.questions.filter((question) => !question.isCorrect)).toHaveLength(
+      report.report.questionCount - report.report.correctCount,
+    )
+  })
+
   it('collects wrong answers, practices and restores mastery without changing the report', async () => {
     installLiveBrowserFetch(requireApiBase())
     const email = `wrongbook-${crypto.randomUUID().slice(0, 8)}@example.invalid`

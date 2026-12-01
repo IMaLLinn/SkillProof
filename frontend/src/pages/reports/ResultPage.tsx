@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { AttemptReview } from '../../components/reports/AttemptReview'
 import { PopulationComparison } from '../../components/reports/PopulationComparison'
 import { DimensionBars } from '../../components/reports/DimensionBars'
 import { LearningRecommendations } from '../../components/reports/LearningRecommendations'
@@ -154,6 +155,8 @@ export function ResultPage({ attemptId, onOpenHistory, onOpenWrongbook }: Result
       <p className="result-notice">
         本页只描述本次抽取题目的作答表现，不代表完整工程能力、岗位胜任力或就业概率。
       </p>
+
+      <AttemptReview key={attemptId} attemptId={attemptId} />
 
       <section className="result-section" aria-labelledby="result-charts-title">
         <h2 className="result-section__title" id="result-charts-title">

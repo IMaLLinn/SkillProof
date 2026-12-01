@@ -1,0 +1,157 @@
+.attempt-review {
+  border: 1px solid var(--result-border);
+  border-radius: 12px;
+  background: var(--result-surface);
+}
+
+.attempt-review__heading {
+  margin: 0;
+  font-size: 18px;
+}
+
+.attempt-review__toggle {
+  display: flex;
+  width: 100%;
+  min-height: 48px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 16px;
+  border: 0;
+  border-radius: 11px;
+  background: transparent;
+  color: var(--result-accent);
+  text-align: left;
+  cursor: pointer;
+}
+
+.attempt-review__toggle:hover {
+  background: var(--result-surface-soft);
+}
+
+.attempt-review__chevron {
+  width: 9px;
+  height: 9px;
+  flex: none;
+  border-right: 2px solid currentColor;
+  border-bottom: 2px solid currentColor;
+  transform: translateY(-2px) rotate(45deg);
+}
+
+.attempt-review__toggle[aria-expanded='true'] .attempt-review__chevron {
+  transform: translateY(2px) rotate(225deg);
+}
+
+.attempt-review__panel {
+  padding: 0 16px 16px;
+}
+
+.attempt-review__toolbar,
+.attempt-review__filters,
+.attempt-review__meta,
+.attempt-review__marks {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.attempt-review__toolbar,
+.attempt-review__meta {
+  justify-content: space-between;
+  color: var(--result-muted);
+  font-size: 14px;
+}
+
+.attempt-review__toolbar {
+  margin-bottom: 12px;
+}
+
+.attempt-review__toolbar p,
+.attempt-review__explanation p {
+  margin: 0;
+}
+
+.attempt-review__filters button {
+  min-height: 44px;
+  padding: 6px 12px;
+  border: 1px solid var(--result-border);
+  border-radius: 8px;
+  background: var(--result-surface);
+  color: var(--result-text);
+  cursor: pointer;
+}
+
+.attempt-review__filters button:hover,
+.attempt-review__filters button[aria-pressed='true'] {
+  border-color: var(--result-accent);
+  background: var(--result-accent-soft);
+  color: var(--result-accent);
+}
+
+.attempt-review__questions,
+.attempt-review__options {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.attempt-review__card {
+  padding: 14px;
+  border: 1px solid var(--result-border);
+  border-radius: 10px;
+  overflow-wrap: anywhere;
+}
+
+.attempt-review__verdict {
+  color: #a12633;
+}
+
+.attempt-review__verdict[data-correct='true'] {
+  color: #17603b;
+}
+
+.attempt-review__card h3 {
+  margin: 6px 0 10px;
+  font-size: 16px;
+  white-space: pre-wrap;
+}
+
+.attempt-review__options li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 8px;
+  padding: 6px 10px;
+  border-radius: 6px;
+  background: var(--result-surface-soft);
+}
+
+.attempt-review__option-id,
+.attempt-review__marks {
+  color: var(--result-muted);
+}
+
+.attempt-review__option-text {
+  min-width: 0;
+  white-space: pre-wrap;
+}
+
+.attempt-review__marks {
+  font-size: 13px;
+}
+
+.attempt-review__marks strong {
+  color: #17603b;
+}
+
+.attempt-review__explanation {
+  margin-top: 10px;
+  font-size: 14px;
+}
+
+.attempt-review__explanation p {
+  white-space: pre-wrap;
+}
