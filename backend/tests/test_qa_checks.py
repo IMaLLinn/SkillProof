@@ -3,6 +3,7 @@
 import importlib.util
 import json
 import os
+import re
 import subprocess
 import sys
 import tempfile
@@ -296,3 +297,20 @@ class GitHubTemplateTests(unittest.TestCase):
 
         config = (issue_dir / "config.yml").read_text(encoding="utf-8")
         self.assertIn("blank_issues_enabled: true", config)
+
+
+class TestingDocsTests(unittest.TestCase):
+    def test_testing_readme_links_resolve(self):
+        docs_dir = SCRIPTS.parent / "docs" / "testing"
+        readme = (docs_dir / "README.md").read_text(encoding="utf-8")
+        links = re.findall(r"\[[^\]]+\]\(([^)#]+)\)", readme)
+        local_links = [
+            target for target in links if not target.startswith(("http://", "https://"))
+        ]
+        self.assertTrue(local_links)
+        for target in local_links:
+            with self.subTest(target=target):
+                self.assertTrue(
+                    (docs_dir / target).is_file(),
+                    f"Broken link in docs/testing/README.md: {target}",
+                )

@@ -1,0 +1,5 @@
+{
+  "required_tests": [
+    "test_qa_checks.TestingDocsTests.test_testing_readme_links_resolve"
+  ]
+}
