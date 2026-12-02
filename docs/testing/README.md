@@ -39,14 +39,24 @@ $env:PYTHONPATH = 'backend'
 |---|---|
 | `test_auth_catalog.py` | 注册、登录、会话、CSRF、输入边界及岗位能力树 |
 | `test_database.py` | 迁移、持久化、约束、事务及题库模型 |
+| `test_input_models.py` | 后端请求参数模型与非法输入校验 |
+| `test_request_guard.py` | ASGI 请求体大小限制与流式请求防护 |
 | `test_scoring.py` | 难度加权综合分、六维分数、多选判分及排序 |
 | `test_reports.py` | 本人报告查询、权限、异常响应及快照稳定性 |
-| `test_assessments.py` | 抽题、保存、提交、权限和重复请求 |
+| `test_recommendations.py` | 薄弱维度学习建议查询、权限与资源校验 |
+| `test_assessments.py` | 抽题、保存、提交、权限、多岗位和重复请求 |
 | `test_assessment_flow.py` | 默认题库、真实会话和评分下的完整测评流程 |
 | `test_answer_save_order.py` | 真实 HTTP 下延迟和并发保存的版本保护 |
+| `test_attempt_review.py` | 交卷后整卷回看接口、权限校验、题目快照与旧快照兼容 |
+| `test_wrongbook.py` | 错题收集、重练、掌握状态切换、隔离与快照保留 |
+| `test_population.py` | 同岗位群体参考统计、权重计算、权限与岗位隔离 |
 | `test_question_bank_sync.py` | 旧草稿升级、题库增改归档、版本冲突及快照保护 |
+| `test_question_bank_compatibility.py` | 正式题库加载、四岗位配额抽题、评分与升级兼容回归 |
 | `test_reset_local_db.py` | 本地重置确认、环境限制、备份和失败保护 |
-| `test_qa_checks.py` | CI 运行器及 Issue 必测清单检查逻辑 |
+| `test_account_acceptance.py` | 账号注册、登录、会话与目录验收流程 |
+| `test_assessment_acceptance.py` | 答题保存、不完整提交与报告验收流程 |
+| `test_scoring_acceptance.py` | 独立于题库的手算评分规则验收 |
+| `test_qa_checks.py` | CI 运行器、Issue 必测清单、GitHub 模板及测试文档链接检查 |
 | `test_coverage_report.py` | 分层覆盖率门禁、防回退与改动代码覆盖率提醒检查逻辑 |
 | `test_lint_checks.py` | Ruff 静态规范配置与检查执行逻辑 |
 
@@ -61,10 +71,19 @@ npm test
 
 | 测试文件 | 持续验证的行为 |
 |---|---|
+| `api.test.ts` | 通用 API 请求封装、CSRF 携带与异常映射 |
+| `authValidation.test.ts` | 登录与注册邮箱、密码等表单校验规则 |
+| `reportUtils.test.ts` | 薄弱维度筛选、并列排序与分数格式化工具 |
+| `reportApi.test.ts` | 报告与学习建议接口的数据校验与 401 处理 |
 | `historyUtils.test.ts` | 历史对比计算与限制 |
 | `historyApi.test.ts` | 历史接口数据校验 |
+| `AppJobs.test.tsx` | 选岗展示、切换与创建失败提示清理 |
+| `RoleReference.test.tsx` | 选岗页四岗位预设六维参考展示与加载重试 |
+| `AttemptReview.test.tsx` | 整卷回看接口校验、全题/错题切换与详情展示 |
 | `HistoryPage.test.tsx` | 历史页面展示与交互 |
 | `LearningRecommendations.test.tsx` | 学习建议展示与失败重试 |
+| `WrongbookPage.test.tsx` | 错题本筛选、重练、掌握状态切换与错误重试 |
+| `PopulationComparison.test.tsx` | 个人/群体对比切换、差值展示与加载重试 |
 
 前后端直连集成测试（在仓库根目录执行，自动启停临时 FastAPI 与临时 SQLite，直接调用前端真实 API 层）：
 
@@ -74,7 +93,7 @@ npm test
 
 | 测试文件 | 持续验证的行为 |
 |---|---|
-| `integration/apiIntegration.test.ts` | 真实接口下的目录、认证与 CSRF、测评全流程、报告与建议、历史对比 |
+| `integration/apiIntegration.test.ts` | 真实接口下的目录、认证与 CSRF、四岗位测评全流程、报告与建议、整卷回看、历史对比、错题本重练与群体参考 |
 
 ## 覆盖率标准与报告
 
@@ -129,7 +148,8 @@ CI 检查器需要工作流提供 PR 元数据、变更文件及本轮测试结�
 
 ## 人工验收与题库维护
 
-- 完整浏览器流程及异常场景按 [Alpha 测试计划](alpha-test-plan.md) 执行。
+- 完整浏览器流程及异常场景按 [Alpha 测试计划](alpha-test-plan.md) 执行，结果留档见 [Alpha 测试报告](alpha-test-report.md)。
 - 默认题库创建测评的检查方法见 [Issue #41 回归说明](issue-41-default-question-bank.md)。
 - 更新题目和清理本地测试数据见 [题库同步与本地重置](question-bank-sync.md)。
 - [题库人工复核记录](question-bank-review.md) 是发布题库的审核依据，应随题库维护。
+- Beta 阶段专项验证记录：[错题本验证记录](wrongbook.md)、[Issue #67 岗位群体参考](issue-67-population.md)、[Issue #68 新增题库兼容性验证](issue-68-question-bank-compatibility.md)、[Issue #85 四岗位预设参考](issue-85-role-baselines.md)。
