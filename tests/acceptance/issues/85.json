@@ -1,0 +1,7 @@
+{
+  "required_tests": [
+    "test_population.PopulationTests.test_role_presets_zero_samples_and_first_sample",
+    "test_population.PopulationTests.test_weighted_math_retake_changes_deletion_and_role_isolation",
+    "frontend/tests/RoleReference.test.tsx > shows zero measured samples separately from preset and retries errors"
+  ]
+}
