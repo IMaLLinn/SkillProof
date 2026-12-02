@@ -271,6 +271,31 @@ PR #25 同步调整现有前端和验收调用方；旧调用方缺少 `expected
 
 成功返回 200，结构同下方 Result 示例；测评转为 `submitted`。结果保存为快照，后续题库修改不得改变已提交结果。重复提交须返回原结果，不重新评分；状态、时间与报告须在同一事务内保存，接入示例见 [scoring.md](scoring.md)。
 
+### GET /api/attempts/{id}/review
+
+仅登录用户可回看本人已提交的测评。未登录返回 401，测评不存在或属于其他账号返回 404，本人测评尚未提交返回 409。
+
+成功返回 200，`questions` 按当次测评的原题序排列，内容来自保存的题目与答案快照。`selected` 和 `correct` 是选项 ID 数组，`isCorrect` 表示两组 ID 的集合完全相等。旧快照缺少解析时，`explanation` 为 `null`。下方仅展示一题。
+
+```json
+{
+  "id": "attempt-id",
+  "questions": [
+    {
+      "id": "database-01",
+      "dimension": "database",
+      "type": "multiple",
+      "stem": "哪些操作可以结束当前事务？",
+      "options": [{"id": "A", "text": "COMMIT"}, {"id": "B", "text": "ROLLBACK"}, {"id": "C", "text": "SELECT"}],
+      "selected": ["A"],
+      "correct": ["A", "B"],
+      "isCorrect": false,
+      "explanation": "COMMIT 提交事务，ROLLBACK 回滚事务。"
+    }
+  ]
+}
+```
+
 ### GET /api/reports/{id}
 
 需要登录，路径参数为测评ID，无请求体。成功返回200：

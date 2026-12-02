@@ -38,15 +38,17 @@ def owned_attempt(con, attempt_id: str, user_id: str):
     return row
 
 
-def attempt_view(row) -> dict:
+def question_view(question: dict) -> dict:
     # Construct nested allowlists; future internal metadata stays private.
-    questions = [
-        {
-            "id": q["id"], "dimension": q["dimension"], "type": q["type"], "stem": q["stem"],
-            "options": [{"id": option["id"], "text": option["text"]} for option in q["options"]],
-        }
-        for q in json.loads(row["questions_json"])
-    ]
+    return {
+        "id": question["id"], "dimension": question["dimension"],
+        "type": question["type"], "stem": question["stem"],
+        "options": [{"id": option["id"], "text": option["text"]} for option in question["options"]],
+    }
+
+
+def attempt_view(row) -> dict:
+    questions = [question_view(question) for question in json.loads(row["questions_json"])]
     answers = json.loads(row["answers_json"])
     return {
         "id": row["id"], "roleId": row["role_id"], "roleName": row["role_name"],
@@ -171,6 +173,25 @@ def list_attempt_history(
 @router.get("/attempts/{attempt_id}")
 def get_attempt(attempt_id: str, user_id: str = Depends(require_assessment_user), con=Depends(get_db)):
     return attempt_view(owned_attempt(con, attempt_id, user_id))
+
+
+@router.get("/attempts/{attempt_id}/review")
+def get_attempt_review(attempt_id: str, user_id: str = Depends(require_assessment_user), con=Depends(get_db)):
+    row = owned_attempt(con, attempt_id, user_id)
+    if row["status"] != "submitted":
+        raise HTTPException(409, "请提交测评后再回看作答")
+
+    answers = json.loads(row["answers_json"])
+    questions = []
+    for question in json.loads(row["questions_json"]):
+        selected = answers.get(question["id"], [])
+        correct = question["correct"]
+        questions.append({
+            **question_view(question),
+            "selected": selected, "correct": correct, "isCorrect": set(selected) == set(correct),
+            "explanation": question.get("explanation"),
+        })
+    return {"id": row["id"], "questions": questions}
 
 
 @router.put("/attempts/{attempt_id}/answers")
