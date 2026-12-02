@@ -1,0 +1,13 @@
+{
+  "required_tests": [
+    "test_attempt_review.AttemptReviewTests.test_reviews_submitted_questions_in_original_order_with_exact_set_grading",
+    "test_attempt_review.AttemptReviewTests.test_rejects_pending_review_and_keeps_draft_question_fields_private",
+    "test_attempt_review.AttemptReviewTests.test_rejects_other_accounts_and_unauthenticated_requests",
+    "test_attempt_review.AttemptReviewTests.test_history_review_survives_question_bank_updates",
+    "test_attempt_review.AttemptReviewTests.test_legacy_submitted_snapshot_may_lack_explanation",
+    "frontend/tests/AttemptReview.test.tsx > AttemptReview > loads on first expansion and filters wrong answers in original order",
+    "frontend/tests/AttemptReview.test.tsx > AttemptReview > can retry a failed request and shows an empty wrong-answer filter",
+    "frontend/tests/AttemptReview.test.tsx > AttemptReview > rejects responses with unusable question details",
+    "frontend/tests/integration/apiIntegration.test.ts > API integration > opens a submitted history report with the original ordered answers and verdicts"
+  ]
+}
