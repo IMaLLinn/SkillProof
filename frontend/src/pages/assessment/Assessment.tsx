@@ -10,12 +10,63 @@ type AssessmentProps = {
   registerNavigationGuard: (guard: (() => boolean) | null) => void
 }
 
+type SyncState = 'saved' | 'unsaved' | 'saving' | 'submitting' | 'failed' | 'submitted'
+
 function sameAnswers(questions: Question[], left: Answers, right: Answers) {
   return questions.every((question) => {
     const a = left[question.id] ?? []
     const b = right[question.id] ?? []
     return a.length === b.length && a.every((id) => b.includes(id))
   })
+}
+
+function SyncIcon({ state }: { state: SyncState }) {
+  const common = {
+    width: 16,
+    height: 16,
+    viewBox: '0 0 24 24',
+    fill: 'none',
+    stroke: 'currentColor',
+    strokeWidth: 1.75,
+    strokeLinecap: 'round' as const,
+    strokeLinejoin: 'round' as const,
+    'aria-hidden': true,
+  }
+
+  if (state === 'saving' || state === 'submitting') {
+    return (
+      <svg {...common} className="assessment-sync-icon is-spinning">
+        <path d="M21 12a9 9 0 1 1-6.219-8.56" />
+      </svg>
+    )
+  }
+
+  if (state === 'failed') {
+    return (
+      <svg {...common} className="assessment-sync-icon">
+        <path d="m2 2 20 20" />
+        <path d="M5.782 5.782A7 7 0 0 0 9 19h8.5a4.5 4.5 0 0 0 1.307-.193" />
+        <path d="M21.532 16.5A4.5 4.5 0 0 0 17.5 10h-1.79A7.008 7.008 0 0 0 10 5.07" />
+      </svg>
+    )
+  }
+
+  if (state === 'unsaved') {
+    return (
+      <svg {...common} className="assessment-sync-icon">
+        <path d="M12 13v8" />
+        <path d="M4 14.899A7 7 0 1 1 15.71 8h1.79a4.5 4.5 0 0 1 2.5 8.242" />
+        <path d="m8 17 4-4 4 4" />
+      </svg>
+    )
+  }
+
+  return (
+    <svg {...common} className="assessment-sync-icon is-check-in">
+      <path d="m17 15-5.5 5.5L9 18" />
+      <path d="M5 17.743A7 7 0 1 1 15.71 10h1.79a4.5 4.5 0 0 1 1.5 8.742" />
+    </svg>
+  )
 }
 
 function Assessment(props: AssessmentProps) {
@@ -42,10 +93,10 @@ function AssessmentContent({ attemptId, onResult, onBack, registerNavigationGuar
   const selected = question ? answers[question.id] ?? [] : []
   const answered = questions.filter((item) => (answers[item.id]?.length ?? 0) > 0).length
   const progress = total > 0 ? Math.round((answered / total) * 100) : 0
-  const saved = questions.filter((item) => (attempt?.answers[item.id]?.length ?? 0) > 0).length
   const changed = saveUnconfirmed || (attempt ? !sameAnswers(questions, answers, attempt.answers) : false)
   const submitted = attempt?.status === 'submitted'
   const busy = saving || submitting
+  const remaining = total - answered
 
   useEffect(() => {
     const controller = new AbortController()
@@ -212,144 +263,267 @@ function AssessmentContent({ attemptId, onResult, onBack, registerNavigationGuar
     }
   }
 
+  const syncState: SyncState = submitted
+    ? 'submitted'
+    : submitting ? 'submitting'
+    : saving ? 'saving'
+    : saveUnconfirmed ? 'failed'
+    : changed ? 'unsaved'
+    : 'saved'
+
+  const submitNote = submitted
+    ? '测评已提交，答案不可再修改。'
+    : submitting ? '正在保存答案并提交测评…'
+    : saving ? '正在保存答案…'
+    : question ? '提交前将自动保存答案'
+    : '题目加载完成后才可保存和提交。'
+
+  const saveDisabled = loading || !question || busy || submitted || !changed
+
   return (
-    <main className="assessment">
-      <header className="assessment-header">
-        <button type="button" disabled={busy} onClick={onBack}>返回岗位选择</button>
-        <h1>能力测评</h1>
-        <p>按题目提示选择答案，可通过题号检查和修改。</p>
-        {attempt && <p>当前岗位：{attempt.roleName}</p>}
+    <div className="assessment">
+      <header className="assessment-topbar">
+        <div className="assessment-topbar-inner">
+          <div className="assessment-topbar-left">
+            <button type="button" className="assessment-back-btn" disabled={busy} onClick={onBack}>
+              <span aria-hidden="true">←</span>
+              <span>返回岗位选择</span>
+            </button>
+            <span className="assessment-topbar-divider" aria-hidden="true" />
+            <div className="assessment-topbar-title-group">
+              <h1>能力测评</h1>
+              {attempt && <span className="assessment-role-pill">{attempt.roleName}</span>}
+            </div>
+          </div>
+
+          {!loading && question && (
+            <div className={`assessment-sync-status is-${syncState}`} aria-live="polite" key={syncState}>
+              <SyncIcon state={syncState} />
+              {syncState === 'failed' ? (
+                <span className="assessment-sync-text">
+                  保存失败
+                  <span className="assessment-sync-sep" aria-hidden="true">·</span>
+                  <button
+                    type="button"
+                    className="assessment-sync-retry"
+                    disabled={busy || submitted}
+                    onClick={save}
+                  >
+                    重新保存
+                  </button>
+                </span>
+              ) : (
+                <span className="assessment-sync-text">
+                  {syncState === 'submitted'
+                    ? '已提交测评'
+                    : syncState === 'submitting' ? '正在提交…'
+                    : syncState === 'saving' ? '正在保存…'
+                    : syncState === 'unsaved' ? '有修改尚未保存'
+                    : '已保存'}
+                </span>
+              )}
+            </div>
+          )}
+        </div>
       </header>
 
-      {error && <p className="assessment-error" role="alert">{error}</p>}
+      <main className="assessment-main">
+        <div className="assessment-container">
+          {error && (
+            <p className="assessment-error" role="alert">
+              {error}
+            </p>
+          )}
 
-      {loading ? (
-        <section className="assessment-panel assessment-empty" role="status">正在加载测评…</section>
-      ) : !question ? (
-        <section className="assessment-panel assessment-empty" role="status">
-          <h2>{error ? '测评加载失败' : attempt ? '暂无测评题目' : '尚未加载测评'}</h2>
-          <p>{attempt ? '接口未返回题目，暂时无法作答或提交。' : '请重试加载，或返回岗位选择。'}</p>
-          <button type="button" onClick={reload}>重新加载</button>
-        </section>
-      ) : (
-        <>
-          <section className="assessment-panel assessment-progress" aria-label="答题进度">
-            <div aria-live="polite">
-              <span>已作答 {answered} / {total} 题</span>
-              <span>{progress}%</span>
-            </div>
-            <progress aria-label="已作答题数" value={answered} max={total} />
-            <p>{saveUnconfirmed ? '保存结果尚未确认，请重新保存。' : `服务器已保存 ${saved} / ${total} 题；`}{changed ? '当前有未保存的修改，离开前请保存。' : '当前没有未保存的修改。'}</p>
-          </section>
-
-          <div className="assessment-layout">
-            <section className="assessment-panel assessment-question" aria-label="当前题目">
-              <div className="assessment-meta">
-                <span>第 {index + 1} / {total} 题</span>
-                <span>{question.type === 'single' ? '单选题' : '多选题'}</span>
-              </div>
-              <h2 className="assessment-title">{question.stem}</h2>
-              <fieldset className="assessment-options" key={question.id} disabled={busy || submitted}>
-                <legend>
-                  {question.type === 'single' ? '请选择一个选项' : '可选择多个选项'}
-                </legend>
-                {question.options.map((option) => (
-                  <label
-                    className={`assessment-option${selected.includes(option.id) ? ' selected' : ''}`}
-                    key={option.id}
-                  >
-                    <input
-                      type={question.type === 'single' ? 'radio' : 'checkbox'}
-                      name={`question-${question.id}`}
-                      value={option.id}
-                      checked={selected.includes(option.id)}
-                      onChange={() => chooseOption(option.id)}
-                    />
-                    <span>{option.text}</span>
-                  </label>
-                ))}
-              </fieldset>
-              <div className="assessment-actions">
-                <button
-                  type="button"
-                  disabled={busy || submitted || selected.length === 0}
-                  onClick={() => {
-                    if (pending.current) return
-                    setAnswers((prev) => ({ ...prev, [question.id]: [] }))
-                    setError('')
-                  }}
-                >
-                  清空本题
-                </button>
-              </div>
+          {loading ? (
+            <section className="assessment-panel assessment-empty" role="status">
+              正在加载测评…
             </section>
+          ) : !question ? (
+            <section className="assessment-panel assessment-empty" role="status">
+              <h2>{error ? '测评加载失败' : attempt ? '暂无测评题目' : '尚未加载测评'}</h2>
+              <p>{attempt ? '接口未返回题目，暂时无法作答或提交。' : '请重试加载，或返回岗位选择。'}</p>
+              <button type="button" className="assessment-btn-primary" onClick={reload}>重新加载</button>
+            </section>
+          ) : (
+            <div className="assessment-layout">
+              <section className="assessment-panel assessment-question" aria-label="当前题目">
+                <div className="assessment-question-head">
+                  <div className="assessment-meta">
+                    <span className="assessment-question-index">
+                      第 {index + 1} <span>/ {total} 题</span>
+                    </span>
+                    <span className={`assessment-type-badge ${question.type === 'single' ? 'is-single' : 'is-multiple'}`}>
+                      {question.type === 'single' ? '单选题' : '多选题'}
+                    </span>
+                  </div>
+                  <button
+                    type="button"
+                    className="assessment-btn-ghost"
+                    disabled={busy || submitted || selected.length === 0}
+                    onClick={() => {
+                      if (pending.current) return
+                      setAnswers((prev) => ({ ...prev, [question.id]: [] }))
+                      setError('')
+                    }}
+                  >
+                    清空本题
+                  </button>
+                </div>
 
-            <aside className="assessment-panel assessment-card" aria-label="答题卡">
-              <h2>答题卡</h2>
-              <nav className="assessment-numbers" aria-label="题号导航">
-                {questions.map((item, position) => {
-                  const done = (answers[item.id]?.length ?? 0) > 0
+                <h2 className="assessment-title">{question.stem}</h2>
 
-                  return (
+                <fieldset className="assessment-options" key={question.id} disabled={busy || submitted}>
+                  <legend>
+                    {question.type === 'single' ? '请选择一个选项' : '可选择多个选项'}
+                  </legend>
+                  {question.options.map((option) => {
+                    const isSelected = selected.includes(option.id)
+                    const isDisabled = busy || submitted
+                    return (
+                      <label
+                        className={`assessment-option${isSelected ? ' selected' : ''}${isDisabled ? ' disabled' : ''}`}
+                        key={option.id}
+                      >
+                        <input
+                          type={question.type === 'single' ? 'radio' : 'checkbox'}
+                          name={`question-${question.id}`}
+                          value={option.id}
+                          checked={isSelected}
+                          onChange={() => chooseOption(option.id)}
+                        />
+                        <span>{option.text}</span>
+                      </label>
+                    )
+                  })}
+                </fieldset>
+
+                <div className="assessment-nav-actions">
+                  <button
+                    type="button"
+                    className="assessment-btn-nav"
+                    disabled={loading || !question || index === 0}
+                    onClick={() => setCurrent(index - 1)}
+                  >
+                    上一题
+                  </button>
+                  <button
+                    type="button"
+                    className="assessment-btn-nav"
+                    disabled={loading || !question || index === total - 1}
+                    onClick={() => setCurrent(index + 1)}
+                  >
+                    下一题
+                  </button>
+                </div>
+              </section>
+
+              <aside className="assessment-sidebar" aria-label="答题进度与答题卡">
+                <section className="assessment-panel assessment-progress" aria-label="答题进度">
+                  <div className="assessment-progress-head" aria-live="polite">
+                    <span className="assessment-side-title">答题进度</span>
+                    <span className="assessment-progress-value">{progress}%</span>
+                  </div>
+                  <progress aria-label="已作答题数" value={answered} max={total} />
+                  <div className="assessment-progress-counts">
+                    <span>已答 {answered} 题</span>
+                    <span>未答 {remaining} 题</span>
+                  </div>
+                </section>
+
+                <section className="assessment-panel assessment-card" aria-label="答题卡">
+                  <div className="assessment-card-head">
+                    <h2>答题卡</h2>
+                    <span className="assessment-card-remain">
+                      {remaining === 0 ? '已全部作答' : `共 ${total} 题`}
+                    </span>
+                  </div>
+
+                  <nav className="assessment-numbers" aria-label="题号导航">
+                    {questions.map((item, position) => {
+                      const done = (answers[item.id]?.length ?? 0) > 0
+
+                      return (
+                        <button
+                          type="button"
+                          key={item.id}
+                          className={`${done ? 'answered' : ''}${position === index ? ' current' : ''}`}
+                          aria-label={`第 ${position + 1} 题，${done ? '已作答' : '未作答'}`}
+                          aria-current={position === index ? 'step' : undefined}
+                          onClick={() => setCurrent(position)}
+                        >
+                          {position + 1}
+                        </button>
+                      )
+                    })}
+                  </nav>
+
+                  <div className="assessment-legend" aria-hidden="true">
+                    <span className="assessment-legend-item">
+                      <span className="assessment-legend-swatch is-unanswered" />
+                      未答
+                    </span>
+                    <span className="assessment-legend-item">
+                      <span className="assessment-legend-swatch is-answered" />
+                      已答
+                    </span>
+                    <span className="assessment-legend-item">
+                      <span className="assessment-legend-swatch is-current" />
+                      当前题
+                    </span>
+                  </div>
+
+                  <div className="assessment-submit-area" aria-label="提交测评">
                     <button
                       type="button"
-                      key={item.id}
-                      className={`${done ? 'answered' : ''}${position === index ? ' current' : ''}`}
-                      aria-label={`第 ${position + 1} 题，${done ? '已作答' : '未作答'}`}
-                      aria-current={position === index ? 'step' : undefined}
-                      onClick={() => setCurrent(position)}
+                      className="assessment-btn-save"
+                      disabled={saveDisabled}
+                      onClick={save}
+                      aria-describedby="assessment-submit-note"
                     >
-                      {position + 1}
+                      {saving ? (
+                        '保存中…'
+                      ) : !changed && !submitted ? (
+                        <span className="assessment-btn-saved-label">
+                          <svg
+                            width="15"
+                            height="15"
+                            viewBox="0 0 24 24"
+                            fill="none"
+                            stroke="currentColor"
+                            strokeWidth="2"
+                            strokeLinecap="round"
+                            strokeLinejoin="round"
+                            aria-hidden="true"
+                          >
+                            <path d="M20 6 9 17l-5-5" />
+                          </svg>
+                          已保存
+                        </span>
+                      ) : (
+                        '保存答案'
+                      )}
                     </button>
-                  )
-                })}
-              </nav>
-              <p>紫色底为已作答，紫色边框为当前题。</p>
-              <p>还有 {total - answered} 题未作答。</p>
-            </aside>
-          </div>
-        </>
-      )}
-
-      <div className="assessment-actions">
-        <button
-          type="button"
-          disabled={loading || !question || index === 0}
-          onClick={() => setCurrent(index - 1)}
-        >
-          上一题
-        </button>
-        <button
-          type="button"
-          disabled={loading || !question || index === total - 1}
-          onClick={() => setCurrent(index + 1)}
-        >
-          下一题
-        </button>
-      </div>
-
-      <section className="assessment-panel assessment-submit" aria-label="提交测评">
-        <div>
-          <h2>提交测评</h2>
-          <p id="assessment-submit-note" role="status">
-            {submitted
-              ? '测评已提交，答案不可再修改。'
-              : submitting ? '正在保存答案并提交测评…'
-              : saving ? '正在保存答案…'
-              : question ? `还有 ${total - answered} 题未作答。提交前会先保存全部答案。`
-              : '题目加载完成后才可保存和提交。'}
-          </p>
+                    <button
+                      type="button"
+                      className="assessment-btn-primary"
+                      disabled={loading || !question || busy || submitted}
+                      onClick={submit}
+                      aria-describedby="assessment-submit-note"
+                    >
+                      {submitting ? '提交中…' : '提交测评'}
+                    </button>
+                    <p id="assessment-submit-note" className="assessment-submit-note" role="status">
+                      {submitNote}
+                    </p>
+                  </div>
+                </section>
+              </aside>
+            </div>
+          )}
         </div>
-        <div className="assessment-actions">
-          <button type="button" disabled={loading || !question || busy || submitted || !changed} onClick={save} aria-describedby="assessment-submit-note">
-            {saving ? '保存中…' : '保存答案'}
-          </button>
-          <button type="button" disabled={loading || !question || busy || submitted} onClick={submit} aria-describedby="assessment-submit-note">
-            {submitting ? '提交中…' : '提交测评'}
-          </button>
-        </div>
-      </section>
-    </main>
+      </main>
+    </div>
   )
 }
 
