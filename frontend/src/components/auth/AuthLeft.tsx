@@ -1,3 +1,4 @@
+import AuthShowcase from './AuthShowcase'
 import Brand from './Brand'
 
 export default function AuthLeft() {
@@ -5,14 +6,31 @@ export default function AuthLeft() {
     <aside className="left-panel">
       <header className="left-header">
         <Brand />
-        <span className="alpha-tag">ALPHA</span>
       </header>
+
       <div className="left-content">
-        <h1>从测评开始，<br />看清你的<span>能力结构。</span></h1>
-        <p className="left-desc">
-          基于岗位知识体系的能力测评，<br />
-          帮助你发现优势与不足，找到下一步的学习方向。
-        </p>
+        <div className="left-heading">
+          <h1>
+            学了这么多，<br />
+            到底
+            <span className="headline-emphasis">
+              掌握了多少
+              <svg className="headline-underline" viewBox="0 0 184 14" fill="none" aria-hidden="true">
+                <path
+                  className="pen-draw pen-draw--headline"
+                  d="M 3 9 C 46 4.5, 134 4, 181 8.5"
+                  stroke="#6354B8"
+                  strokeWidth="3"
+                  strokeLinecap="round"
+                />
+              </svg>
+            </span>
+            ？
+          </h1>
+          <p className="left-desc">选一个目标岗位，测测自己的计算机基础。</p>
+        </div>
+
+        <AuthShowcase />
       </div>
     </aside>
   )
