@@ -68,33 +68,31 @@ export default function JobSelectionPage({
     <div className="jobs-page">
       <header className="jobs-topbar">
         <div className="jobs-topbar-inner">
-          <div className="jobs-topbar-left">
-            <div className="jobs-brand">
-              <span className="jobs-brand-dot" aria-hidden="true" />
-              <span>SkillProof</span>
-            </div>
-            <nav className="jobs-nav" aria-label="主导航">
-              <span className="jobs-nav-current" aria-current="page">岗位选择</span>
+          <div className="jobs-brand">
+            <span className="jobs-brand-dot" aria-hidden="true" />
+            <span>SkillProof</span>
+          </div>
+          <nav className="jobs-nav" aria-label="主导航">
+            <span className="jobs-nav-current" aria-current="page">岗位选择</span>
+            <button
+              className="jobs-nav-btn"
+              type="button"
+              disabled={navDisabled}
+              onClick={onOpenHistory}
+            >
+              历史测评记录
+            </button>
+            {onOpenWrongbook && (
               <button
                 className="jobs-nav-btn"
                 type="button"
                 disabled={navDisabled}
-                onClick={onOpenHistory}
+                onClick={onOpenWrongbook}
               >
-                历史测评记录
+                错题本
               </button>
-              {onOpenWrongbook && (
-                <button
-                  className="jobs-nav-btn"
-                  type="button"
-                  disabled={navDisabled}
-                  onClick={onOpenWrongbook}
-                >
-                  错题本
-                </button>
-              )}
-            </nav>
-          </div>
+            )}
+          </nav>
           <div className="jobs-account">
             <span className="jobs-user">你好，{user.name}</span>
             <span className="jobs-account-sep" aria-hidden="true">|</span>
@@ -116,7 +114,7 @@ export default function JobSelectionPage({
 
           <div className="jobs-hero">
             <h1>选择目标岗位</h1>
-            <p className="jobs-desc">在左侧切换目标方向，右侧查看对应的六维能力要求并进入测评。</p>
+            <p className="jobs-desc">选择目标岗位，查看对应的六维能力要求并开始测评。</p>
           </div>
 
           <section aria-label="岗位列表" aria-busy={isLoading}>
@@ -172,63 +170,90 @@ export default function JobSelectionPage({
                         {catalog.roles.map((role) => {
                           const isSelected = role.id === selectedRole?.id
                           const isDisabled = role.enabled !== true
+                          const canSelect = !isDisabled && !navDisabled
                           return (
                             <article
                               className={`job-card${isSelected ? ' is-selected' : ''}${isDisabled ? ' is-disabled' : ''}`}
                               key={role.id}
+                              onClick={() => {
+                                if (canSelect) void selectRole(role.id)
+                              }}
                             >
-                              <div className="job-card-head">
-                                <h2>{role.name}</h2>
-                                <span className={`job-label${isDisabled ? ' is-closed' : ''}`}>
-                                  {role.enabled === true ? '已开放' : '暂未开放'}
-                                </span>
-                              </div>
-                              <p className="job-card-desc">{role.description}</p>
-                              <div className="job-card-footer">
-                                <button
-                                  className={`job-select-btn${isSelected ? ' is-selected' : ''}`}
-                                  type="button"
-                                  disabled={isDisabled || navDisabled}
-                                  aria-pressed={isSelected}
-                                  onClick={() => selectRole(role.id)}
-                                >
-                                  {isDisabled
-                                    ? '暂未开放'
-                                    : isSelecting
-                                      ? '正在验证登录状态…'
-                                      : isSelected
-                                        ? '已选择'
-                                        : '选择该岗位'}
-                                </button>
+                              <div className="job-card-body">
+                                <div className="job-card-info">
+                                  <h2>{role.name}</h2>
+                                  <p className="job-card-desc">{role.description}</p>
+                                </div>
+                                <div className="job-card-action">
+                                  <button
+                                    className={`job-select-btn${isSelected ? ' is-selected' : ''}${isDisabled ? ' is-closed' : ''}`}
+                                    type="button"
+                                    disabled={isDisabled || navDisabled}
+                                    aria-pressed={isSelected}
+                                    onClick={(event) => {
+                                      event.stopPropagation()
+                                      void selectRole(role.id)
+                                    }}
+                                  >
+                                    {isDisabled
+                                      ? '暂未开放'
+                                      : isSelecting
+                                        ? '正在验证登录状态…'
+                                        : isSelected
+                                          ? '已选择'
+                                          : '选择该岗位'}
+                                  </button>
+                                </div>
                               </div>
                             </article>
                           )
                         })}
-                      </div>
-
-                      <div className="jobs-meta-list" aria-label="测评概览">
-                        <div className="jobs-meta-row">
-                          <span className="jobs-meta-label">题目规模</span>
-                          <span className="jobs-meta-value">18 题 · 单选与多选</span>
-                        </div>
-                        <div className="jobs-meta-row">
-                          <span className="jobs-meta-label">作答进度</span>
-                          <span className="jobs-meta-value">随时保存，中断可续答</span>
-                        </div>
-                        <div className="jobs-meta-row">
-                          <span className="jobs-meta-label">结果输出</span>
-                          <span className="jobs-meta-value">六维画像与学习建议</span>
-                        </div>
                       </div>
                     </div>
 
                     <div className="jobs-detail-pane">
                       {!selectedRole ? (
                         <div className="jobs-empty-detail">
-                          <p className="jobs-empty-title">请先在左侧选择一个目标岗位</p>
+                          <p className="jobs-empty-title">选择一个目标岗位</p>
                           <p className="jobs-empty-desc">
-                            选定岗位后，这里将展示该方向的六维能力结构、考察知识点、参考基线与测评入口。
+                            查看对应的六维能力结构、考察知识点、参考基线与测评入口。
                           </p>
+                          <svg
+                            className="jobs-empty-radar"
+                            viewBox="0 0 360 220"
+                            aria-hidden="true"
+                          >
+                            <g fill="none" stroke="#e4e4e7" strokeWidth="1">
+                              <polygon points="180,34 246,72 246,148 180,186 114,148 114,72" />
+                              <polygon points="180,62 222,86 222,134 180,158 138,134 138,86" strokeDasharray="3 3" />
+                              <line x1="180" y1="34" x2="180" y2="186" stroke="#ececf1" />
+                              <line x1="246" y1="72" x2="114" y2="148" stroke="#ececf1" />
+                              <line x1="246" y1="148" x2="114" y2="72" stroke="#ececf1" />
+                            </g>
+                            <g fill="#5b46d6" opacity="0.28">
+                              <circle cx="180" cy="34" r="2.5" />
+                              <circle cx="246" cy="72" r="2.5" />
+                              <circle cx="246" cy="148" r="2.5" />
+                              <circle cx="180" cy="186" r="2.5" />
+                              <circle cx="114" cy="148" r="2.5" />
+                              <circle cx="114" cy="72" r="2.5" />
+                            </g>
+                            <g fill="#71717a" fontSize="12" textAnchor="middle">
+                              <text x="180" y="20">程序设计</text>
+                              <text x="260" y="76" textAnchor="start">算法基础</text>
+                              <text x="260" y="152" textAnchor="start">数据库</text>
+                              <text x="180" y="206">计算机网络</text>
+                              <text x="100" y="152" textAnchor="end">操作系统</text>
+                              <text x="100" y="76" textAnchor="end">软件工程</text>
+                            </g>
+                          </svg>
+                          <div className="jobs-empty-meta">
+                            <span>18 题单选与多选</span>
+                            <span aria-hidden="true">·</span>
+                            <span>支持随时保存续答</span>
+                            <span aria-hidden="true">·</span>
+                            <span>生成六维能力画像</span>
+                          </div>
                         </div>
                       ) : (
                         <article className="jobs-detail-card" aria-label="已选岗位">
@@ -239,7 +264,7 @@ export default function JobSelectionPage({
                             </div>
                             <div className="jobs-detail-actions">
                               <button
-                                className="jobs-btn-secondary"
+                                className="jobs-btn-secondary jobs-ref-toggle"
                                 type="button"
                                 aria-expanded={referenceRole === selectedRole.id}
                                 onClick={() => setReferenceRole(referenceRole === selectedRole.id ? null : selectedRole.id)}
