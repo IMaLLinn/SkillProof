@@ -106,62 +106,97 @@ html:has(.assessment) {
   font-weight: 600;
 }
 
-.assessment-status-pill {
+/* ---------- 顶部保存状态（无背景、无边框、纯线性图标 + 文字） ---------- */
+
+@keyframes assessmentFadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes assessmentSpin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes assessmentCheckIn {
+  from {
+    opacity: 0;
+    transform: scale(0.92);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+.assessment-sync-status {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  padding: 4px 10px;
-  border-radius: 999px;
-  border: 1px solid transparent;
-  font-size: 12px;
-  font-weight: 500;
+  font-size: 13px;
+  line-height: 1.4;
+  color: #73717e;
+  animation: assessmentFadeIn 180ms ease;
 }
 
-.assessment-status-dot {
-  width: 7px;
-  height: 7px;
-  border-radius: 999px;
+.assessment-sync-status.is-saving,
+.assessment-sync-status.is-submitting {
+  color: #7360c0;
+}
+
+.assessment-sync-status.is-failed {
+  color: #52525b;
+}
+
+.assessment-sync-icon {
   flex-shrink: 0;
 }
 
-.assessment-status-pill.is-saved {
-  background: #f0fdf4;
-  border-color: #bbf7d0;
-  color: #15803d;
+.assessment-sync-icon.is-spinning {
+  animation: assessmentSpin 1s linear infinite;
 }
 
-.assessment-status-pill.is-saved .assessment-status-dot {
-  background: #16a34a;
+.assessment-sync-icon.is-check-in {
+  animation: assessmentCheckIn 180ms ease;
 }
 
-.assessment-status-pill.is-unsaved {
-  background: #eff6ff;
-  border-color: #bfdbfe;
-  color: #1d4ed8;
+.assessment-sync-text {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
 }
 
-.assessment-status-pill.is-unsaved .assessment-status-dot {
-  background: #2563eb;
+.assessment-sync-sep {
+  color: #a1a1aa;
 }
 
-.assessment-status-pill.is-error {
-  background: #fef2f2;
-  border-color: #fecaca;
-  color: #b91c1c;
-}
-
-.assessment-status-pill.is-error .assessment-status-dot {
-  background: #dc2626;
-}
-
-.assessment-status-pill.is-busy {
-  background: #f4f3ff;
-  border-color: #ddd6fe;
+.assessment-sync-retry {
+  padding: 0;
+  border: 0;
+  background: transparent;
   color: #5b46d6;
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: color 0.15s ease;
 }
 
-.assessment-status-pill.is-busy .assessment-status-dot {
-  background: #5b46d6;
+.assessment-sync-retry:hover:not(:disabled) {
+  color: #4c38c2;
+  text-decoration: underline;
+}
+
+.assessment-sync-retry:disabled {
+  color: #a1a1aa;
+  cursor: not-allowed;
 }
 
 /* ---------- 主体容器与卡片 ---------- */
@@ -178,10 +213,11 @@ html:has(.assessment) {
 .assessment-error {
   margin: 0 0 20px;
   padding: 12px 14px;
-  border: 1px solid #fecaca;
+  border: 1px solid #e4e4e7;
+  border-left: 3px solid #5b46d6;
   border-radius: 10px;
-  background: #fef2f2;
-  color: #b91c1c;
+  background: #ffffff;
+  color: #3f3f46;
   font-size: 13px;
   line-height: 1.5;
 }
@@ -274,8 +310,8 @@ html:has(.assessment) {
 }
 
 .assessment-type-badge.is-multiple {
-  background: #eff6ff;
-  color: #1d4ed8;
+  background: #f4f4f5;
+  color: #3f3f46;
 }
 
 .assessment-title {
@@ -384,11 +420,10 @@ html:has(.assessment) {
   align-items: baseline;
   justify-content: space-between;
   gap: 8px;
-  flex-wrap: wrap;
 }
 
 .assessment-side-title {
-  font-size: 13px;
+  font-size: 14px;
   font-weight: 600;
   color: #18181b;
 }
@@ -403,7 +438,7 @@ html:has(.assessment) {
   display: block;
   width: 100%;
   height: 8px;
-  margin: 12px 0;
+  margin: 14px 0;
   border: 0;
   border-radius: 999px;
   overflow: hidden;
@@ -428,27 +463,12 @@ html:has(.assessment) {
   border-radius: 999px;
 }
 
-.assessment-sync-detail {
-  margin: 0;
-  font-size: 12px;
-  line-height: 1.55;
+.assessment-progress-counts {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 13px;
   color: #71717a;
-}
-
-.assessment-sync-detail.is-unsaved {
-  padding: 7px 10px;
-  border: 1px solid #dbeafe;
-  border-radius: 8px;
-  background: #f0f6ff;
-  color: #1e40af;
-}
-
-.assessment-sync-detail.is-error {
-  padding: 7px 10px;
-  border: 1px solid #fecaca;
-  border-radius: 8px;
-  background: #fef2f2;
-  color: #b91c1c;
 }
 
 .assessment-card-head {
@@ -561,6 +581,40 @@ html:has(.assessment) {
   border-top: 1px solid #f4f4f5;
 }
 
+.assessment-btn-save {
+  width: 100%;
+  padding: 10px 18px;
+  border: 1px solid #d4d4d8;
+  border-radius: 9px;
+  background: #ffffff;
+  color: #27272a;
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+}
+
+.assessment-btn-save:hover:not(:disabled) {
+  background: #f4f4f5;
+  border-color: #a1a1aa;
+  color: #18181b;
+}
+
+.assessment-btn-save:disabled {
+  background: #fafafa;
+  border-color: #e4e4e7;
+  color: #a1a1aa;
+  cursor: not-allowed;
+}
+
+.assessment-btn-saved-label {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  animation: assessmentCheckIn 180ms ease;
+}
+
 .assessment-btn-primary {
   width: 100%;
   padding: 11px 18px;
@@ -584,31 +638,6 @@ html:has(.assessment) {
   border-color: #a5b4fc;
   cursor: not-allowed;
   box-shadow: none;
-}
-
-.assessment-btn-secondary {
-  width: 100%;
-  padding: 10px 18px;
-  border: 1px solid #c4b5fd;
-  border-radius: 9px;
-  background: #f5f3ff;
-  color: #5b46d6;
-  font-size: 14px;
-  font-weight: 600;
-  cursor: pointer;
-  transition: background-color 0.15s ease, border-color 0.15s ease;
-}
-
-.assessment-btn-secondary:hover:not(:disabled) {
-  background: #ede9fe;
-  border-color: #a78bfa;
-}
-
-.assessment-btn-secondary:disabled {
-  background: #fafafa;
-  border-color: #e4e4e7;
-  color: #a1a1aa;
-  cursor: not-allowed;
 }
 
 .assessment-btn-nav {
@@ -647,8 +676,8 @@ html:has(.assessment) {
 }
 
 .assessment-btn-ghost:hover:not(:disabled) {
-  background: #fef2f2;
-  color: #b91c1c;
+  background: #f4f4f5;
+  color: #18181b;
 }
 
 .assessment-btn-ghost:disabled {
@@ -661,6 +690,7 @@ html:has(.assessment) {
   font-size: 12px;
   line-height: 1.5;
   color: #71717a;
+  text-align: center;
 }
 
 /* ---------- 键盘焦点 ---------- */
@@ -702,5 +732,14 @@ html:has(.assessment) {
 
   .assessment-nav-actions {
     margin-top: 24px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .assessment-sync-status,
+  .assessment-sync-icon.is-spinning,
+  .assessment-sync-icon.is-check-in,
+  .assessment-btn-saved-label {
+    animation: none;
   }
 }

@@ -10,12 +10,63 @@ type AssessmentProps = {
   registerNavigationGuard: (guard: (() => boolean) | null) => void
 }
 
+type SyncState = 'saved' | 'unsaved' | 'saving' | 'submitting' | 'failed' | 'submitted'
+
 function sameAnswers(questions: Question[], left: Answers, right: Answers) {
   return questions.every((question) => {
     const a = left[question.id] ?? []
     const b = right[question.id] ?? []
     return a.length === b.length && a.every((id) => b.includes(id))
   })
+}
+
+function SyncIcon({ state }: { state: SyncState }) {
+  const common = {
+    width: 16,
+    height: 16,
+    viewBox: '0 0 24 24',
+    fill: 'none',
+    stroke: 'currentColor',
+    strokeWidth: 1.75,
+    strokeLinecap: 'round' as const,
+    strokeLinejoin: 'round' as const,
+    'aria-hidden': true,
+  }
+
+  if (state === 'saving' || state === 'submitting') {
+    return (
+      <svg {...common} className="assessment-sync-icon is-spinning">
+        <path d="M21 12a9 9 0 1 1-6.219-8.56" />
+      </svg>
+    )
+  }
+
+  if (state === 'failed') {
+    return (
+      <svg {...common} className="assessment-sync-icon">
+        <path d="m2 2 20 20" />
+        <path d="M5.782 5.782A7 7 0 0 0 9 19h8.5a4.5 4.5 0 0 0 1.307-.193" />
+        <path d="M21.532 16.5A4.5 4.5 0 0 0 17.5 10h-1.79A7.008 7.008 0 0 0 10 5.07" />
+      </svg>
+    )
+  }
+
+  if (state === 'unsaved') {
+    return (
+      <svg {...common} className="assessment-sync-icon">
+        <path d="M12 13v8" />
+        <path d="M4 14.899A7 7 0 1 1 15.71 8h1.79a4.5 4.5 0 0 1 2.5 8.242" />
+        <path d="m8 17 4-4 4 4" />
+      </svg>
+    )
+  }
+
+  return (
+    <svg {...common} className="assessment-sync-icon is-check-in">
+      <path d="m17 15-5.5 5.5L9 18" />
+      <path d="M5 17.743A7 7 0 1 1 15.71 10h1.79a4.5 4.5 0 0 1 1.5 8.742" />
+    </svg>
+  )
 }
 
 function Assessment(props: AssessmentProps) {
@@ -42,7 +93,6 @@ function AssessmentContent({ attemptId, onResult, onBack, registerNavigationGuar
   const selected = question ? answers[question.id] ?? [] : []
   const answered = questions.filter((item) => (answers[item.id]?.length ?? 0) > 0).length
   const progress = total > 0 ? Math.round((answered / total) * 100) : 0
-  const saved = questions.filter((item) => (attempt?.answers[item.id]?.length ?? 0) > 0).length
   const changed = saveUnconfirmed || (attempt ? !sameAnswers(questions, answers, attempt.answers) : false)
   const submitted = attempt?.status === 'submitted'
   const busy = saving || submitting
@@ -213,22 +263,22 @@ function AssessmentContent({ attemptId, onResult, onBack, registerNavigationGuar
     }
   }
 
-  const syncStatus = (() => {
-    if (submitted) return { tone: 'saved', label: '已提交测评' }
-    if (submitting) return { tone: 'busy', label: '正在提交测评…' }
-    if (saving) return { tone: 'busy', label: '正在保存答案…' }
-    if (saveUnconfirmed) return { tone: 'error', label: '保存未确认，请重试' }
-    if (changed) return { tone: 'unsaved', label: '有未保存的修改' }
-    return { tone: 'saved', label: '已同步保存' }
-  })()
+  const syncState: SyncState = submitted
+    ? 'submitted'
+    : submitting ? 'submitting'
+    : saving ? 'saving'
+    : saveUnconfirmed ? 'failed'
+    : changed ? 'unsaved'
+    : 'saved'
 
   const submitNote = submitted
     ? '测评已提交，答案不可再修改。'
     : submitting ? '正在保存答案并提交测评…'
     : saving ? '正在保存答案…'
-    : question
-      ? (remaining === 0 ? '全部题目已作答，提交前会先保存全部答案。' : `还有 ${remaining} 题未作答，提交前会先保存全部答案。`)
-      : '题目加载完成后才可保存和提交。'
+    : question ? '提交前将自动保存答案'
+    : '题目加载完成后才可保存和提交。'
+
+  const saveDisabled = loading || !question || busy || submitted || !changed
 
   return (
     <div className="assessment">
@@ -247,9 +297,31 @@ function AssessmentContent({ attemptId, onResult, onBack, registerNavigationGuar
           </div>
 
           {!loading && question && (
-            <div className={`assessment-status-pill is-${syncStatus.tone}`} aria-live="polite">
-              <span className="assessment-status-dot" aria-hidden="true" />
-              <span>{syncStatus.label}</span>
+            <div className={`assessment-sync-status is-${syncState}`} aria-live="polite" key={syncState}>
+              <SyncIcon state={syncState} />
+              {syncState === 'failed' ? (
+                <span className="assessment-sync-text">
+                  保存失败
+                  <span className="assessment-sync-sep" aria-hidden="true">·</span>
+                  <button
+                    type="button"
+                    className="assessment-sync-retry"
+                    disabled={busy || submitted}
+                    onClick={save}
+                  >
+                    重新保存
+                  </button>
+                </span>
+              ) : (
+                <span className="assessment-sync-text">
+                  {syncState === 'submitted'
+                    ? '已提交测评'
+                    : syncState === 'submitting' ? '正在提交…'
+                    : syncState === 'saving' ? '正在保存…'
+                    : syncState === 'unsaved' ? '有修改尚未保存'
+                    : '已保存'}
+                </span>
+              )}
             </div>
           )}
         </div>
@@ -350,23 +422,20 @@ function AssessmentContent({ attemptId, onResult, onBack, registerNavigationGuar
                 <section className="assessment-panel assessment-progress" aria-label="答题进度">
                   <div className="assessment-progress-head" aria-live="polite">
                     <span className="assessment-side-title">答题进度</span>
-                    <span className="assessment-progress-value">
-                      已作答 {answered} / {total} 题 ({progress}%)
-                    </span>
+                    <span className="assessment-progress-value">{progress}%</span>
                   </div>
                   <progress aria-label="已作答题数" value={answered} max={total} />
-                  <p className={`assessment-sync-detail is-${syncStatus.tone}`}>
-                    {saveUnconfirmed
-                      ? '保存结果尚未确认，请重新保存。'
-                      : `服务器已保存 ${saved} / ${total} 题；${changed ? '当前有未保存的修改，离开前请保存。' : '当前没有未保存的修改。'}`}
-                  </p>
+                  <div className="assessment-progress-counts">
+                    <span>已答 {answered} 题</span>
+                    <span>未答 {remaining} 题</span>
+                  </div>
                 </section>
 
                 <section className="assessment-panel assessment-card" aria-label="答题卡">
                   <div className="assessment-card-head">
                     <h2>答题卡</h2>
                     <span className="assessment-card-remain">
-                      {remaining === 0 ? '已全部作答' : `还有 ${remaining} 题未作答`}
+                      {remaining === 0 ? '已全部作答' : `共 ${total} 题`}
                     </span>
                   </div>
 
@@ -407,12 +476,33 @@ function AssessmentContent({ attemptId, onResult, onBack, registerNavigationGuar
                   <div className="assessment-submit-area" aria-label="提交测评">
                     <button
                       type="button"
-                      className="assessment-btn-secondary"
-                      disabled={loading || !question || busy || submitted || !changed}
+                      className="assessment-btn-save"
+                      disabled={saveDisabled}
                       onClick={save}
                       aria-describedby="assessment-submit-note"
                     >
-                      {saving ? '保存中…' : '保存答案'}
+                      {saving ? (
+                        '保存中…'
+                      ) : !changed && !submitted ? (
+                        <span className="assessment-btn-saved-label">
+                          <svg
+                            width="15"
+                            height="15"
+                            viewBox="0 0 24 24"
+                            fill="none"
+                            stroke="currentColor"
+                            strokeWidth="2"
+                            strokeLinecap="round"
+                            strokeLinejoin="round"
+                            aria-hidden="true"
+                          >
+                            <path d="M20 6 9 17l-5-5" />
+                          </svg>
+                          已保存
+                        </span>
+                      ) : (
+                        '保存答案'
+                      )}
                     </button>
                     <button
                       type="button"

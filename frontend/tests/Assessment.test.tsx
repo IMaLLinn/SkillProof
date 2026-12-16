@@ -75,19 +75,22 @@ describe('Assessment page', () => {
     )
 
     expect(await screen.findByText('前端开发')).toBeTruthy()
-    expect(screen.getByText('已同步保存')).toBeTruthy()
+    expect(screen.getByText('已答 0 题')).toBeTruthy()
+    expect(screen.getByText('未答 2 题')).toBeTruthy()
+    expect(screen.getByRole<HTMLButtonElement>('button', { name: '已保存' }).disabled).toBe(true)
     expect(screen.getByRole('button', { name: '第 1 题，未作答' }).getAttribute('aria-current')).toBe('step')
 
     const optionA = screen.getByRole('radio', { name: 'let' })
     fireEvent.click(optionA)
-    expect(screen.getByText('有未保存的修改')).toBeTruthy()
+    expect(screen.getByText('有修改尚未保存')).toBeTruthy()
+    expect(screen.getByText('已答 1 题')).toBeTruthy()
+    expect(screen.getByText('未答 1 题')).toBeTruthy()
     expect(screen.getByRole('button', { name: '第 1 题，已作答' }).className).toContain('answered')
 
     const saveBtn = screen.getByRole<HTMLButtonElement>('button', { name: '保存答案' })
     expect(saveBtn.disabled).toBe(false)
     fireEvent.click(saveBtn)
-    await waitFor(() => expect(screen.getByText('已同步保存')).toBeTruthy())
-    expect(saveBtn.disabled).toBe(true)
+    await waitFor(() => expect(screen.getByRole<HTMLButtonElement>('button', { name: '已保存' }).disabled).toBe(true))
 
     fireEvent.click(screen.getByRole('button', { name: '下一题' }))
     expect(screen.getByText('多选题')).toBeTruthy()
@@ -152,7 +155,8 @@ describe('Assessment page', () => {
     fireEvent.click(await screen.findByRole('radio', { name: 'let' }))
     fireEvent.click(screen.getByRole('button', { name: '保存答案' }))
     expect((await screen.findByRole('alert')).textContent).toBe('保存服务暂时不可用')
-    expect(screen.getByText('保存未确认，请重试')).toBeTruthy()
+    expect(screen.getByText('保存失败')).toBeTruthy()
+    expect(screen.getByRole('button', { name: '重新保存' })).toBeTruthy()
 
     fireEvent.click(screen.getByRole('button', { name: '提交测评' }))
     expect((await screen.findByRole('alert')).textContent).toContain('还有 1 题未作答')
