@@ -1,0 +1,7 @@
+{
+  "required_tests": [
+    "frontend/tests/Assessment.test.tsx > Assessment page > supports single/multiple choice, navigation, clearing, saving and answer-card states",
+    "frontend/tests/Assessment.test.tsx > Assessment page > shows save failure state and validates missing answers before submit",
+    "frontend/tests/integration/apiIntegration.test.ts > API integration > runs full assessment lifecycle through report and learning recommendations"
+  ]
+}
