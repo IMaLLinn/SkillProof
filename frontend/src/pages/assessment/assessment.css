@@ -135,13 +135,13 @@ html:has(.assessment) {
 }
 
 .assessment-status-pill.is-unsaved {
-  background: #fffbeb;
-  border-color: #fde68a;
-  color: #b45309;
+  background: #eff6ff;
+  border-color: #bfdbfe;
+  color: #1d4ed8;
 }
 
 .assessment-status-pill.is-unsaved .assessment-status-dot {
-  background: #d97706;
+  background: #2563eb;
 }
 
 .assessment-status-pill.is-error {
@@ -436,10 +436,18 @@ html:has(.assessment) {
 }
 
 .assessment-sync-detail.is-unsaved {
-  color: #b45309;
+  padding: 7px 10px;
+  border: 1px solid #dbeafe;
+  border-radius: 8px;
+  background: #f0f6ff;
+  color: #1e40af;
 }
 
 .assessment-sync-detail.is-error {
+  padding: 7px 10px;
+  border: 1px solid #fecaca;
+  border-radius: 8px;
+  background: #fef2f2;
   color: #b91c1c;
 }
 
