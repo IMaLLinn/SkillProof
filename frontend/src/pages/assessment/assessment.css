@@ -498,6 +498,7 @@ html:has(.assessment) {
 }
 
 .assessment-numbers button {
+  position: relative;
   min-height: 38px;
   padding: 4px;
   border: 1.5px solid #e4e4e7;
@@ -527,6 +528,14 @@ html:has(.assessment) {
   box-shadow: 0 0 0 3px rgba(91, 70, 214, 0.18);
   color: #5b46d6;
   font-weight: 700;
+}
+
+.assessment-star {
+  position: absolute;
+  top: 1px;
+  right: 3px;
+  color: #5b46d6;
+  font-size: 11px;
 }
 
 .assessment-legend {
@@ -678,6 +687,17 @@ html:has(.assessment) {
 .assessment-btn-ghost:hover:not(:disabled) {
   background: #f4f4f5;
   color: #18181b;
+}
+
+.assessment-question-actions {
+  display: flex;
+  gap: 4px;
+}
+
+.assessment-mark[aria-pressed="true"],
+.assessment-mark:hover:not(:disabled) {
+  color: #5b46d6;
+  background: #ede9fe;
 }
 
 .assessment-btn-ghost:disabled {
