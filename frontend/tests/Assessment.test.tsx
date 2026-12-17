@@ -46,6 +46,7 @@ function makeAttempt(answers: Record<string, string[]>, version: number): Attemp
 
 describe('Assessment page', () => {
   beforeEach(() => {
+    sessionStorage.clear()
     setCsrfToken('test-csrf')
   })
 
@@ -166,5 +167,66 @@ describe('Assessment page', () => {
     fireEvent.click(screen.getByRole('checkbox', { name: 'main' }))
     fireEvent.click(screen.getByRole('button', { name: '提交测评' }))
     await waitFor(() => expect(onResult).toHaveBeenCalledWith('attempt-96'))
+  })
+
+  test('debounces edits and serializes autosaves without blocking newer choices', async () => {
+    const requests: { expectedVersion: number; answers: Attempt['answers'] }[] = []
+    let finish!: () => void
+    stubFetch().mockImplementation(async (_, options) => {
+      if (options?.method !== 'PUT') return Response.json(baseAttempt)
+      const body = JSON.parse(String(options.body))
+      requests.push(body)
+      if (requests.length === 1) await new Promise<void>((resolve) => { finish = resolve })
+      return Response.json(makeAttempt(body.answers, body.expectedVersion + 1))
+    })
+    const guard = vi.fn()
+    render(<Assessment attemptId={baseAttempt.id} onResult={vi.fn()} onBack={vi.fn()} registerNavigationGuard={guard} />)
+    fireEvent.click(await screen.findByLabelText('let'))
+    fireEvent.click(screen.getByLabelText('var'))
+    expect(requests).toHaveLength(0)
+    await screen.findByText('自动保存中…', {}, { timeout: 3000 })
+    expect(requests).toEqual([{ expectedVersion: 1, answers: { q1: ['b'], q2: [] } }])
+    fireEvent.click(screen.getByLabelText('let'))
+    expect(screen.getByLabelText<HTMLInputElement>('let').checked).toBe(true)
+    expect(screen.getByRole<HTMLButtonElement>('button', { name: '提交测评' }).disabled).toBe(true)
+    finish()
+    await screen.findByText('有修改尚未保存')
+    await screen.findByText(/^已自动保存 /, {}, { timeout: 3000 })
+    expect(requests).toHaveLength(2)
+    expect(requests[1]).toEqual({ expectedVersion: 2, answers: { q1: ['a'], q2: [] } })
+    expect(guard.mock.lastCall?.[0]()).toBe(true)
+  })
+
+  test('retains edits after an autosave conflict until manual retry', async () => {
+    const fetchMock = stubFetch()
+      .mockResolvedValueOnce(Response.json(baseAttempt))
+      .mockResolvedValueOnce(Response.json({ detail: '版本冲突' }, { status: 409 }))
+      .mockResolvedValueOnce(Response.json(makeAttempt({ q1: ['b'] }, 2)))
+      .mockResolvedValueOnce(Response.json(makeAttempt({ q1: ['a'] }, 3)))
+    render(<Assessment attemptId={baseAttempt.id} onResult={vi.fn()} onBack={vi.fn()} registerNavigationGuard={vi.fn()} />)
+    fireEvent.click(await screen.findByLabelText('let'))
+    await screen.findByText('自动保存失败', {}, { timeout: 3000 })
+    expect(screen.getByLabelText<HTMLInputElement>('let').checked).toBe(true)
+    fireEvent.click(screen.getByRole('button', { name: '保存答案' }))
+    await screen.findByRole('button', { name: '已保存' })
+    expect(JSON.parse(String(fetchMock.mock.lastCall?.[1]?.body)).expectedVersion).toBe(2)
+  })
+
+  test('resumes at the first blank or last question and keeps marks per attempt', async () => {
+    stubFetch()
+      .mockResolvedValueOnce(Response.json(makeAttempt({ q1: ['a'] }, 2)))
+      .mockResolvedValueOnce(Response.json(makeAttempt({ q1: ['a'], q2: ['b'] }, 3)))
+      .mockResolvedValueOnce(Response.json({ ...baseAttempt, id: 'other' }))
+    const props = { onResult: vi.fn(), onBack: vi.fn(), registerNavigationGuard: vi.fn() }
+    const first = render(<Assessment {...props} attemptId={baseAttempt.id} />)
+    await screen.findByLabelText('main')
+    fireEvent.click(screen.getByText('标记不确定'))
+    expect(screen.getByLabelText('第 2 题，未作答，标记不确定')).toBeTruthy()
+    first.unmount()
+    const second = render(<Assessment {...props} attemptId={baseAttempt.id} />)
+    expect((await screen.findByText('取消标记')).getAttribute('aria-pressed')).toBe('true')
+    second.rerender(<Assessment {...props} attemptId="other" />)
+    await screen.findByLabelText('let')
+    expect(screen.getByText('标记不确定').getAttribute('aria-pressed')).toBe('false')
   })
 })
