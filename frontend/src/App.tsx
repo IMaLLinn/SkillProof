@@ -10,6 +10,7 @@ import { HistoryPage } from './pages/reports/HistoryPage'
 import { WrongbookPage } from './pages/reports/WrongbookPage'
 import SiteFooter from './components/SiteFooter'
 import PersonalHomePage from './pages/home/PersonalHomePage'
+import { stripBasePath, withBasePath } from './lib/basePath'
 
 const ATTEMPT_PATH = /^\/attempts\/([^/]+)\/?$/
 const REPORT_PATH = /^\/reports\/([^/]+)\/?$/
@@ -32,7 +33,7 @@ function decodeReportId(value: string): string | null {
 }
 
 function AppRoutes() {
-  const [path, setPath] = useState(window.location.pathname)
+  const [path, setPath] = useState(() => stripBasePath(window.location.pathname))
   const [user, setUser] = useState<User | null>(null)
   const [isCheckingSession, setIsCheckingSession] = useState(true)
   const [sessionError, setSessionError] = useState('')
@@ -74,7 +75,7 @@ function AppRoutes() {
           restoringHistory.current = true
           window.history.go(historyIndex.current - nextIndex)
         } else {
-          window.history.replaceState({ skillproofIndex: historyIndex.current }, '', path)
+          window.history.replaceState({ skillproofIndex: historyIndex.current }, '', withBasePath(path))
         }
         return
       }
@@ -82,10 +83,11 @@ function AppRoutes() {
       creationRequest.current?.abort()
       creationRequest.current = null
       setIsStarting(false)
-      let nextPath = window.location.pathname
+      let nextPath = stripBasePath(window.location.pathname)
       if (!isCheckingSession && !sessionError) {
         nextPath = user ? authenticatedPath(nextPath) : nextPath === '/register' ? '/register' : '/login'
-        if (window.location.pathname !== nextPath) window.history.replaceState(window.history.state, '', nextPath)
+        const nextUrl = withBasePath(nextPath)
+        if (window.location.pathname !== nextUrl) window.history.replaceState(window.history.state, '', nextUrl)
       }
       setPath(nextPath)
     }
@@ -159,16 +161,17 @@ function AppRoutes() {
 
   useEffect(() => {
     if (isCheckingSession || sessionError) return
-    if (window.location.pathname !== page) window.history.replaceState(window.history.state, '', page)
+    const pageUrl = withBasePath(page)
+    if (window.location.pathname !== pageUrl) window.history.replaceState(window.history.state, '', pageUrl)
   }, [page, isCheckingSession, sessionError])
 
   function navigate(next: string, replace = false) {
     if (navigationGuard.current && !navigationGuard.current()) return
     if (replace) {
-      window.history.replaceState({ skillproofIndex: historyIndex.current }, '', next)
+      window.history.replaceState({ skillproofIndex: historyIndex.current }, '', withBasePath(next))
     } else {
       historyIndex.current += 1
-      window.history.pushState({ skillproofIndex: historyIndex.current }, '', next)
+      window.history.pushState({ skillproofIndex: historyIndex.current }, '', withBasePath(next))
     }
     setPath(next)
   }

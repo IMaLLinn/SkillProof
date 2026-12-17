@@ -1,4 +1,5 @@
 import type { Answers, AssessmentResult, Attempt } from './pages/assessment/types'
+import { withBasePath } from './lib/basePath'
 
 export type User = {
   id: string
@@ -58,7 +59,7 @@ export async function apiRequest<T>(path: string, options: RequestOptions = {}):
   let response: Response
   const timeout = AbortSignal.timeout(30000)
   try {
-    response = await fetch(`/api${path}`, {
+    response = await fetch(withBasePath(`/api${path}`), {
       ...requestOptions,
       headers,
       credentials: 'include',
