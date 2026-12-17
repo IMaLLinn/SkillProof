@@ -28,4 +28,32 @@ input:focus-visible {
 
 #root {
   min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+#root > :not(.site-footer) {
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+}
+
+.site-footer {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px 20px;
+  padding: 16px 20px;
+  border-top: 1px solid #e9e4f4;
+  background: white;
+  color: #55546b;
+  font-size: 14px;
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+
+.site-footer a {
+  min-width: 0;
+  color: #5840a4;
+  text-underline-offset: 3px;
 }

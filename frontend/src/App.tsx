@@ -8,14 +8,18 @@ import Assessment from './pages/assessment/Assessment'
 import { ResultPage } from './pages/reports/ResultPage'
 import { HistoryPage } from './pages/reports/HistoryPage'
 import { WrongbookPage } from './pages/reports/WrongbookPage'
+import SiteFooter from './components/SiteFooter'
+import PersonalHomePage from './pages/home/PersonalHomePage'
 
 const ATTEMPT_PATH = /^\/attempts\/([^/]+)\/?$/
 const REPORT_PATH = /^\/reports\/([^/]+)\/?$/
 const HISTORY_PATH = /^\/history\/?$/
 const WRONGBOOK_PATH = /^\/wrongbook\/?$/
+const JOBS_PATH = /^\/jobs\/?$/
 
 function authenticatedPath(path: string) {
-  return ATTEMPT_PATH.test(path) || REPORT_PATH.test(path) || HISTORY_PATH.test(path) || WRONGBOOK_PATH.test(path) ? path : '/jobs'
+  if (JOBS_PATH.test(path)) return '/jobs'
+  return ATTEMPT_PATH.test(path) || REPORT_PATH.test(path) || HISTORY_PATH.test(path) || WRONGBOOK_PATH.test(path) ? path : '/'
 }
 
 function decodeReportId(value: string): string | null {
@@ -27,7 +31,7 @@ function decodeReportId(value: string): string | null {
   }
 }
 
-function App() {
+function AppRoutes() {
   const [path, setPath] = useState(window.location.pathname)
   const [user, setUser] = useState<User | null>(null)
   const [isCheckingSession, setIsCheckingSession] = useState(true)
@@ -177,7 +181,7 @@ function App() {
     setCsrfToken(data.csrfToken)
     setUser(data.user)
     setMessage('')
-    setPath('/jobs')
+    setPath('/')
   }
 
   async function logout() {
@@ -285,6 +289,22 @@ function App() {
   }
 
   if (user) {
+    if (page === '/') {
+      return (
+        <PersonalHomePage
+          key={user.id}
+          userName={user.name}
+          onLogout={logout}
+          isLoggingOut={isLoggingOut}
+          accountError={accountError}
+          onStart={() => navigate('/jobs')}
+          onContinue={(id) => navigate(`/attempts/${encodeURIComponent(id)}`)}
+          onOpenReport={(id) => navigate(`/reports/${encodeURIComponent(id)}`)}
+          onOpenHistory={() => navigate('/history')}
+          onOpenWrongbook={() => navigate('/wrongbook')}
+        />
+      )
+    }
     if (WRONGBOOK_PATH.test(page)) {
       return <WrongbookPage key={user.id} onBack={() => navigate('/jobs')}
         onOpenReport={(id) => navigate(`/reports/${encodeURIComponent(id)}`)} />
@@ -342,12 +362,22 @@ function App() {
         isStarting={isStarting}
         onOpenHistory={() => navigate('/history')}
         onOpenWrongbook={() => navigate('/wrongbook')}
+        onOpenHome={() => navigate('/')}
       />
     )
   }
 
   if (page === '/register') return <RegisterPage navigate={navigate} onAuthenticated={finishLogin} />
   return <LoginPage navigate={navigate} onAuthenticated={finishLogin} notice={message} />
+}
+
+function App() {
+  return (
+    <>
+      <AppRoutes />
+      <SiteFooter />
+    </>
+  )
 }
 
 export default App

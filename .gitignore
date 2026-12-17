@@ -2,6 +2,8 @@
 .env
 .env.*
 !.env.example
+# 仅存放公开的前端备案信息。
+!/frontend/.env.production
 
 # Python
 .venv/
