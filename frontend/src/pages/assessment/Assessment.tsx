@@ -1,6 +1,7 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useEffectEvent, useRef, useState } from 'react'
 import { ApiError, getAttempt, saveAnswers, submitAttempt } from '../../api'
 import type { Answers, Attempt, Question } from './types'
+import { readMarks, resumeIndex } from '../../lib/assessment'
 import './assessment.css'
 
 type AssessmentProps = {
@@ -78,7 +79,11 @@ function AssessmentContent({ attemptId, onResult, onBack, registerNavigationGuar
   const [answers, setAnswers] = useState<Answers>({})
   const [attempt, setAttempt] = useState<Attempt | null>(null)
   const [loading, setLoading] = useState(true)
-  const [saving, setSaving] = useState(false)
+  const [saving, setSaving] = useState<'auto' | 'manual' | null>(null)
+  const [autoSavedAt, setAutoSavedAt] = useState('')
+  const [failedSave, setFailedSave] = useState<'auto' | 'manual' | null>(null)
+  const markKey = `assessment-marks:${attemptId}`
+  const [marks, setMarks] = useState(() => readMarks(markKey))
   const [submitting, setSubmitting] = useState(false)
   const [saveUnconfirmed, setSaveUnconfirmed] = useState(false)
   const [error, setError] = useState('')
@@ -95,7 +100,9 @@ function AssessmentContent({ attemptId, onResult, onBack, registerNavigationGuar
   const progress = total > 0 ? Math.round((answered / total) * 100) : 0
   const changed = saveUnconfirmed || (attempt ? !sameAnswers(questions, answers, attempt.answers) : false)
   const submitted = attempt?.status === 'submitted'
-  const busy = saving || submitting
+  const busy = saving !== null || submitting
+  const locked = saving === 'manual' || submitting || submitted
+  const marked = question && marks.includes(question.id)
   const remaining = total - answered
 
   useEffect(() => {
@@ -105,6 +112,7 @@ function AssessmentContent({ attemptId, onResult, onBack, registerNavigationGuar
       if (controller.signal.aborted) return
       setAttempt(data)
       setAnswers(data.answers)
+      setCurrent(resumeIndex(data))
     }).catch((error: unknown) => {
       if (!controller.signal.aborted) {
         setError(error instanceof Error ? error.message : '加载测评失败，请重试')
@@ -146,6 +154,23 @@ function AssessmentContent({ attemptId, onResult, onBack, registerNavigationGuar
     onResult(attempt.id)
   }, [submitted, attempt, onResult])
 
+  useEffect(() => {
+    try {
+      if (submitted || !marks.length) sessionStorage.removeItem(markKey)
+      else sessionStorage.setItem(markKey, JSON.stringify(marks))
+    } catch {
+      // 浏览器禁用存储时，标记仍可在当前页面使用。
+    }
+  }, [markKey, marks, submitted])
+
+  const autoSave = useEffectEvent(() => save('auto'))
+
+  useEffect(() => {
+    if (!changed || busy || submitted || failedSave) return
+    const timer = window.setTimeout(() => void autoSave(), 800)
+    return () => window.clearTimeout(timer)
+  }, [answers, changed, busy, submitted, failedSave])
+
   function reload() {
     setLoading(true)
     setError('')
@@ -153,7 +178,8 @@ function AssessmentContent({ attemptId, onResult, onBack, registerNavigationGuar
   }
 
   function chooseOption(optionId: string) {
-    if (!question || submitted || pending.current) return
+    if (!question || locked) return
+    setFailedSave(null)
     setError('')
 
     setAnswers((prev) => {
@@ -212,20 +238,26 @@ function AssessmentContent({ attemptId, onResult, onBack, registerNavigationGuar
     return data
   }
 
-  async function save() {
+  async function save(mode: 'auto' | 'manual') {
     if (!attempt || !question || submitted || pending.current) return
     const signal = request.current?.signal
     pending.current = true
-    setSaving(true)
+    setSaving(mode)
+    setFailedSave(null)
     setError('')
     try {
-      await storeAnswers(signal)
+      const savedAttempt = await storeAnswers(signal)
+      if (savedAttempt && !signal?.aborted) {
+        setAutoSavedAt(mode === 'auto' ? new Date().toLocaleTimeString('zh-CN', { hour12: false }) : '')
+        setError('')
+      }
     } catch (error) {
       if (signal?.aborted || (error instanceof ApiError && error.status === 401)) return
+      setFailedSave(mode)
       setError(error instanceof Error ? error.message : '保存答案失败，请重试')
     } finally {
       pending.current = false
-      if (!signal?.aborted) setSaving(false)
+      if (!signal?.aborted) setSaving(null)
     }
   }
 
@@ -240,6 +272,7 @@ function AssessmentContent({ attemptId, onResult, onBack, registerNavigationGuar
     const signal = request.current?.signal
     pending.current = true
     setSubmitting(true)
+    setFailedSave(null)
     setError('')
     try {
       const data = await storeAnswers(signal)
@@ -256,7 +289,8 @@ function AssessmentContent({ attemptId, onResult, onBack, registerNavigationGuar
         setAnswers(latest.answers)
         return
       }
-      if (!signal?.aborted) setError(error instanceof Error ? error.message : '提交测评失败，请重试')
+      setFailedSave('manual')
+      setError(error instanceof Error ? error.message : '提交测评失败，请重试')
     } finally {
       pending.current = false
       if (!signal?.aborted) setSubmitting(false)
@@ -267,7 +301,7 @@ function AssessmentContent({ attemptId, onResult, onBack, registerNavigationGuar
     ? 'submitted'
     : submitting ? 'submitting'
     : saving ? 'saving'
-    : saveUnconfirmed ? 'failed'
+    : saveUnconfirmed || (failedSave && changed) ? 'failed'
     : changed ? 'unsaved'
     : 'saved'
 
@@ -301,13 +335,13 @@ function AssessmentContent({ attemptId, onResult, onBack, registerNavigationGuar
               <SyncIcon state={syncState} />
               {syncState === 'failed' ? (
                 <span className="assessment-sync-text">
-                  保存失败
+                  {failedSave === 'auto' ? '自动保存失败' : '保存失败'}
                   <span className="assessment-sync-sep" aria-hidden="true">·</span>
                   <button
                     type="button"
                     className="assessment-sync-retry"
                     disabled={busy || submitted}
-                    onClick={save}
+                    onClick={() => save('manual')}
                   >
                     重新保存
                   </button>
@@ -317,9 +351,10 @@ function AssessmentContent({ attemptId, onResult, onBack, registerNavigationGuar
                   {syncState === 'submitted'
                     ? '已提交测评'
                     : syncState === 'submitting' ? '正在提交…'
+                    : saving === 'auto' ? '自动保存中…'
                     : syncState === 'saving' ? '正在保存…'
                     : syncState === 'unsaved' ? '有修改尚未保存'
-                    : '已保存'}
+                    : autoSavedAt ? `已自动保存 ${autoSavedAt}` : '已保存'}
                 </span>
               )}
             </div>
@@ -357,29 +392,43 @@ function AssessmentContent({ attemptId, onResult, onBack, registerNavigationGuar
                       {question.type === 'single' ? '单选题' : '多选题'}
                     </span>
                   </div>
-                  <button
-                    type="button"
-                    className="assessment-btn-ghost"
-                    disabled={busy || submitted || selected.length === 0}
-                    onClick={() => {
-                      if (pending.current) return
-                      setAnswers((prev) => ({ ...prev, [question.id]: [] }))
-                      setError('')
-                    }}
-                  >
-                    清空本题
-                  </button>
+                  <div className="assessment-question-actions">
+                    <button
+                      type="button"
+                      className="assessment-btn-ghost assessment-mark"
+                      aria-pressed={marked}
+                      disabled={submitted}
+                      onClick={() => setMarks(marked
+                        ? marks.filter((id) => id !== question.id)
+                        : [...marks, question.id])}
+                    >
+                      <span aria-hidden="true">{marked ? '★' : '☆'} </span>
+                      {marked ? '取消标记' : '标记不确定'}
+                    </button>
+                    <button
+                      type="button"
+                      className="assessment-btn-ghost"
+                      disabled={locked || selected.length === 0}
+                      onClick={() => {
+                        setFailedSave(null)
+                        setAnswers((prev) => ({ ...prev, [question.id]: [] }))
+                        setError('')
+                      }}
+                    >
+                      清空本题
+                    </button>
+                  </div>
                 </div>
 
                 <h2 className="assessment-title">{question.stem}</h2>
 
-                <fieldset className="assessment-options" key={question.id} disabled={busy || submitted}>
+                <fieldset className="assessment-options" key={question.id} disabled={locked}>
                   <legend>
                     {question.type === 'single' ? '请选择一个选项' : '可选择多个选项'}
                   </legend>
                   {question.options.map((option) => {
                     const isSelected = selected.includes(option.id)
-                    const isDisabled = busy || submitted
+                    const isDisabled = locked
                     return (
                       <label
                         className={`assessment-option${isSelected ? ' selected' : ''}${isDisabled ? ' disabled' : ''}`}
@@ -441,6 +490,7 @@ function AssessmentContent({ attemptId, onResult, onBack, registerNavigationGuar
 
                   <nav className="assessment-numbers" aria-label="题号导航">
                     {questions.map((item, position) => {
+                      const flagged = marks.includes(item.id)
                       const done = (answers[item.id]?.length ?? 0) > 0
 
                       return (
@@ -448,11 +498,12 @@ function AssessmentContent({ attemptId, onResult, onBack, registerNavigationGuar
                           type="button"
                           key={item.id}
                           className={`${done ? 'answered' : ''}${position === index ? ' current' : ''}`}
-                          aria-label={`第 ${position + 1} 题，${done ? '已作答' : '未作答'}`}
+                          aria-label={`第 ${position + 1} 题，${done ? '已作答' : '未作答'}${flagged ? '，标记不确定' : ''}`}
                           aria-current={position === index ? 'step' : undefined}
                           onClick={() => setCurrent(position)}
                         >
                           {position + 1}
+                          {flagged && <span className="assessment-star" aria-hidden="true">★</span>}
                         </button>
                       )
                     })}
@@ -478,7 +529,7 @@ function AssessmentContent({ attemptId, onResult, onBack, registerNavigationGuar
                       type="button"
                       className="assessment-btn-save"
                       disabled={saveDisabled}
-                      onClick={save}
+                      onClick={() => save('manual')}
                       aria-describedby="assessment-submit-note"
                     >
                       {saving ? (
