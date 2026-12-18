@@ -35,7 +35,9 @@
 - 同一个 `requestId` 与相同答案重试，返回同一条练习记录，不增加次数；同一请求编号更换答案返回 409。
 - 练习记录单独保存，不修改原测评答案、成绩、报告或提交时间。
 
-### `PATCH /api/wrong-questions/{id}`
+### `PUT /api/wrong-questions/{id}`
+
+正式站的CDN不支持PATCH。前端用PUT设置掌握状态，后端保留原PATCH接口以兼容旧客户端。
 
 请求：`{"mastered":true}` 或 `{"mastered":false}`。
 
