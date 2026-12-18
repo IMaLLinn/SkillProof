@@ -165,7 +165,8 @@ def get_wrong_question(question_id: str, principal: Principal = Depends(require_
     return detail_view(con, owned_question(con, question_id, principal.user["id"]))
 
 
-@router.patch("/{question_id}")
+@router.put("/{question_id}")
+@router.patch("/{question_id}", deprecated=True)
 def set_mastery(
     question_id: str, payload: MasteryInput,
     principal: Principal = Depends(require_user), con=Depends(get_db),

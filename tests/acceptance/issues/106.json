@@ -1,0 +1,9 @@
+{
+  "required_tests": [
+    "test_wrongbook.WrongbookTests.test_put_mastery_is_idempotent_and_compatible_with_patch",
+    "test_wrongbook.WrongbookTests.test_mastery_relogin_restart_and_move_back",
+    "test_wrongbook.WrongbookTests.test_user_isolation_for_list_detail_practice_mastery",
+    "frontend/tests/WrongbookPage.test.tsx > WrongbookPage > moves an item to mastered and back through the API",
+    "frontend/tests/integration/apiIntegration.test.ts > API integration > collects wrong answers, practices and restores mastery without changing the report"
+  ]
+}
