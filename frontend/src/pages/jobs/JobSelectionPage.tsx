@@ -15,11 +15,12 @@ type JobSelectionPageProps = {
   isStarting: boolean
   onOpenHistory: () => void
   onOpenWrongbook?: () => void
+  onOpenHome?: () => void
 }
 
 export default function JobSelectionPage({
   user, logout, isLoggingOut, accountError, selectedRoleId, onSelectRole, onStartAssessment, isStarting,
-  assessmentError, onOpenHistory, onOpenWrongbook,
+  assessmentError, onOpenHistory, onOpenWrongbook, onOpenHome,
 }: JobSelectionPageProps) {
   const [catalog, setCatalog] = useState<Catalog | null>(null)
   const [isLoading, setIsLoading] = useState(true)
@@ -68,6 +69,7 @@ export default function JobSelectionPage({
       <div className="jobs-content">
         <p className="jobs-user">你好，{user.name}</p>
         <div className="jobs-links">
+          {onOpenHome && <button className="jobs-back" type="button" disabled={isLoggingOut || isSelecting || isStarting} onClick={onOpenHome}>个人首页</button>}
           <button className="jobs-back" type="button" disabled={isLoggingOut || isSelecting || isStarting} onClick={logout}>
             {isLoggingOut ? '退出中…' : '退出登录'}
           </button>

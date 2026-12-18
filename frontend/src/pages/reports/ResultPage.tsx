@@ -156,7 +156,7 @@ export function ResultPage({ attemptId, onOpenHistory, onOpenWrongbook }: Result
         本页只描述本次抽取题目的作答表现，不代表完整工程能力、岗位胜任力或就业概率。
       </p>
 
-      <AttemptReview key={attemptId} attemptId={attemptId} />
+      <AttemptReview key={`review-${attemptId}`} attemptId={attemptId} />
 
       <section className="result-section" aria-labelledby="result-charts-title">
         <h2 className="result-section__title" id="result-charts-title">
@@ -208,7 +208,7 @@ export function ResultPage({ attemptId, onOpenHistory, onOpenWrongbook }: Result
         </p>
       </section>
 
-      <LearningRecommendations key={attemptId} attemptId={attemptId} />
+      <LearningRecommendations key={`recommendations-${attemptId}`} attemptId={attemptId} />
 
       <section className="result-section" aria-labelledby="result-table-title">
         <h2 className="result-section__title" id="result-table-title">
