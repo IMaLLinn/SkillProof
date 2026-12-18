@@ -74,7 +74,7 @@ export default function JobSelectionPage({
             <span>SkillProof</span>
           </div>
           <nav className="jobs-nav" aria-label="主导航">
-                        {onOpenHome && (
+            {onOpenHome && (
               <button
                 className="jobs-nav-btn"
                 type="button"
