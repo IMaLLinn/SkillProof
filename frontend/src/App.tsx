@@ -8,14 +8,19 @@ import Assessment from './pages/assessment/Assessment'
 import { ResultPage } from './pages/reports/ResultPage'
 import { HistoryPage } from './pages/reports/HistoryPage'
 import { WrongbookPage } from './pages/reports/WrongbookPage'
+import SiteFooter from './components/SiteFooter'
+import PersonalHomePage from './pages/home/PersonalHomePage'
+import { stripBasePath, withBasePath } from './lib/basePath'
 
 const ATTEMPT_PATH = /^\/attempts\/([^/]+)\/?$/
 const REPORT_PATH = /^\/reports\/([^/]+)\/?$/
 const HISTORY_PATH = /^\/history\/?$/
 const WRONGBOOK_PATH = /^\/wrongbook\/?$/
+const JOBS_PATH = /^\/jobs\/?$/
 
 function authenticatedPath(path: string) {
-  return ATTEMPT_PATH.test(path) || REPORT_PATH.test(path) || HISTORY_PATH.test(path) || WRONGBOOK_PATH.test(path) ? path : '/jobs'
+  if (JOBS_PATH.test(path)) return '/jobs'
+  return ATTEMPT_PATH.test(path) || REPORT_PATH.test(path) || HISTORY_PATH.test(path) || WRONGBOOK_PATH.test(path) ? path : '/'
 }
 
 function decodeReportId(value: string): string | null {
@@ -27,8 +32,8 @@ function decodeReportId(value: string): string | null {
   }
 }
 
-function App() {
-  const [path, setPath] = useState(window.location.pathname)
+function AppRoutes() {
+  const [path, setPath] = useState(() => stripBasePath(window.location.pathname))
   const [user, setUser] = useState<User | null>(null)
   const [isCheckingSession, setIsCheckingSession] = useState(true)
   const [sessionError, setSessionError] = useState('')
@@ -70,7 +75,7 @@ function App() {
           restoringHistory.current = true
           window.history.go(historyIndex.current - nextIndex)
         } else {
-          window.history.replaceState({ skillproofIndex: historyIndex.current }, '', path)
+          window.history.replaceState({ skillproofIndex: historyIndex.current }, '', withBasePath(path))
         }
         return
       }
@@ -78,10 +83,11 @@ function App() {
       creationRequest.current?.abort()
       creationRequest.current = null
       setIsStarting(false)
-      let nextPath = window.location.pathname
+      let nextPath = stripBasePath(window.location.pathname)
       if (!isCheckingSession && !sessionError) {
         nextPath = user ? authenticatedPath(nextPath) : nextPath === '/register' ? '/register' : '/login'
-        if (window.location.pathname !== nextPath) window.history.replaceState(window.history.state, '', nextPath)
+        const nextUrl = withBasePath(nextPath)
+        if (window.location.pathname !== nextUrl) window.history.replaceState(window.history.state, '', nextUrl)
       }
       setPath(nextPath)
     }
@@ -155,16 +161,17 @@ function App() {
 
   useEffect(() => {
     if (isCheckingSession || sessionError) return
-    if (window.location.pathname !== page) window.history.replaceState(window.history.state, '', page)
+    const pageUrl = withBasePath(page)
+    if (window.location.pathname !== pageUrl) window.history.replaceState(window.history.state, '', pageUrl)
   }, [page, isCheckingSession, sessionError])
 
   function navigate(next: string, replace = false) {
     if (navigationGuard.current && !navigationGuard.current()) return
     if (replace) {
-      window.history.replaceState({ skillproofIndex: historyIndex.current }, '', next)
+      window.history.replaceState({ skillproofIndex: historyIndex.current }, '', withBasePath(next))
     } else {
       historyIndex.current += 1
-      window.history.pushState({ skillproofIndex: historyIndex.current }, '', next)
+      window.history.pushState({ skillproofIndex: historyIndex.current }, '', withBasePath(next))
     }
     setPath(next)
   }
@@ -177,7 +184,7 @@ function App() {
     setCsrfToken(data.csrfToken)
     setUser(data.user)
     setMessage('')
-    setPath('/jobs')
+    setPath('/')
   }
 
   async function logout() {
@@ -285,6 +292,22 @@ function App() {
   }
 
   if (user) {
+    if (page === '/') {
+      return (
+        <PersonalHomePage
+          key={user.id}
+          userName={user.name}
+          onLogout={logout}
+          isLoggingOut={isLoggingOut}
+          accountError={accountError}
+          onStart={() => navigate('/jobs')}
+          onContinue={(id) => navigate(`/attempts/${encodeURIComponent(id)}`)}
+          onOpenReport={(id) => navigate(`/reports/${encodeURIComponent(id)}`)}
+          onOpenHistory={() => navigate('/history')}
+          onOpenWrongbook={() => navigate('/wrongbook')}
+        />
+      )
+    }
     if (WRONGBOOK_PATH.test(page)) {
       return <WrongbookPage key={user.id} onBack={() => navigate('/jobs')}
         onOpenReport={(id) => navigate(`/reports/${encodeURIComponent(id)}`)} />
@@ -342,6 +365,7 @@ function App() {
         isStarting={isStarting}
         onOpenHistory={() => navigate('/history')}
         onOpenWrongbook={() => navigate('/wrongbook')}
+        onOpenHome={() => navigate('/')}
       />
     )
   }
@@ -354,6 +378,15 @@ function App() {
           : <LoginPage embedded navigate={navigate} onAuthenticated={finishLogin} notice={message} />}
       </div>
     </AuthLayout>
+  )
+}
+
+function App() {
+  return (
+    <>
+      <AppRoutes />
+      <SiteFooter />
+    </>
   )
 }
 
