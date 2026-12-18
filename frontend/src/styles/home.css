@@ -1,0 +1,149 @@
+.home-page {
+  padding: clamp(20px, 5vw, 48px) 20px;
+  background: linear-gradient(165deg, #eee8fc 0, #f8f6fd 340px);
+  overflow-wrap: anywhere;
+}
+
+.home-content {
+  max-width: 960px;
+  margin: auto;
+}
+
+.home-header,
+.home-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.home-header {
+  justify-content: space-between;
+  margin-bottom: 24px;
+}
+
+.home-header h1,
+.home-card h2 {
+  margin: 0;
+}
+
+.home-card h2 {
+  font-size: 20px;
+}
+
+.home-header p {
+  margin: 8px 0 0;
+}
+
+.home-card {
+  margin-bottom: 16px;
+  padding: clamp(16px, 4vw, 30px);
+  border: 1px solid #e9e4f4;
+  border-radius: 16px;
+  background: white;
+}
+
+.home-stats {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  margin: 20px 0;
+}
+
+.home-stats div {
+  padding: 14px clamp(10px, 2vw, 16px);
+  border: 1px solid #e9e0f9;
+  border-radius: 12px;
+  background: linear-gradient(135deg, #f1ebfc, #fcfaff);
+}
+
+.home-stats dt {
+  margin-bottom: 6px;
+  color: #55546b;
+}
+
+.home-stats dd {
+  margin: 0;
+  color: #42278d;
+  font-size: clamp(20px, 4vw, 26px);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.home-stats .home-stat-detail {
+  margin-top: 4px;
+  color: #55546b;
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.home-profile {
+  --result-text: #292341;
+  --result-muted: #514666;
+  --result-border: #d9ccef;
+  --result-surface: #faf7ff;
+  --result-surface-soft: #eee7fa;
+  --result-accent: #7042d6;
+  --result-accent-soft: rgb(112 66 214 / 19%);
+}
+
+.home-profile-charts {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  align-items: center;
+  gap: 24px;
+  margin-top: 12px;
+}
+
+.home-profile .result-radar {
+  padding: 0;
+  border: 0;
+  border-radius: 16px;
+}
+
+.home-profile .result-radar__svg {
+  max-width: 300px;
+}
+
+.home-profile .result-radar__label {
+  font-size: 14px;
+}
+
+.home-profile .result-bars {
+  padding: 4px 0;
+  border: 0;
+  background: transparent;
+}
+
+@media (max-width: 620px) {
+  .home-profile-charts {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 16px;
+  }
+}
+
+.home-actions {
+  margin-top: 16px;
+}
+
+.home-primary,
+.home-link {
+  min-height: 44px;
+  padding: 8px 16px;
+  border: 1px solid #7042d6;
+  border-radius: 8px;
+  background: white;
+  color: #5830b4;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.home-primary {
+  background: #7042d6;
+  color: white;
+}
+
+.home-link:disabled {
+  opacity: .6;
+  cursor: not-allowed;
+}

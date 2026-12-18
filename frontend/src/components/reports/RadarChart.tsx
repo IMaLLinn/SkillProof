@@ -9,10 +9,11 @@ const GRID_SCALES = [0.25, 0.5, 0.75, 1]
 interface RadarChartProps {
   dimensions: ReportDimension[]
   reference?: Record<string, number>
+  showCaption?: boolean
 }
 
 /** 六维雷达图：使用内联 SVG 绘制，不引入第三方图表库，便于按需调整与无障碍标注。 */
-export function RadarChart({ dimensions, reference }: RadarChartProps) {
+export function RadarChart({ dimensions, reference, showCaption = true }: RadarChartProps) {
   const count = dimensions.length
   if (count === 0) return null
 
@@ -76,9 +77,11 @@ export function RadarChart({ dimensions, reference }: RadarChartProps) {
           return <circle key={dimension.id} className="result-radar__dot" cx={x} cy={y} r={4} />
         })}
       </svg>
-      <figcaption className="result-radar__caption">
-        各维度满分 100 分，维度分 = 该维度答对题数 ÷ 该维度题数 × 100。
-      </figcaption>
+      {showCaption && (
+        <figcaption className="result-radar__caption">
+          各维度满分 100 分，维度分 = 该维度答对题数 ÷ 该维度题数 × 100。
+        </figcaption>
+      )}
     </figure>
   )
 }

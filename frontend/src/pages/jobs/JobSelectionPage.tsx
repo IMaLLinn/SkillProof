@@ -15,11 +15,12 @@ type JobSelectionPageProps = {
   isStarting: boolean
   onOpenHistory: () => void
   onOpenWrongbook?: () => void
+  onOpenHome?: () => void
 }
 
 export default function JobSelectionPage({
   user, logout, isLoggingOut, accountError, selectedRoleId, onSelectRole, onStartAssessment, isStarting,
-  assessmentError, onOpenHistory, onOpenWrongbook,
+  assessmentError, onOpenHistory, onOpenWrongbook, onOpenHome,
 }: JobSelectionPageProps) {
   const [catalog, setCatalog] = useState<Catalog | null>(null)
   const [isLoading, setIsLoading] = useState(true)
@@ -73,6 +74,16 @@ export default function JobSelectionPage({
             <span>SkillProof</span>
           </div>
           <nav className="jobs-nav" aria-label="主导航">
+                        {onOpenHome && (
+              <button
+                className="jobs-nav-btn"
+                type="button"
+                disabled={navDisabled}
+                onClick={onOpenHome}
+              >
+                个人首页
+              </button>
+            )}
             <span className="jobs-nav-current" aria-current="page">岗位选择</span>
             <button
               className="jobs-nav-btn"

@@ -1,13 +1,16 @@
 import type { Report } from '../types/report'
+import { withBasePath } from './basePath'
 import { compareDimensionRatios } from './reportUtils'
 
 /**
- * 接口基地址。
- * 生产环境由后端同源托管前端，默认留空即可；本地前后端端口不同时，
- * 通过 .env.local 设置 VITE_API_BASE=http://127.0.0.1:8000 即可，无需改代码。
+ * 默认请求当前部署路径下的同源报告接口。VITE_API_BASE 可为报告接口指定独立地址。
  */
 const rawBase: unknown = import.meta.env.VITE_API_BASE
 const API_BASE = typeof rawBase === 'string' ? rawBase.replace(/\/+$/, '') : ''
+
+function reportApiUrl(path: string): string {
+  return API_BASE ? `${API_BASE}${path}` : withBasePath(path)
+}
 
 export type ReportErrorKind =
   | 'unauthorized'
@@ -164,7 +167,7 @@ export async function fetchReport(
   attemptId: string,
   signal?: AbortSignal,
 ): Promise<ReportLoadResult> {
-  const url = `${API_BASE}/api/reports/${encodeURIComponent(attemptId)}`
+  const url = reportApiUrl(`/api/reports/${encodeURIComponent(attemptId)}`)
 
   let response: Response
   try {
@@ -241,7 +244,7 @@ export async function fetchRecommendations(
   attemptId: string,
   signal: AbortSignal,
 ): Promise<Recommendation[]> {
-  const url = `${API_BASE}/api/reports/${encodeURIComponent(attemptId)}/recommendations`
+  const url = reportApiUrl(`/api/reports/${encodeURIComponent(attemptId)}/recommendations`)
   const response = await fetch(url, {
     credentials: 'include',
     headers: { Accept: 'application/json' },

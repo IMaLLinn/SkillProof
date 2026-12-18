@@ -75,6 +75,27 @@ npm run dev
 
 浏览器打开 http://localhost:5173 。
 
+### 正式站前端构建
+
+正式站部署在 `/SkillProof/`。在 `frontend/` 下执行：
+
+```powershell
+npm run build -- --base=/SkillProof/
+```
+
+构建出的页面和同源接口使用同一个前缀。Nginx 将 `/SkillProof/api/` 代理到后端 `/api/`，将前端深链接回退到 `/SkillProof/index.html`。本地开发及部署在根路径时使用 Vite 默认的 `/`。
+
+### 前端备案配置
+
+生产构建读取 `frontend/.env.production` 中的公开备案信息。其他部署可在执行 `npm run build` 前设置同名环境变量覆盖。修改后需要重新构建并发布前端。
+
+| 备案项 | 备案号 | 官方查询链接 |
+| --- | --- | --- |
+| ICP 备案 | `VITE_ICP_NUMBER` | `VITE_ICP_URL`，当前为 https://beian.miit.gov.cn/ |
+| 公安联网备案 | `VITE_PUBLIC_SECURITY_NUMBER` | `VITE_PUBLIC_SECURITY_URL`，获批后填写公安平台提供的查询地址 |
+
+每项需要同时提供备案号和 HTTPS 查询链接才会显示。本地开发如需预览，可在 `frontend/.env.local` 中设置对应变量。
+
 ## 文档
 
 - [测试指南](docs/testing/README.md)：自动化测试、本地检查与 CI 说明
