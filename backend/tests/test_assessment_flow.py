@@ -109,7 +109,7 @@ class AssessmentFlowTests(unittest.TestCase):
             self.assertEqual(response.json(), responses[0].json())
         report = responses[0].json()
         self.assertEqual(report["score"], 100)
-        self.assertEqual(report["modelVersion"], "alpha-difficulty-1-2-5-v1")
+        self.assertEqual(report["modelVersion"], "difficulty-1-2-3-v2")
         self.assertEqual([item["score"] for item in report["dimensions"]], [100] * 6)
         queried = client.get(report_url)
         self.assertEqual(queried.status_code, 200, queried.text)

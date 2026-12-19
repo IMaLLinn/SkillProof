@@ -61,6 +61,8 @@ class QuestionBankCompatibilityTests(unittest.TestCase):
     def picker(self, target=None):
         # Preserve the real candidate list and quota; only replace entropy.
         def choose(population, count):
+            if population and isinstance(population[0], str):
+                return population[:count]
             return sorted(population, key=lambda q: (
                 q["id"] != target, q["id"] not in self.new_ids,
                 q["type"] != "multiple", q["id"],
@@ -98,9 +100,10 @@ class QuestionBankCompatibilityTests(unittest.TestCase):
     def assert_blueprint(self, questions, role):
         self.assertEqual(len(questions), 18)
         self.assertEqual(len({q["id"] for q in questions}), 18)
-        self.assertEqual(Counter((q["dimension"], q["difficulty"]) for q in questions),
-                         Counter({(d, level): n for d in DIMENSION_IDS
-                                  for level, n in (("easy", 2), ("medium", 1))}))
+        hard = set(DIMENSION_IDS[:3]) if role == "backend" else {"database"}
+        for d in DIMENSION_IDS:
+            levels = Counter(q["difficulty"] for q in questions if q["dimension"] == d)
+            self.assertEqual(levels, {"easy": 1, "medium": 1, "hard": 1} if d in hard else {"easy": 2, "medium": 1})
         for q in questions:
             self.assertEqual(q["status"], "published")
             if ROLE_MAP[role]["topicIds"] is not None:
@@ -165,12 +168,16 @@ class QuestionBankCompatibilityTests(unittest.TestCase):
                         else:
                             answers[q["id"]] = [next(o["id"] for o in q["options"] if o["id"] not in q["correct"])]
                     report = self.finish(client, headers, attempt, answers)
-                    # Independent oracle: 14/24 for backend; 50 + programming weight / 2 otherwise.
-                    expected = 58.33 if role == "backend" else 50 + ROLE_MAP[role]["weights"]["programming"] / 2
+                    # First three dimensions have hard questions for backend, only database otherwise.
+                    weights = ROLE_MAP[role]["weights"]
+                    expected = 46.67 if role == "backend" else round(
+                        50 + weights["programming"] / 2 - weights["database"] / 3, 2)
                     self.assertEqual(report["score"], expected)
-                    self.assertEqual(report["correctCount"], 13)
+                    self.assertEqual(report["correctCount"], 11 if role == "backend" else 12)
+                    low = {"database", "algorithms"} if role == "backend" else {"database"}
                     self.assertEqual({d["id"]: d["score"] for d in report["dimensions"]},
-                                     {d: 100 if d == "programming" else 66.67 for d in DIMENSION_IDS})
+                                     {d: 100 if d == "programming" else 33.33 if d in low else 66.67
+                                      for d in DIMENSION_IDS})
                     reports[attempt["id"]] = report
             history = client.get("/api/attempts/history")
             self.assertEqual(history.status_code, 200, history.text)

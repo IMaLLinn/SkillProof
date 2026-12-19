@@ -1,0 +1,12 @@
+{
+  "required_tests": [
+    "test_assessments.AssessmentTests.test_published_role_distribution",
+    "test_assessments.AssessmentTests.test_hard_questions_use_distinct_dimensions",
+    "test_assessments.AssessmentTests.test_insufficient_easy_candidates_do_not_duplicate_a_question",
+    "test_assessments.AssessmentTests.test_existing_attempt_retains_old_blueprint_and_hard_snapshot",
+    "test_assessments.AssessmentTests.test_new_attempt_after_submit_preserves_old_report_and_tracks_reuse",
+    "test_assessments.AssessmentTests.test_switching_roles_keeps_saved_reports",
+    "test_scoring.ScoringTests.test_snapshot_selects_difficulty_weights",
+    "test_assessment_flow.AssessmentFlowTests.test_authenticated_submission_lifecycle"
+  ]
+}
