@@ -477,6 +477,44 @@ class AssessmentTests(unittest.TestCase):
         self.assertEqual(json.loads(self.row(first)["report_json"]), report)
         self.assertEqual(self.row(second)["reused_question_count"], 18)
 
+    def test_history_pages_preserve_order_filters_and_ownership(self):
+        url = "/api/attempts/history"
+        ids = []
+        for _ in range(5):
+            attempt = self.create()
+            self.complete(attempt)
+            self.assertEqual(self.submit(attempt).status_code, 200)
+            ids.append(attempt["id"])
+        self.con.execute("UPDATE attempts SET created_at=?", ("2026-01-01T00:00:00Z",))
+        self.con.execute("UPDATE attempts SET user_id='bob' WHERE id=?", (ids.pop(),))
+        self.con.execute("UPDATE attempts SET role_id='qa' WHERE id=?", (ids.pop(),))
+        self.create()  # A draft must not contribute to the submitted count.
+        filters = {"roleId": "backend", "status": "submitted"}
+        full = self.client.get(url, params=filters).json()
+        self.assertEqual(set(full), {"items"})
+        self.assertEqual([r["id"] for r in full["items"]], sorted(ids, reverse=True))
+        for offset in (0, 2, 4):
+            page = self.client.get(url, params={**filters, "limit": 2, "offset": offset})
+            self.assertEqual(page.json(), {"items": full["items"][offset:offset + 2],
+                                           "total": 3, "limit": 2, "offset": offset})
+        self.assertEqual(self.client.get(url, params={"limit": 1}).json()["total"], 5)
+        self.client.cookies.set("skillproof_session", "bob-session")
+        self.assertEqual(self.client.get(url, params={"limit": 1}).json()["total"], 1)
+        self.client.cookies.clear()
+        self.assertEqual(self.client.get(url, params={"limit": 1}).status_code, 401)
+
+    def test_history_pagination_defaults_and_validation(self):
+        url = "/api/attempts/history"
+        for params, limit, offset in [({"limit": 100}, 100, 0), ({"offset": 3}, 20, 3)]:
+            self.assertEqual(self.client.get(url, params=params).json(),
+                             {"items": [], "total": 0, "limit": limit, "offset": offset})
+        for params in ({"limit": 0}, {"limit": 101}, {"limit": "x"}, {"offset": -1},
+                       {"offset": 2**63}, {"offset": "1.5"}):
+            with self.subTest(params=params):
+                response = self.client.get(url, params=params)
+                self.assertEqual(response.status_code, 422)
+                self.assertEqual(response.json()["detail"]["errors"][0]["field"], "query." + next(iter(params)))
+
     def test_history_lists_owned_attempts_with_scores_filters_and_versions(self):
         url = "/api/attempts/history"
         self.assertEqual(self.client.get(url).json(), {"items": []})
