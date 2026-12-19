@@ -24,7 +24,7 @@ from .catalog import (
 from .db import dump, now_iso, transaction
 from .models import AnswersInput, AttemptInput, QuestionInput
 from .reports import parse_report_snapshot, read_report, report_score_summary
-from .scoring import ROLE_WEIGHTED_MODEL_VERSION
+from .scoring import CURRENT_MODEL, CURRENT_ROLE_MODEL
 from .security import get_db
 from .wrongbook import collect_wrong_questions
 
@@ -102,9 +102,17 @@ def sample_questions(con, user_id: str, topic_ids: dict[str, list[str]] | None) 
     )}
     questions = []
     rng = random.SystemRandom()
+    # Reserve hard slots where a second easy question is unavailable.
+    eligible = [d for d in DIMENSION_IDS if strata[(d, "hard")]]
+    required = {d for d in eligible if len(strata[(d, "easy")]) < 2}
+    limit = BLUEPRINT["maxHardDimensions"]
+    if len(required) > limit:
+        raise HTTPException(503, "简单题不足，无法在困难题上限内组卷")
+    optional = [d for d in eligible if d not in required]
+    hard = required.union(rng.sample(optional, min(limit - len(required), len(optional))))
     for dimension in DIMENSION_IDS:
-        for difficulty, total in BLUEPRINT["difficultyCounts"].items():
-            count = total // len(DIMENSION_IDS)
+        hard_count = int(dimension in hard)
+        for difficulty, count in (("easy", 2 - hard_count), ("medium", 1), ("hard", hard_count)):
             if count == 0:
                 continue
             candidates = strata[(dimension, difficulty)]
@@ -137,11 +145,8 @@ def start_attempt(
                 raise HTTPException(409, "请先完成当前测评，再切换岗位")
             return attempt_view(active)
         questions, reused = sample_questions(con, user_id, role["topicIds"])
-        role_snapshot = {**role, "version": MODEL_VERSION}
-        model_version = MODEL_VERSION
-        if role["id"] != DEFAULT_ROLE_ID:
-            model_version = ROLE_WEIGHTED_MODEL_VERSION
-            role_snapshot["scoringVersion"] = model_version
+        model_version = CURRENT_MODEL if role["id"] == DEFAULT_ROLE_ID else CURRENT_ROLE_MODEL
+        role_snapshot = {**role, "version": MODEL_VERSION, "scoringVersion": model_version}
         attempt_id = str(uuid4())
         con.execute(
             "INSERT INTO attempts(id,user_id,role_id,role_name,status,created_at,blueprint_version,"

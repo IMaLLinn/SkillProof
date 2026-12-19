@@ -3,6 +3,8 @@ from copy import deepcopy
 from fractions import Fraction
 
 from app.scoring import (
+    CURRENT_MODEL,
+    CURRENT_ROLE_MODEL,
     DIMENSION_IDS,
     ROLE_WEIGHTED_MODEL_VERSION,
     ScoringError,
@@ -34,6 +36,21 @@ def score(attempt):
 
 
 class ScoringTests(unittest.TestCase):
+    def test_snapshot_selects_difficulty_weights(self):
+        attempt = attempt_fixture()
+        for i, q in enumerate(attempt["questions"]):
+            q["difficulty"] = ("easy", "medium", "hard")[i % 3]
+            if q["difficulty"] != "hard":
+                attempt["answers"][q["id"]] = ["D"]
+        self.assertEqual(score(attempt)["score"], 62.5)
+        attempt["role"]["weights"] = dict(zip(DIMENSION_IDS, [20, 20, 25, 15, 10, 10], strict=True))
+        for version, expected in [(ROLE_WEIGHTED_MODEL_VERSION, 62.5), (CURRENT_MODEL, 50), (CURRENT_ROLE_MODEL, 50)]:
+            attempt["role"]["scoringVersion"] = version
+            report = score(attempt)
+            self.assertEqual(report["score"], expected)
+            self.assertEqual(report["modelVersion"], version)
+            self.assertEqual(report["dimensions"][0]["score"], 33.33)
+
     def test_all_correct_and_no_mutation_or_internal_fields(self):
         attempt = attempt_fixture()
         attempt["score"] = -999

@@ -15,7 +15,10 @@ DIMENSIONS = (
 DIMENSION_IDS = tuple(key for key, _ in DIMENSIONS)
 MODEL_VERSION = "alpha-difficulty-1-2-5-v1"
 ROLE_WEIGHTED_MODEL_VERSION = "role-difficulty-1-2-5-v1"
-DIFFICULTY_WEIGHTS = {"easy": 1, "medium": 2, "hard": 5}
+CURRENT_MODEL = "difficulty-1-2-3-v2"
+CURRENT_ROLE_MODEL = "role-difficulty-1-2-3-v2"
+LEGACY_WEIGHTS = {"easy": 1, "medium": 2, "hard": 5}
+DIFFICULTY_WEIGHTS = {"easy": 1, "medium": 2, "hard": 3}
 
 
 class ScoringError(ValueError):
@@ -61,6 +64,9 @@ def build_report(attempt: dict, submitted_at: str) -> dict:
     if not isinstance(questions, list) or not questions or not isinstance(answers, dict):
         raise ScoringError("测评必须包含题目列表和作答字典")
 
+    # Snapshots created before role weighting have no scoringVersion.
+    model_version = role.get("scoringVersion", MODEL_VERSION)
+    difficulty_weights = LEGACY_WEIGHTS if model_version in (MODEL_VERSION, ROLE_WEIGHTED_MODEL_VERSION) else DIFFICULTY_WEIGHTS
     totals = dict.fromkeys(DIMENSION_IDS, 0)
     correct_counts = dict.fromkeys(DIMENSION_IDS, 0)
     total_weights = dict.fromkeys(DIMENSION_IDS, 0)
@@ -95,7 +101,7 @@ def build_report(attempt: dict, submitted_at: str) -> dict:
             raise ScoringError("作答包含无效选项或单选题选择过多")
         totals[dimension] += 1
         correct_counts[dimension] += int(selected == correct)
-        weight = DIFFICULTY_WEIGHTS[difficulty]
+        weight = difficulty_weights[difficulty]
         total_weights[dimension] += weight
         if selected == correct:
             earned_weights[dimension] += weight
@@ -116,10 +122,9 @@ def build_report(attempt: dict, submitted_at: str) -> dict:
         (item.copy() for item in dimensions if exact[item["id"]] < 100),
         key=lambda item: (exact[item["id"]], DIMENSION_IDS.index(item["id"])),
     )
-    model_version = role.get("scoringVersion", MODEL_VERSION)
-    if model_version == MODEL_VERSION:
+    if model_version in (MODEL_VERSION, CURRENT_MODEL):
         score = _percentage(sum(earned_weights.values()), sum(total_weights.values()))
-    elif model_version == ROLE_WEIGHTED_MODEL_VERSION:
+    elif model_version in (ROLE_WEIGHTED_MODEL_VERSION, CURRENT_ROLE_MODEL):
         weights = role.get("weights")
         if not valid_role_weights(weights):
             raise ScoringError("岗位评分权重无效")
