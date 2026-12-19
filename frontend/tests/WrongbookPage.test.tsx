@@ -80,7 +80,11 @@ describe('WrongbookPage', () => {
   test('moves an item to mastered and back through the API', async () => {
     let item = wrongDetail()
     stubFetch().mockImplementation(async (input, init) => {
-      if (init?.method === 'PATCH') {
+      if (init?.method === 'PATCH') return new Response(null, { status: 400 })
+      if (init?.method === 'PUT') {
+        expect(String(input)).toBe(`${import.meta.env.BASE_URL}api/wrong-questions/${item.id}`)
+        expect(new Headers(init.headers).get('X-CSRF-Token')).toBe('test-csrf-token')
+        expect(JSON.parse(String(init.body))).toEqual({ mastered: !item.mastered })
         item = { ...item, mastered: JSON.parse(String(init.body)).mastered }
         return Response.json(item)
       }

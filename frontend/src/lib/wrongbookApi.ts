@@ -41,7 +41,7 @@ export function fetchWrongDetail(id: string, signal: AbortSignal) {
 
 export function saveMastery(id: string, mastered: boolean) {
   return apiRequest<WrongDetail>(`/wrong-questions/${encodeURIComponent(id)}`, {
-    method: 'PATCH', authenticated: true, body: JSON.stringify({ mastered }),
+    method: 'PUT', authenticated: true, body: JSON.stringify({ mastered }),
   })
 }
 
