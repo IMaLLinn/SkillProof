@@ -111,12 +111,33 @@ class RecommendationTests(unittest.TestCase):
         self.assertEqual(self.client.get(url).json(), before)
         with closing(connect(self.settings)) as con:
             self.assertEqual(con.execute("SELECT count(*) FROM learning_practice").fetchone()[0], 1)
+        invalid = self.client.post(path + "/practice", headers=self.headers, json={**body, "selected": "invalid"})
+        self.assertEqual(invalid.status_code, 422)
+        with TestClient(self.app) as other:
+            headers = self.register(other, "second")
+            self.assertEqual(other.post(path + "/practice", headers=headers, json=body).status_code, 404)
+        active = self.create_attempt()
+        with closing(connect(self.settings)) as con:
+            con.execute("UPDATE attempts SET questions_json=? WHERE id=?", (json.dumps([extra]), active["id"]))
+        hidden = self.client.get(path).json()["items"][0]["resources"][0]
+        self.assertNotIn("practice", hidden)
+        self.assertEqual(self.client.post(path + "/practice", headers=self.headers, json=body).status_code, 409)
+        resource["practiceIds"] = {"missing": 1, questions[0]["id"]: questions[0]["version"]}
+        self.resources.write_text(json.dumps([resource]), encoding="utf-8")
+        self.assertNotIn("practice", self.client.get(path).json()["items"][0]["resources"][0])
+        resource["questions"] = []
+        self.resources.write_text(json.dumps([resource]), encoding="utf-8")
+        self.assertEqual(self.client.get(path).status_code, 503)
+        self.resources.write_text("[]", encoding="utf-8")
         body["questionId"] = questions[0]["id"]
         self.assertEqual(self.client.post(path + "/practice", headers=self.headers, json=body).status_code, 409)
 
     def test_practice_avoidance_and_same_stratum_fallback(self):
         with closing(connect(self.settings)) as con:
             uid = con.execute("SELECT id FROM users").fetchone()[0]
+            # This test needs two easy slots regardless of random hard-dimension choices.
+            con.execute("UPDATE questions SET status='archived' WHERE dimension='algorithms' "
+                        "AND json_extract(content_json, '$.difficulty')='hard'")
             eligible = [q["id"] for q in (json.loads(r[0]) for r in con.execute(
                 "SELECT content_json FROM questions WHERE status='published'"
             )) if q["dimension"] == "algorithms" and q["difficulty"] == "easy"]
