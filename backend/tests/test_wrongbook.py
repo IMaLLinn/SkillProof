@@ -132,12 +132,28 @@ class WrongbookTests(unittest.TestCase):
         self.assertEqual(responses[0].json()["result"]["id"], responses[1].json()["result"]["id"])
         self.assertEqual(self.client.get(f'/api/wrong-questions/{item["id"]}').json()["practiceCount"], 1)
 
+    def test_put_mastery_is_idempotent_and_compatible_with_patch(self):
+        self.submit(2)
+        for item in self.items()["items"]:
+            url = f'/api/wrong-questions/{item["id"]}'
+            self.assertEqual(self.client.put(url, json={"mastered": True}).status_code, 403)
+            for state in (True, False):
+                payload = {"mastered": state}
+                saved = self.client.put(url, headers=self.headers, json=payload)
+                self.assertEqual(saved.status_code, 200)
+                self.assertIs(saved.json()["mastered"], state)
+                repeated = self.client.put(url, headers=self.headers, json=payload)
+                self.assertEqual(repeated.json(), saved.json())
+            legacy = self.client.patch(url, headers=self.headers, json={"mastered": True})
+            self.assertEqual(legacy.status_code, 200)
+            self.assertTrue(self.client.get(url).json()["mastered"])
+
     def test_mastery_relogin_restart_and_move_back(self):
         self.submit(1)
         item = self.items()["items"][0]
         self.practice(item, ["A", "C"])
         url = f'/api/wrong-questions/{item["id"]}'
-        saved = self.client.patch(url, headers=self.headers, json={"mastered": True})
+        saved = self.client.put(url, headers=self.headers, json={"mastered": True})
         self.assertTrue(saved.json()["mastered"])
         self.assertEqual(self.client.get("/api/wrong-questions").json()["total"], 0)
         initialize(self.settings)
@@ -148,7 +164,7 @@ class WrongbookTests(unittest.TestCase):
             self.assertTrue(detail["mastered"])
             self.assertEqual(detail["practiceCount"], 1)
             self.assertEqual(detail["practices"][0]["selected"], ["A", "C"])
-            restored = restarted.patch(url, headers={"X-CSRF-Token": login.json()["csrfToken"]}, json={"mastered": False})
+            restored = restarted.put(url, headers={"X-CSRF-Token": login.json()["csrfToken"]}, json={"mastered": False})
             self.assertFalse(restored.json()["mastered"])
             self.assertEqual(restarted.get("/api/wrong-questions").json()["total"], 1)
 
@@ -161,7 +177,7 @@ class WrongbookTests(unittest.TestCase):
             headers = self.register(other, "other")
             self.assertEqual(other.get("/api/wrong-questions").json()["total"], 0)
             self.assertEqual(other.get(url).status_code, 404)
-            self.assertEqual(other.patch(url, headers=headers, json={"mastered": True}).status_code, 404)
+            self.assertEqual(other.put(url, headers=headers, json={"mastered": True}).status_code, 404)
             self.assertEqual(other.post(url + "/practice", headers=headers,
                                         json={"selected": ["A"], "requestId": str(uuid4())}).status_code, 404)
         self.assertEqual(self.client.post(url + "/practice", json={"selected": ["A"], "requestId": str(uuid4())}).status_code, 403)
@@ -189,8 +205,8 @@ class WrongbookTests(unittest.TestCase):
         url = f'/api/wrong-questions/{single["id"]}'
         for selected in ([], ["A", "B"], ["Z"], ["A", "A"]):
             self.assertEqual(self.practice(single, selected).status_code, 422)
-        self.assertEqual(self.client.patch(url, headers=self.headers, json={"mastered": "true"}).status_code, 422)
-        self.assertEqual(self.client.patch(url, headers=self.headers, json={"mastered": True, "userId": "other"}).status_code, 422)
+        self.assertEqual(self.client.put(url, headers=self.headers, json={"mastered": "true"}).status_code, 422)
+        self.assertEqual(self.client.put(url, headers=self.headers, json={"mastered": True, "userId": "other"}).status_code, 422)
         self.assertEqual(self.client.get(url).json()["practiceCount"], 0)
 
     def test_collection_failure_rolls_back_submission(self):

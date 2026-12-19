@@ -433,7 +433,7 @@ python -m uvicorn app.main:app --app-dir backend --host 127.0.0.1 --port 8000
 
 ## 11. 错题本与重练
 
-本节全部接口需要有效会话 Cookie；PATCH、POST 还需 `X-CSRF-Token`。无会话返回 401，CSRF 或来源校验失败返回 403。列表和详情仅涉及当前用户；他人的错题与不存在的错题都返回 404。请求体拒绝未声明字段。
+本节全部接口需要有效会话 Cookie；PUT、PATCH、POST 还需 `X-CSRF-Token`。无会话返回 401，CSRF 或来源校验失败返回 403。列表和详情仅涉及当前用户；他人的错题与不存在的错题都返回 404。请求体拒绝未声明字段。
 
 只有成功提交测评才收集错题；以测评中的题目快照保存。同一原题在不同测评中答错可以产生不同错题记录。旧版本已提交记录不会仅因迁移自动补录错题。
 
@@ -470,7 +470,9 @@ python -m uvicorn app.main:app --app-dir backend --host 127.0.0.1 --port 8000
 
 不存在或不属于本人返回 404：`{"detail":"错题不存在"}`。
 
-### 11.3 PATCH /api/wrong-questions/{question_id}
+### 11.3 PUT /api/wrong-questions/{question_id}
+
+前端使用 PUT 设置掌握状态。旧客户端仍可向同一路径发送 PATCH，两种方法共用鉴权和校验逻辑。
 
 必要请求：`{"mastered":true}` 或 `{"mastered":false}`。必须是 JSON 布尔值，字符串 `"true"` 无效。成功 200 返回完整错题详情。重复设置同一状态不更新时间；实际状态变化时更新 masteryUpdatedAt。非法输入返回 422，不存在或不属于本人返回 404。
 
