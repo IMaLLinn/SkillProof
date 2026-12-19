@@ -1,0 +1,6 @@
+{
+  "required_tests": [
+    "frontend/tests/AuthPages.test.tsx > AuthPages > LoginPage distinguishes status notice from validation/API errors and handles normal & duplicate submit",
+    "frontend/tests/AuthPages.test.tsx > AuthPages > RegisterPage validates inputs, prevents duplicate submit, and surfaces server errors"
+  ]
+}

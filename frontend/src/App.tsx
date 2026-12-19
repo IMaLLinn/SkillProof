@@ -370,8 +370,15 @@ function AppRoutes() {
     )
   }
 
-  if (page === '/register') return <RegisterPage navigate={navigate} onAuthenticated={finishLogin} />
-  return <LoginPage navigate={navigate} onAuthenticated={finishLogin} notice={message} />
+  return (
+    <AuthLayout>
+      <div key={page} className="auth-form-stage">
+        {page === '/register'
+          ? <RegisterPage embedded navigate={navigate} onAuthenticated={finishLogin} />
+          : <LoginPage embedded navigate={navigate} onAuthenticated={finishLogin} notice={message} />}
+      </div>
+    </AuthLayout>
+  )
 }
 
 function App() {
