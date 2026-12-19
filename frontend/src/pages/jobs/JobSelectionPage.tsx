@@ -63,96 +63,298 @@ export default function JobSelectionPage({
   }
 
   const selectedRole = catalog?.roles.find((role) => role.id === selectedRoleId && role.enabled === true)
+  const navDisabled = isLoggingOut || isSelecting || isStarting
 
   return (
-    <main className="jobs-page">
-      <div className="jobs-content">
-        <p className="jobs-user">你好，{user.name}</p>
-        <div className="jobs-links">
-          {onOpenHome && <button className="jobs-back" type="button" disabled={isLoggingOut || isSelecting || isStarting} onClick={onOpenHome}>个人首页</button>}
-          <button className="jobs-back" type="button" disabled={isLoggingOut || isSelecting || isStarting} onClick={logout}>
-            {isLoggingOut ? '退出中…' : '退出登录'}
-          </button>
-          <button
-            className="jobs-back"
-            type="button"
-            disabled={isLoggingOut || isSelecting || isStarting}
-            onClick={onOpenHistory}
-          >
-            历史测评记录
-          </button>
-          {onOpenWrongbook && <button className="jobs-back" type="button" disabled={isLoggingOut || isSelecting || isStarting} onClick={onOpenWrongbook}>错题本</button>}
+    <div className="jobs-page">
+      <header className="jobs-topbar">
+        <div className="jobs-topbar-inner">
+          <div className="jobs-brand">
+            <span className="jobs-brand-dot" aria-hidden="true" />
+            <span>SkillProof</span>
+          </div>
+          <nav className="jobs-nav" aria-label="主导航">
+            {onOpenHome && (
+              <button
+                className="jobs-nav-btn"
+                type="button"
+                disabled={navDisabled}
+                onClick={onOpenHome}
+              >
+                个人首页
+              </button>
+            )}
+            <span className="jobs-nav-current" aria-current="page">岗位选择</span>
+            <button
+              className="jobs-nav-btn"
+              type="button"
+              disabled={navDisabled}
+              onClick={onOpenHistory}
+            >
+              历史测评记录
+            </button>
+            {onOpenWrongbook && (
+              <button
+                className="jobs-nav-btn"
+                type="button"
+                disabled={navDisabled}
+                onClick={onOpenWrongbook}
+              >
+                错题本
+              </button>
+            )}
+          </nav>
+          <div className="jobs-account">
+            <span className="jobs-user">你好，{user.name}</span>
+            <span className="jobs-account-sep" aria-hidden="true">|</span>
+            <button
+              className="jobs-logout-btn"
+              type="button"
+              disabled={navDisabled}
+              onClick={logout}
+            >
+              {isLoggingOut ? '退出中…' : '退出登录'}
+            </button>
+          </div>
         </div>
-        {accountError && <p role="alert">{accountError}</p>}
-        <p className="jobs-tag">SKILLPROOF · ALPHA</p>
-        <h1>选择目标岗位</h1>
-        <p className="jobs-desc">选择岗位，了解对应的能力评估方向。</p>
-        <section aria-label="岗位列表" aria-busy={isLoading}>
-          {isLoading && <p role="status">正在加载岗位…</p>}
-          {error && (
-            <article className="job-card">
-              <p role="alert">{error}</p>
-              <button type="button" onClick={retry} disabled={isLoading || isLoggingOut}>重新加载</button>
-            </article>
-          )}
-          {!isLoading && !error && catalog && (
-            <>
-              {catalog.roles.length === 0 && <p role="status">暂无岗位数据，请稍后重新加载。</p>}
-              {catalog.roles.length > 0 && !catalog.roles.some((role) => role.enabled === true) && (
-                <p role="status">目前暂无开放岗位。</p>
-              )}
-              {catalog.roles.map((role) => (
-                <article className="job-card" key={role.id}>
-                  <span className="job-label">{role.enabled === true ? '已开放' : '暂未开放'}</span>
-                  <h2>{role.name}</h2>
-                  <p>{role.description}</p>
-                  <button
-                    type="button"
-                    disabled={role.enabled !== true || isLoggingOut || isSelecting || isStarting}
-                    aria-pressed={role.id === selectedRole?.id}
-                    onClick={() => selectRole(role.id)}
-                  >
-                    {role.enabled !== true ? '暂未开放' : isSelecting ? '正在验证登录状态…' : role.id === selectedRole?.id ? '已选择' : '选择该岗位'}
-                  </button>
-                </article>
-              ))}
-              {catalog.roles.length === 0 && (
-                <button className="jobs-back" type="button" onClick={retry} disabled={isLoggingOut}>重新加载</button>
-              )}
-              {selectedRole && (
-                <article className="job-card" aria-label="已选岗位">
-                  <p role="status">已选择：{selectedRole.name}</p>
-                  <p>{selectedRole.description}</p>
-                  <h3>六维能力与知识点</h3>
-                  <button type="button" aria-expanded={referenceRole === selectedRole.id}
-                    onClick={() => setReferenceRole(referenceRole === selectedRole.id ? null : selectedRole.id)}>查看六维参考</button>
-                  {referenceRole === selectedRole.id && <RoleReference key={selectedRole.id} roleId={selectedRole.id} />}
-                  {catalog.dimensions.length === 0 && <p>暂无能力维度数据。</p>}
-                  <dl className="job-dimensions">
-                    {catalog.dimensions.map((dimension) => {
-                      const weight = selectedRole.id === 'backend' ? undefined : selectedRole.weights?.[dimension.id]
-                      return (
-                        <div key={dimension.id}>
-                          <dt>{dimension.name}</dt>
-                          <dd>{dimension.description}</dd>
-                          {weight !== undefined && <dd>岗位权重 {weight}%</dd>}
-                          <dd>{selectedRole.topics?.[dimension.id]?.join('、') || '暂无知识点'}</dd>
+      </header>
+
+      <main className="jobs-main">
+        <div className="jobs-content">
+          {accountError && <p className="jobs-alert" role="alert">{accountError}</p>}
+
+          <div className="jobs-hero">
+            <h1>选择目标岗位</h1>
+            <p className="jobs-desc">选择目标岗位，查看对应的六维能力要求并开始测评。</p>
+          </div>
+
+          <section aria-label="岗位列表" aria-busy={isLoading}>
+            {isLoading && (
+              <div className="jobs-state-box">
+                <p role="status">正在加载岗位…</p>
+              </div>
+            )}
+
+            {error && (
+              <div className="jobs-state-box jobs-state-error">
+                <p role="alert">{error}</p>
+                <button
+                  className="jobs-btn-secondary"
+                  type="button"
+                  onClick={retry}
+                  disabled={isLoading || isLoggingOut}
+                >
+                  重新加载
+                </button>
+              </div>
+            )}
+
+            {!isLoading && !error && catalog && (
+              <>
+                {catalog.roles.length === 0 && (
+                  <div className="jobs-state-box">
+                    <p role="status">暂无岗位数据，请稍后重新加载。</p>
+                    <button
+                      className="jobs-btn-secondary"
+                      type="button"
+                      onClick={retry}
+                      disabled={isLoggingOut}
+                    >
+                      重新加载
+                    </button>
+                  </div>
+                )}
+
+                {catalog.roles.length > 0 && !catalog.roles.some((role) => role.enabled === true) && (
+                  <p className="jobs-status-banner" role="status">目前暂无开放岗位。</p>
+                )}
+
+                {catalog.roles.length > 0 && (
+                  <div className="jobs-workspace">
+                    <div className="jobs-sidebar">
+                      <div className="jobs-sidebar-header">
+                        <span>可选岗位</span>
+                        <span className="jobs-sidebar-count">共 {catalog.roles.length} 个方向</span>
+                      </div>
+
+                      <div className="jobs-role-list">
+                        {catalog.roles.map((role) => {
+                          const isSelected = role.id === selectedRole?.id
+                          const isDisabled = role.enabled !== true
+                          const canSelect = !isDisabled && !navDisabled
+                          return (
+                            <article
+                              className={`job-card${isSelected ? ' is-selected' : ''}${isDisabled ? ' is-disabled' : ''}`}
+                              key={role.id}
+                              onClick={() => {
+                                if (canSelect) void selectRole(role.id)
+                              }}
+                            >
+                              <div className="job-card-body">
+                                <div className="job-card-info">
+                                  <h2>{role.name}</h2>
+                                  <p className="job-card-desc">{role.description}</p>
+                                </div>
+                                <div className="job-card-action">
+                                  <button
+                                    className={`job-select-btn${isSelected ? ' is-selected' : ''}${isDisabled ? ' is-closed' : ''}`}
+                                    type="button"
+                                    disabled={isDisabled || navDisabled}
+                                    aria-pressed={isSelected}
+                                    onClick={(event) => {
+                                      event.stopPropagation()
+                                      void selectRole(role.id)
+                                    }}
+                                  >
+                                    {isDisabled
+                                      ? '暂未开放'
+                                      : isSelecting
+                                        ? '正在验证登录状态…'
+                                        : isSelected
+                                          ? '已选择'
+                                          : '选择该岗位'}
+                                  </button>
+                                </div>
+                              </div>
+                            </article>
+                          )
+                        })}
+                      </div>
+                    </div>
+
+                    <div className="jobs-detail-pane">
+                      {!selectedRole ? (
+                        <div className="jobs-empty-detail">
+                          <p className="jobs-empty-title">选择一个目标岗位</p>
+                          <p className="jobs-empty-desc">
+                            查看对应的六维能力结构、考察知识点、参考基线与测评入口。
+                          </p>
+                          <svg
+                            className="jobs-empty-radar"
+                            viewBox="0 0 360 220"
+                            aria-hidden="true"
+                          >
+                            <g fill="none" stroke="#e4e4e7" strokeWidth="1">
+                              <polygon points="180,34 246,72 246,148 180,186 114,148 114,72" />
+                              <polygon points="180,62 222,86 222,134 180,158 138,134 138,86" strokeDasharray="3 3" />
+                              <line x1="180" y1="34" x2="180" y2="186" stroke="#ececf1" />
+                              <line x1="246" y1="72" x2="114" y2="148" stroke="#ececf1" />
+                              <line x1="246" y1="148" x2="114" y2="72" stroke="#ececf1" />
+                            </g>
+                            <g fill="#5b46d6" opacity="0.28">
+                              <circle cx="180" cy="34" r="2.5" />
+                              <circle cx="246" cy="72" r="2.5" />
+                              <circle cx="246" cy="148" r="2.5" />
+                              <circle cx="180" cy="186" r="2.5" />
+                              <circle cx="114" cy="148" r="2.5" />
+                              <circle cx="114" cy="72" r="2.5" />
+                            </g>
+                            <g fill="#71717a" fontSize="12" textAnchor="middle">
+                              <text x="180" y="20">程序设计</text>
+                              <text x="260" y="76" textAnchor="start">算法基础</text>
+                              <text x="260" y="152" textAnchor="start">数据库</text>
+                              <text x="180" y="206">计算机网络</text>
+                              <text x="100" y="152" textAnchor="end">操作系统</text>
+                              <text x="100" y="76" textAnchor="end">软件工程</text>
+                            </g>
+                          </svg>
+                          <div className="jobs-empty-meta">
+                            <span>18 题单选与多选</span>
+                            <span aria-hidden="true">·</span>
+                            <span>支持随时保存续答</span>
+                            <span aria-hidden="true">·</span>
+                            <span>生成六维能力画像</span>
+                          </div>
                         </div>
-                      )
-                    })}
-                  </dl>
-                  <p id="assessment-note">开始新测评；如有该岗位的进行中测评，将恢复已保存的答案。</p>
-                  {assessmentError && <p role="alert">{assessmentError}</p>}
-                  <button type="button" disabled={isStarting || isSelecting || isLoggingOut}
-                    onClick={onStartAssessment} aria-describedby="assessment-note">
-                    {isStarting ? '正在创建或恢复测评…' : '开始 / 继续测评'}
-                  </button>
-                </article>
-              )}
-            </>
-          )}
-        </section>
-      </div>
-    </main>
+                      ) : (
+                        <article className="jobs-detail-card" aria-label="已选岗位">
+                          <div className="jobs-detail-header">
+                            <div className="jobs-detail-intro">
+                              <p className="jobs-selected-status" role="status">已选择：{selectedRole.name}</p>
+                              <p className="jobs-detail-desc">{selectedRole.description}</p>
+                            </div>
+                            <div className="jobs-detail-actions">
+                              <button
+                                className="jobs-btn-secondary jobs-ref-toggle"
+                                type="button"
+                                aria-expanded={referenceRole === selectedRole.id}
+                                onClick={() => setReferenceRole(referenceRole === selectedRole.id ? null : selectedRole.id)}
+                              >
+                                查看六维参考
+                              </button>
+                              <button
+                                className="jobs-btn-primary"
+                                type="button"
+                                disabled={navDisabled}
+                                onClick={onStartAssessment}
+                                aria-describedby="assessment-note"
+                              >
+                                {isStarting ? '正在创建或恢复测评…' : '开始 / 继续测评'}
+                              </button>
+                            </div>
+                          </div>
+
+                          {assessmentError && (
+                            <p className="jobs-alert jobs-detail-alert" role="alert">{assessmentError}</p>
+                          )}
+
+                          {referenceRole === selectedRole.id && (
+                            <div className="jobs-reference-box">
+                              <RoleReference key={selectedRole.id} roleId={selectedRole.id} />
+                            </div>
+                          )}
+
+                          <div className="jobs-dimensions-section">
+                            <div className="jobs-dimensions-header">
+                              <h3>六维能力与知识点</h3>
+                              <p id="assessment-note" className="jobs-assessment-note">
+                                开始新测评；如有该岗位的进行中测评，将恢复已保存的答案。
+                              </p>
+                            </div>
+
+                            {catalog.dimensions.length === 0 && (
+                              <p className="jobs-empty-dims">暂无能力维度数据。</p>
+                            )}
+
+                            {catalog.dimensions.length > 0 && (
+                              <dl className="job-dimensions">
+                                {catalog.dimensions.map((dimension) => {
+                                  const weight = selectedRole.id === 'backend' ? undefined : selectedRole.weights?.[dimension.id]
+                                  const topics = selectedRole.topics?.[dimension.id]
+                                  return (
+                                    <div className="job-dimension-card" key={dimension.id}>
+                                      <div className="job-dimension-top">
+                                        <dt>{dimension.name}</dt>
+                                        {weight !== undefined && (
+                                          <dd className="job-dimension-weight">岗位权重 {weight}%</dd>
+                                        )}
+                                      </div>
+                                      <dd className="job-dimension-desc">{dimension.description}</dd>
+                                      <dd className="job-dimension-topics">
+                                        {topics && topics.length > 0 ? (
+                                          topics.map((topic) => (
+                                            <span className="job-topic-tag" key={topic}>{topic}</span>
+                                          ))
+                                        ) : (
+                                          <span className="job-topic-empty">暂无知识点</span>
+                                        )}
+                                      </dd>
+                                    </div>
+                                  )
+                                })}
+                              </dl>
+                            )}
+                          </div>
+                        </article>
+                      )}
+                    </div>
+                  </div>
+                )}
+              </>
+            )}
+          </section>
+        </div>
+      </main>
+    </div>
   )
 }
