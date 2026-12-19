@@ -1,3 +1,4 @@
+import { apiRequest } from '../api'
 import type { Report } from '../types/report'
 import { withBasePath } from './basePath'
 import { compareDimensionRatios } from './reportUtils'
@@ -219,8 +220,8 @@ export interface Recommendation {
     summary: string
     source: string
     url: string
-    exercise: string
-    expectedResult: string
+    questionNumbers?: number[]
+    practice?: LearningQuestion
   }[]
 }
 
@@ -235,15 +236,22 @@ function isRecommendation(value: unknown): value is Recommendation {
   return hasTextFields(value, ['id', 'name', 'description']) &&
     Array.isArray(value.resources) &&
     value.resources.every((resource) =>
-      hasTextFields(resource, ['topicId', 'topic', 'title', 'summary', 'source', 'url', 'exercise', 'expectedResult']) &&
-      typeof resource.url === 'string' && resource.url.startsWith('https://')
+      hasTextFields(resource, ['topicId', 'topic', 'title', 'summary', 'source', 'url']) &&
+      typeof resource.url === 'string' && resource.url.startsWith('https://') &&
+      (resource.questionNumbers === undefined || (Array.isArray(resource.questionNumbers) &&
+        resource.questionNumbers.every(Number.isInteger))) &&
+      (resource.practice === undefined || (
+        hasTextFields(resource.practice, ['id', 'stem']) && Number.isInteger(resource.practice.version) &&
+        Array.isArray(resource.practice.options) && resource.practice.options.length > 0 &&
+        resource.practice.options.every(o => hasTextFields(o, ['id', 'text']))
+      ))
     )
 }
 
 export async function fetchRecommendations(
   attemptId: string,
   signal: AbortSignal,
-): Promise<Recommendation[]> {
+): Promise<{ items: Recommendation[]; allCorrect: boolean }> {
   const url = reportApiUrl(`/api/reports/${encodeURIComponent(attemptId)}/recommendations`)
   const response = await fetch(url, {
     credentials: 'include',
@@ -254,7 +262,22 @@ export async function fetchRecommendations(
   const payload: unknown = await response.json()
   if (typeof payload === 'object' && payload !== null && 'items' in payload &&
       Array.isArray(payload.items) && payload.items.every(isRecommendation)) {
-    return payload.items
+    return { items: payload.items, allCorrect: 'wrongCount' in payload && payload.wrongCount === 0 }
   }
   throw new Error('Invalid learning recommendations')
+}
+
+export type LearningQuestion = {
+  id: string
+  version: number
+  stem: string
+  options: { id: string; text: string }[]
+}
+
+export function checkLearningAnswer(attemptId: string, question: LearningQuestion, selected: string) {
+  return apiRequest<{ isCorrect: boolean; correct: string[]; explanation: string }>(
+    `/reports/${encodeURIComponent(attemptId)}/recommendations/practice`, {
+      method: 'POST', authenticated: true,
+      body: JSON.stringify({ questionId: question.id, version: question.version, selected }),
+    })
 }

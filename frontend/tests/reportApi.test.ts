@@ -32,8 +32,6 @@ const resource: Recommendation['resources'][number] = {
   summary: '按共同字段组合两张表的数据。',
   source: 'PostgreSQL',
   url: 'https://www.postgresql.org/docs/current/tutorial-join.html',
-  exercise: '编写查询，连接两张表。',
-  expectedResult: '只输出满足连接条件的行。',
 }
 const recommendation: Recommendation = {
   id: 'database',
@@ -197,7 +195,7 @@ describe('fetchRecommendations', () => {
     const fetchMock = stubFetch().mockResolvedValueOnce(Response.json({ items }))
     const { signal } = new AbortController()
 
-    await expect(fetchRecommendations(attemptId, signal)).resolves.toEqual(items)
+    await expect(fetchRecommendations(attemptId, signal)).resolves.toEqual({ items, allCorrect: false })
     expect(fetchMock).toHaveBeenCalledWith(expect.stringMatching(recommendationsPath), {
       credentials: 'include', headers: { Accept: 'application/json' }, signal,
     })
@@ -206,7 +204,7 @@ describe('fetchRecommendations', () => {
   test('accepts an empty item list', async () => {
     stubFetch().mockResolvedValueOnce(Response.json({ items: [] }))
 
-    await expect(fetchRecommendations(attemptId, new AbortController().signal)).resolves.toEqual([])
+    await expect(fetchRecommendations(attemptId, new AbortController().signal)).resolves.toEqual({ items: [], allCorrect: false })
   })
 
   test('rejects malformed item lists, groups, and resources', async () => {
@@ -216,7 +214,7 @@ describe('fetchRecommendations', () => {
       'invalid payload', null, {}, { items: {} }, { items: [null] },
       { items: [{ ...recommendation, description: ' ' }] },
       { items: [{ ...recommendation, resources: {} }] },
-      { items: [{ ...recommendation, resources: [resource, { ...resource, expectedResult: undefined }] }] },
+      { items: [{ ...recommendation, resources: [resource, { ...resource, questionNumbers: [null] }] }] },
       { items: [{ ...recommendation, resources: [{ ...resource, topic: 1 }] }] },
     ]) {
       fetchMock.mockResolvedValueOnce(Response.json(payload))
