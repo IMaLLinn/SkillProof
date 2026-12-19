@@ -226,7 +226,22 @@
 
 ### GET /api/attempts/history
 
-仅返回当前用户的测评，包含进行中及已提交记录。支持可选参数 `roleId` 和 `status`（`in_progress` 或 `submitted`）。按 `createdAt` 降序排列，同一创建时间按 `id` 降序排列。当前实现一次返回所有匹配记录，不提供分页参数。
+仅返回当前用户的测评，包含进行中及已提交记录。支持可选参数 `roleId` 和 `status`（`in_progress` 或 `submitted`）。按 `createdAt` 降序排列，同一创建时间按 `id` 降序排列。v2.0 及现有前端调用不传分页参数，仍返回全部匹配记录，仅包含 `items`。
+
+**#112 分页扩展**（v2.0 之后）。传入任一分页参数即启用分页。需要登录，无请求体。
+
+| 查询参数 | 整数范围 | 分页时省略该参数 |
+| --- | --- | --- |
+| `limit` | 1–100 | 20 |
+| `offset` | 0–9223372036854775807 | 0 |
+
+先按当前用户、岗位和状态筛选，再按上述顺序跳过 `offset` 条，最多取 `limit` 条。`total` 是分页前的匹配总数。一次响应的总数和记录来自同一数据库快照。跨请求若新增或删除记录，偏移位置可能变化，建议刷新首屏。非法参数返回 422，错误字段为 `query.limit` 或 `query.offset`。
+
+例如本人有 3 条后端开发已提交记录，`GET /api/attempts/history?roleId=backend&status=submitted&limit=10&offset=10` 返回 200，越界页仍保留总数。
+
+```json
+{"items":[],"total":3,"limit":10,"offset":10}
+```
 
 - 返回 `200` 和 `{"items":[...]}`，无匹配记录时 `items` 为空数组，未登录返回 `401`，状态参数无效时返回 `422`。
 - 每条记录包含 `id`、`roleId`、`roleName`、`status`、`createdAt`、`submittedAt`、`reportId`、`score`、`dimensions`、`modelVersion`、`questionBankVersion`、`blueprintVersion` 和 `reusedQuestionCount`。

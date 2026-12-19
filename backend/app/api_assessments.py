@@ -6,7 +6,7 @@ from collections import defaultdict
 from typing import Literal
 from uuid import uuid4
 
-from fastapi import APIRouter, Depends, HTTPException
+from fastapi import APIRouter, Depends, HTTPException, Query
 from pydantic import ValidationError
 
 from .assessment_dependencies import (
@@ -161,22 +161,36 @@ def start_attempt(
 @router.get("/attempts/history")
 def list_attempt_history(
     roleId: str | None = None, status: Literal["in_progress", "submitted"] | None = None,
+    limit: int | None = Query(None, ge=1, le=100),
+    offset: int | None = Query(None, ge=0, le=9223372036854775807),
     user_id: str = Depends(require_assessment_user), con=Depends(get_db),
 ):
-    query = (
-        "SELECT id,role_id,role_name,status,created_at,submitted_at,report_json,"
-        "model_version,question_bank_version,blueprint_version,reused_question_count "
-        "FROM attempts WHERE user_id=?"
-    )
+    filters = " FROM attempts WHERE user_id=?"
     parameters = [user_id]
     if roleId is not None:
-        query += " AND role_id=?"
+        filters += " AND role_id=?"
         parameters.append(roleId)
     if status is not None:
-        query += " AND status=?"
+        filters += " AND status=?"
         parameters.append(status)
-    rows = con.execute(query + " ORDER BY created_at DESC,id DESC", parameters)
-    return {"items": [history_item(row) for row in rows]}
+    query = (
+        "SELECT id,role_id,role_name,status,created_at,submitted_at,report_json,"
+        "model_version,question_bank_version,blueprint_version,reused_question_count"
+        + filters + " ORDER BY created_at DESC,id DESC"
+    )
+    if limit is None and offset is None:
+        return {"items": [history_item(row) for row in con.execute(query, parameters)]}
+
+    limit = 20 if limit is None else limit
+    offset = 0 if offset is None else offset
+    # Count and page must see the same SQLite snapshot, including empty pages.
+    con.execute("BEGIN")
+    try:
+        total = con.execute("SELECT COUNT(*)" + filters, parameters).fetchone()[0]
+        rows = con.execute(query + " LIMIT ? OFFSET ?", [*parameters, limit, offset]).fetchall()
+    finally:
+        con.rollback()
+    return {"items": [history_item(row) for row in rows], "total": total, "limit": limit, "offset": offset}
 
 
 @router.get("/attempts/{attempt_id}")
