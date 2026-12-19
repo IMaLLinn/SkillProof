@@ -12,10 +12,10 @@ DIMENSION_IDS = tuple(d["id"] for d in DIMENSIONS)
 DIMENSION_NAMES = {d["id"]: d["name"] for d in DIMENSIONS}
 MODEL_VERSION = "2026.1"
 BLUEPRINT = {
-    "version": "alpha-18-easy12-medium6-v1",
+    "version": "adaptive-18-hard-max3-v2",
     "questionCount": 18,
     "perDimension": 3,
-    "difficultyCounts": {"easy": 12, "medium": 6, "hard": 0},
+    "maxHardDimensions": 3,
 }
 
 DEFAULT_ROLE_ID = "backend"

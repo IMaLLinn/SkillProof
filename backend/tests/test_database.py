@@ -242,8 +242,10 @@ class QuestionValidationTests(unittest.TestCase):
         published = [QuestionInput.model_validate(q) for q in questions if q["status"] == "published"]
         strata = Counter((q.dimension, q.difficulty) for q in published)
         for dimension in DIMENSION_IDS:
-            for difficulty, total in BLUEPRINT["difficultyCounts"].items():
-                self.assertGreaterEqual(strata[(dimension, difficulty)], total // len(DIMENSION_IDS))
+            self.assertGreaterEqual(strata[(dimension, "easy")], 2)
+            self.assertGreaterEqual(strata[(dimension, "medium")], 1)
+        self.assertGreaterEqual(sum(bool(strata[(d, "hard")]) for d in DIMENSION_IDS),
+                                BLUEPRINT["maxHardDimensions"])
 
     def test_unknown_fields_and_blank_topic_id_are_rejected(self):
         for extra in ({"unexpected": True}, {"topicId": " "}):

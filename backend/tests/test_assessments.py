@@ -24,8 +24,8 @@ from app.config import Settings  # noqa: E402
 from app.db import connect, dump, initialize, now_iso  # noqa: E402
 from app.main import create_app  # noqa: E402
 from app.scoring import (  # noqa: E402
-    MODEL_VERSION,
-    ROLE_WEIGHTED_MODEL_VERSION,
+    CURRENT_MODEL,
+    CURRENT_ROLE_MODEL,
     ScoringError,
 )
 
@@ -244,7 +244,7 @@ class AssessmentTests(unittest.TestCase):
                 self.assertEqual((report["roleId"], report["roleName"], report["score"]),
                                  (role_id, attempt["roleName"], expected))
                 self.assertEqual(report["dimensions"][0]["score"], 33.33)
-                self.assertEqual(report["modelVersion"], MODEL_VERSION if role_id == "backend" else ROLE_WEIGHTED_MODEL_VERSION)
+                self.assertEqual(report["modelVersion"], CURRENT_MODEL if role_id == "backend" else CURRENT_ROLE_MODEL)
                 reports[report["id"]] = report
 
         history = self.client.get("/api/attempts/history").json()["items"]
@@ -281,11 +281,30 @@ class AssessmentTests(unittest.TestCase):
         attempt = self.create()
         snapshot = json.loads(self.row(attempt)["questions_json"])
         self.assertEqual(len({q["id"] for q in snapshot}), 18)
-        for dimension in DIMENSION_IDS:
-            self.assertEqual(Counter(q["difficulty"] for q in snapshot if q["dimension"] == dimension),
-                             {"easy": 2, "medium": 1})
+        self.assertEqual(Counter(q["difficulty"] for q in snapshot), {"easy": 9, "medium": 6, "hard": 3})
 
-    def test_hard_questions_are_not_selected_by_current_blueprint(self):
+    def test_published_role_distribution(self):
+        self.con.execute("DELETE FROM questions WHERE id LIKE 'fixture-%'")
+        initialize(self.settings)
+        for role in self.app.state.catalog["roles"]:
+            attempt = self.create(role["id"])
+            snapshot = json.loads(self.row(attempt)["questions_json"])
+            hard = 3 if role["id"] == "backend" else 1
+            self.assertEqual(Counter(q["difficulty"] for q in snapshot),
+                             {"easy": 12 - hard, "medium": 6, "hard": hard})
+            self.assertEqual(len({q["id"] for q in snapshot}), 18)
+            for dimension in DIMENSION_IDS:
+                group = [q for q in snapshot if q["dimension"] == dimension]
+                self.assertEqual(len(group), 3)
+                self.assertEqual(sum(q["difficulty"] == "medium" for q in group), 1)
+                self.assertTrue(any(q["difficulty"] == "easy" for q in group))
+                if role["topicIds"]:
+                    self.assertTrue(all(q["topicId"] in role["topicIds"][dimension] for q in group))
+            self.complete(attempt)
+            self.assertEqual(self.submit(attempt).status_code, 200)
+
+    def test_hard_questions_use_distinct_dimensions(self):
+        self.con.execute("DELETE FROM questions WHERE id='fixture-os-easy-2'")
         for dimension in DIMENSION_IDS:
             question = next(q.copy() for q in self.questions if q["dimension"] == dimension)
             question.update(id=f"fixture-{dimension}-hard", difficulty="hard")
@@ -293,7 +312,19 @@ class AssessmentTests(unittest.TestCase):
                              (question["id"], dimension, "published", 1, dump(question), now_iso()))
         attempt = self.create()
         snapshot = json.loads(self.row(attempt)["questions_json"])
-        self.assertEqual(Counter(q["difficulty"] for q in snapshot), {"easy": 12, "medium": 6})
+        self.assertEqual(Counter(q["difficulty"] for q in snapshot), {"easy": 9, "medium": 6, "hard": 3})
+        self.assertEqual(len({q["dimension"] for q in snapshot if q["difficulty"] == "hard"}), 3)
+
+    def test_too_many_required_hard_slots_rejects_creation(self):
+        for dimension in DIMENSION_IDS[:4]:
+            self.con.execute("DELETE FROM questions WHERE id=?", (f"fixture-{dimension}-easy-2",))
+            question = next(q.copy() for q in self.questions if q["dimension"] == dimension)
+            question.update(id=f"fixture-{dimension}-hard", difficulty="hard")
+            self.con.execute("INSERT INTO questions VALUES(?,?,?,?,?,?)",
+                             (question["id"], dimension, "published", 1, dump(question), now_iso()))
+        response = self.client.post("/api/attempts", json={"roleId": "backend"}, headers=self.headers)
+        self.assertEqual(response.status_code, 503)
+        self.assertEqual(self.con.execute("SELECT COUNT(*) FROM attempts").fetchone()[0], 0)
 
     def test_insufficient_easy_candidates_do_not_duplicate_a_question(self):
         self.con.execute("DELETE FROM questions WHERE id='fixture-os-easy-2'")
