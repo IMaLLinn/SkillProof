@@ -1,19 +1,22 @@
-"""Match learning resources to the weak dimensions of a saved assessment."""
+"""Match learning resources to incorrect answers in a submitted assessment."""
 
 import json
 import logging
 from pathlib import Path
 
 from fastapi import APIRouter, Depends, HTTPException, Request
+from pydantic import BaseModel
 
+from .api_assessments import owned_attempt, question_view
 from .catalog import DIMENSION_IDS
+from .db import transaction
 from .reports import read_report
 from .security import Principal, get_db, require_user
 from .url_validation import https_url
 
 router = APIRouter(prefix="/api", tags=["reports"])
 LOGGER = logging.getLogger("skillproof")
-RESOURCE_FIELDS = ("topicId", "topic", "title", "summary", "source", "url", "exercise", "expectedResult")
+RESOURCE_FIELDS = ("topicId", "topic", "title", "summary", "source", "url")
 
 
 def read_resources(path: Path) -> dict[str, list[dict]]:
@@ -34,8 +37,13 @@ def read_resources(path: Path) -> dict[str, list[dict]]:
             if not separator or not topic or dimension not in DIMENSION_IDS:
                 raise ValueError("Unknown learning resource dimension")
             https_url(entry["url"])
+            for key in ("questions", "practiceIds"):
+                if not isinstance(entry.get(key), dict) or any(
+                    type(v) is not int for v in entry[key].values()
+                ):
+                    raise ValueError("Invalid question mapping")
             by_dimension.setdefault(dimension, []).append(
-                {field: entry[field] for field in RESOURCE_FIELDS}
+                entry
             )
         return by_dimension
     except (OSError, ValueError) as exc:
@@ -43,50 +51,82 @@ def read_resources(path: Path) -> dict[str, list[dict]]:
         raise HTTPException(503, "学习资源暂时不可用，请稍后重试") from exc
 
 
-def visible_weak_ids(report: dict) -> list[str]:
-    weak = report.get("weakDimensions")
-    if not isinstance(weak, list):
-        raise HTTPException(500, "结果快照缺少薄弱维度")
-    for item in weak:
-        if (
-            not isinstance(item, dict)
-            or item.get("id") not in DIMENSION_IDS
-            or type(item.get("correct")) is not int
-            or type(item.get("total")) is not int
-            or not 0 <= item["correct"] <= item["total"]
-            or item["total"] == 0
-        ):
-            raise HTTPException(500, "结果快照中的薄弱维度无效")
+def matched_resources(row, resources):
+    answers = json.loads(row["answers_json"])
+    wrong = [(i, q) for i, q in enumerate(json.loads(row["questions_json"]), 1)
+             if set(answers.get(q["id"], [])) != set(q["correct"])]
+    matches = []
+    for dimension, entries in resources.items():
+        for entry in entries:
+            numbers = [i for i, q in wrong if q["topicId"] == entry["topicId"]
+                       and entry["questions"].get(q["id"]) == q["version"]]
+            if numbers:
+                matches.append((dimension, entry, numbers))
+    matches.sort(key=lambda m: (-len(m[2]), m[2][0]))
+    return matches, len(wrong)
 
-    # Keep the report order and all dimensions tied with the third item.
-    if len(weak) <= 3:
-        return [item["id"] for item in weak]
-    third = weak[2]
-    result = [item["id"] for item in weak[:3]]
-    for item in weak[3:]:
-        if item["correct"] * third["total"] != third["correct"] * item["total"]:
+
+def candidates(con, user_id, row, request):
+    resources = read_resources(request.app.state.settings.content_dir / "learning-resources.json")
+    matches, errors = matched_resources(row, resources)
+    excluded = {q["id"] for q in json.loads(row["questions_json"])}
+    for active in con.execute(
+        "SELECT questions_json FROM attempts WHERE user_id=? AND status='in_progress'", (user_id,)
+    ):
+        excluded.update(q["id"] for q in json.loads(active[0]))
+    used = {r[0] for r in con.execute("SELECT question_id FROM learning_practice WHERE user_id=?", (user_id,))}
+    seen = {q["id"] for r in con.execute(
+        "SELECT questions_json FROM attempts WHERE user_id=? AND status='submitted'", (user_id,)
+    ) for q in json.loads(r[0])}
+    items, practices = [], {}
+    dimensions = {d["id"]: d for d in request.app.state.catalog["dimensions"]}
+    for dimension, entry, numbers in matches:
+        resource = {field: entry[field] for field in RESOURCE_FIELDS}
+        resource["questionNumbers"] = numbers
+        for key in sorted(entry["practiceIds"], key=lambda k: (k in used or k in seen, k)):
+            if key in excluded:
+                continue
+            record = con.execute("SELECT content_json FROM questions WHERE id=? AND status='published'", (key,)).fetchone()
+            if not record:
+                continue
+            q = json.loads(record[0])
+            if q["version"] != entry["practiceIds"][key] or q["type"] != "single":
+                continue
+            practices[key] = q
+            excluded.add(key)
+            resource["practice"] = {**question_view(q), "version": q["version"]}
             break
-        result.append(item["id"])
-    return result
+        items.append({**dimensions[dimension], "resources": [resource]})
+    return {"items": items, "wrongCount": errors}, practices
 
 
 @router.get("/reports/{attempt_id}/recommendations")
-def get_recommendations(
-    attempt_id: str,
-    request: Request,
-    principal: Principal = Depends(require_user),
-    connection=Depends(get_db),
-) -> dict:
-    report = read_report(connection, attempt_id, principal.user["id"])
-    weak_ids = visible_weak_ids(report)
-    if not weak_ids:
-        return {"items": []}
+def get_recommendations(attempt_id: str, request: Request, principal: Principal = Depends(require_user),
+                        connection=Depends(get_db)):
+    uid = principal.user["id"]
+    read_report(connection, attempt_id, uid)
+    return candidates(connection, uid, owned_attempt(connection, attempt_id, uid), request)[0]
 
-    by_dimension = read_resources(request.app.state.settings.content_dir / "learning-resources.json")
-    dimensions = {item["id"]: item for item in request.app.state.catalog["dimensions"]}
-    return {
-        "items": [
-            {**dimensions[key], "resources": by_dimension[key][:2]}
-            for key in weak_ids if key in by_dimension
-        ],
-    }
+
+class PracticeInput(BaseModel):
+    questionId: str
+    version: int
+    selected: str
+
+
+@router.post("/reports/{attempt_id}/recommendations/practice")
+def check_practice(attempt_id: str, body: PracticeInput, request: Request,
+                   principal: Principal = Depends(require_user), connection=Depends(get_db)):
+    uid = principal.user["id"]
+    with transaction(connection):
+        read_report(connection, attempt_id, uid)
+        row = owned_attempt(connection, attempt_id, uid)
+        question = candidates(connection, uid, row, request)[1].get(body.questionId)
+        if not question or body.version != question["version"]:
+            raise HTTPException(409, "练习题已变更，请刷新报告")
+        if body.selected not in {option["id"] for option in question["options"]}:
+            raise HTTPException(422, "无效选项")
+        connection.execute("INSERT OR IGNORE INTO learning_practice(user_id,question_id) VALUES(?,?)",
+                           (uid, body.questionId))
+        return {"isCorrect": body.selected in question["correct"], "correct": question["correct"],
+                "explanation": question["explanation"]}

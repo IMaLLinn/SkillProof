@@ -305,13 +305,17 @@ describe('API integration', () => {
     expect(Object.keys(population.vector)).toHaveLength(6)
     expect(Object.keys(population)).not.toContain('users')
 
-    const recommendations = await fetchRecommendations(submitted.id, new AbortController().signal)
+    const { items: recommendations, allCorrect } = await fetchRecommendations(submitted.id, new AbortController().signal)
     expect(Array.isArray(recommendations)).toBe(true)
-    if (reportResult.report.weakDimensions.length > 0) {
-      expect(recommendations.length).toBeGreaterThan(0)
-    }
+    expect(allCorrect).toBe(reportResult.report.dimensions.every(d => d.correct === d.total))
+    const review = await apiRequest<{ questions: { isCorrect: boolean }[] }>(
+      `/attempts/${submitted.id}/review`, { authenticated: true })
     for (const item of recommendations) {
       expect(item.resources.length).toBeGreaterThan(0)
+      for (const resource of item.resources) {
+        expect(resource.questionNumbers?.length).toBeGreaterThan(0)
+        for (const n of resource.questionNumbers ?? []) expect(review.questions[n - 1].isCorrect).toBe(false)
+      }
     }
   })
 

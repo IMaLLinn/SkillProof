@@ -337,37 +337,15 @@
 
 ### GET /api/reports/{id}/recommendations
 
-需要登录，路径参数为测评 ID，无请求体。按本人已提交报告快照中的 `weakDimensions` 顺序取前三项，第 3 项之后同答对率的维度一并纳入。每个维度按资源文件顺序最多返回两条。匹配粒度为维度，条目中的知识点表示资料主题。
+仅限本人已提交报告。按测评快照中的题号、版本及知识点匹配错题，同一考点合并，按错题数降序、首次出错题序升序展示。默认展示前三项，其余在末尾展开。未匹配的题目不使用同维度资料替代。
 
-资源见 `backend/app/content/learning-resources.json`。每条资源记录能力树的知识点 ID 和名称、标题、中文速读、练习建议、延伸阅读来源及 HTTPS 链接。页面展示中文速读和资料入口，练习建议可以展开查看，包含操作步骤和预期结果。维度说明沿用能力树。维护资源时打开链接核对内容与知识点是否对应。
+返回wrongCount和items。wrongCount为0表示全部答对，大于0且items为空表示暂无匹配资料。每项保留维度id、name、description和resources。每条资源含topicId、topic、title、summary、source、url及从1开始的questionNumbers。可选practice仅含id、version、dimension、type、stem和options，排除本卷和本人进行中测评的题目。
 
-请求成功返回 200。示例为一条匹配资源。
+### POST /api/reports/{id}/recommendations/practice
 
-```json
-{
-  "items": [
-    {
-      "id": "programming",
-      "name": "程序设计",
-      "description": "程序语义、数据结构基础与代码理解",
-      "resources": [
-        {
-          "topicId": "programming.aliasing",
-          "topic": "引用与可变对象",
-          "title": "判断两个变量是否共用列表",
-          "summary": "把一个列表赋给另一个变量，两个变量会指向同一个列表。用 .copy() 可为这个简单列表创建副本。",
-          "exercise": "打开 Python，把下面两段依次运行，比较两次 print(a) 的输出。\n\na = [1]\nb = a\nb.append(2)\nprint(a)\n\na = [1]\nb = a.copy()\nb.append(2)\nprint(a)",
-          "expectedResult": "第一次打印 [1, 2]，第二次打印 [1]。第二次修改的是副本。",
-          "source": "Python 3.13 中文文档",
-          "url": "https://docs.python.org/zh-cn/3.13/library/copy.html"
-        }
-      ]
-    }
-  ]
-}
-```
+登录并携带CSRF令牌，提交questionId、version和单选项selected。校验推荐资格后返回isCorrect、correct和explanation。题目失效返回409，非法选项返回422。仅核对后按用户和题号去重登记，不修改原报告或错题本。复测在每个岗位允许的维度和难度内优先抽取未测且未练的题，数量不足时复用旧题。reusedQuestionCount仍只统计历史测评重复题。
 
-没有薄弱维度或匹配资源时返回 `{"items":[]}`。未登录返回 401，测评不存在或不属于当前用户返回 404，未提交返回 409，报告快照无效返回 500，资源不可读或格式无效返回 503。结果页单独加载此接口，测评提交和报告查询可独立使用。
+未登录返回 401，测评不存在或不属于当前用户返回 404，未提交返回 409，报告快照无效返回 500，资源不可读或格式无效返回 503。结果页单独加载此接口，测评提交和报告查询可独立使用。
 
 ## 7. 基本错误表达
 

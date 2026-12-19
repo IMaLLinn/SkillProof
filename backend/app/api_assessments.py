@@ -96,6 +96,10 @@ def sample_questions(con, user_id: str, topic_ids: dict[str, list[str]] | None) 
         for row in con.execute("SELECT questions_json FROM attempts WHERE user_id=?", (user_id,))
         for question in json.loads(row["questions_json"])
     }
+    # Keep report reuse statistics limited to previous assessments.
+    avoid = seen | {row[0] for row in con.execute(
+        "SELECT question_id FROM learning_practice WHERE user_id=?", (user_id,)
+    )}
     questions = []
     rng = random.SystemRandom()
     for dimension in DIMENSION_IDS:
@@ -107,7 +111,7 @@ def sample_questions(con, user_id: str, topic_ids: dict[str, list[str]] | None) 
             if len(candidates) < count:
                 prefix = "已发布题库中" if role_topics is None else "该岗位知识点的已发布题库中"
                 raise HTTPException(503, f"{prefix}{DIMENSION_NAMES[dimension]}的{difficulty}题不足{count}道，暂时无法创建测评")
-            unseen = [q for q in candidates if q["id"] not in seen]
+            unseen = [q for q in candidates if q["id"] not in avoid]
             selected = rng.sample(unseen, min(count, len(unseen)))
             selected_ids = {q["id"] for q in selected}
             remaining = [q for q in candidates if q["id"] not in selected_ids]

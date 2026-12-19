@@ -2,121 +2,271 @@
   {
     "topicId": "programming.aliasing",
     "topic": "引用与可变对象",
-    "title": "判断两个变量是否共用列表",
-    "summary": "把一个列表赋给另一个变量，两个变量会指向同一个列表。用 .copy() 可为这个简单列表创建副本。",
-    "exercise": "打开 Python，把下面两段依次运行，比较两次 print(a) 的输出。\n\na = [1]\nb = a\nb.append(2)\nprint(a)\n\na = [1]\nb = a.copy()\nb.append(2)\nprint(a)",
-    "expectedResult": "第一次打印 [1, 2]，第二次打印 [1]。第二次修改的是副本。",
-    "source": "Python 3.13 中文文档",
-    "url": "https://docs.python.org/zh-cn/3.13/library/copy.html"
+    "title": "Python列表引用与浅拷贝",
+    "summary": "赋值会让两个变量引用同一列表。使用list.copy()创建浅拷贝后，向副本追加元素不会改变原列表。",
+    "source": "Python 3.13中文文档",
+    "url": "https://docs.python.org/zh-cn/3.13/library/copy.html",
+    "questions": {
+      "SP5-PRG-003": 3
+    },
+    "practiceIds": {}
   },
   {
     "topicId": "programming.resource-cleanup",
     "topic": "异常与资源释放",
-    "title": "让文件在出错时也能关闭",
-    "summary": "把关闭文件的操作放进 finally，读文件成功或抛出异常时都会执行。",
-    "exercise": "用 Python 通过 f = open(...) 打开一个练习文件。在 try 中调用 f.read()，在 finally 中调用 f.close()，然后打印 f.closed。第二次运行把 f.read() 改成 raise ValueError(\"练习\")，用外层 try/except 捕获异常后再打印 f.closed。",
-    "expectedResult": "两次都打印 True，说明出错时也关闭了文件。",
-    "source": "Python 3.13 中文教程",
-    "url": "https://docs.python.org/zh-cn/3.13/tutorial/errors.html#defining-clean-up-actions"
+    "title": "异常处理与文件关闭",
+    "summary": "无论读取成功还是抛出异常，finally中的清理操作都会执行。对照with语句理解文件的生命周期。",
+    "source": "Python 3.13中文教程",
+    "url": "https://docs.python.org/zh-cn/3.13/tutorial/errors.html#defining-clean-up-actions",
+    "questions": {
+      "SP5-PRG-004": 3
+    },
+    "practiceIds": {}
   },
   {
     "topicId": "algorithms.binary-search",
     "topic": "二分查找的前提",
-    "title": "判断什么时候能用二分查找",
-    "summary": "只有搜索范围具备单调性，才能靠中点排除一半。普通数组查值时，先确认数组有序。",
-    "exercise": "在纸上用升序二分查找 3。先用 [1, 3, 5, 7]，再用 [1, 5, 3, 7]。每步都取靠左的中点，把比较后剩下的范围写下来。",
-    "expectedResult": "有序数组第一步就找到 3；无序数组第一步读到 5，按升序规则舍去右半边时会把 3 一起舍掉。",
+    "title": "二分查找的适用条件",
+    "summary": "二分查找依赖单调性。对有序数组查值时，根据中间值与目标值的大小关系确定下一轮查找区间。",
     "source": "OI Wiki（中文）",
-    "url": "https://oi-wiki.org/basic/binary/"
+    "url": "https://oi-wiki.org/basic/binary/",
+    "questions": {
+      "SP5-ALG-001": 2,
+      "FCC-GENERAL_CS-171": 2
+    },
+    "practiceIds": {
+      "FCC-GENERAL_CS-171": 2
+    }
   },
   {
     "topicId": "algorithms.bfs",
     "topic": "无权图最短路径",
-    "title": "用 BFS 找边数最少的路径",
-    "summary": "BFS 从起点逐层访问。在无权图里，第一次到达一个节点时走过的边数最少。",
-    "exercise": "画出两条路径 A→B→D 和 A→C→E→D。从 A 开始，把每一层访问到的节点写下来，找到 D 时停下。",
-    "expectedResult": "D 在第 2 层首次被发现，最短路径 A→B→D 有 2 条边。",
+    "title": "广度优先搜索与最短路径",
+    "summary": "在无权图中，BFS按距起点的边数逐层访问节点。首次到达目标节点时所经过的边数最少。",
     "source": "OI Wiki（中文）",
-    "url": "https://oi-wiki.org/graph/bfs/"
+    "url": "https://oi-wiki.org/graph/bfs/",
+    "questions": {
+      "SP5-ALG-004": 3
+    },
+    "practiceIds": {}
   },
   {
     "topicId": "database.constraints",
     "topic": "主键与外键约束",
-    "title": "区分主键和外键各管什么",
-    "summary": "主键识别一行记录，外键检查引用是否存在。例如订单里的客户编号要指向已有客户。",
-    "exercise": "在启用外键约束的练习库中，建一张客户表和一张通过外键引用客户编号的订单表。先插入客户 1，再尝试插入另一个客户 1，以及一笔引用客户 99 的订单。",
-    "expectedResult": "重复的编号违反主键约束。不存在的客户编号违反外键约束。",
-    "source": "PostgreSQL 16 官方文档（英文）",
-    "url": "https://www.postgresql.org/docs/16/ddl-constraints.html"
+    "title": "主键与外键约束",
+    "summary": "主键唯一标识记录，外键约束表间引用。结合订单与客户的关系，分析删除客户记录时如何处理关联订单。",
+    "source": "PostgreSQL 16官方文档（英文）",
+    "url": "https://www.postgresql.org/docs/16/ddl-constraints.html",
+    "questions": {
+      "SP5-DB-002": 2
+    },
+    "practiceIds": {
+      "FCC-SQL-020": 1
+    }
   },
   {
     "topicId": "database.left-join",
     "topic": "LEFT JOIN 与过滤位置",
-    "title": "判断 LEFT JOIN 会保留哪些行",
-    "summary": "右表的筛选条件放在 ON 里只影响匹配，放在 WHERE 里会再过滤连接后的行。",
-    "exercise": "用客户 A、B 和一笔属于 A 的已付款订单，写两条 LEFT JOIN 查询。第一条把「订单已付款」放在连接的 ON 条件中，第二条把它移到 WHERE，并比较客户列。",
-    "expectedResult": "放在 ON 时，A 和 B 都留下，B 的订单字段为空。放在 WHERE 时，只剩 A。",
-    "source": "PostgreSQL 16 官方文档（英文）",
-    "url": "https://www.postgresql.org/docs/16/queries-table-expressions.html#QUERIES-JOIN"
+    "title": "左连接与筛选条件",
+    "summary": "比较右表筛选条件分别位于ON和WHERE时的结果，重点观察未匹配的左表记录是否保留。",
+    "source": "PostgreSQL 16官方文档（英文）",
+    "url": "https://www.postgresql.org/docs/16/queries-table-expressions.html#QUERIES-JOIN",
+    "questions": {
+      "SP5-DB-004": 3
+    },
+    "practiceIds": {}
   },
   {
     "topicId": "network.tcp-stream",
     "topic": "TCP 字节流与消息边界",
-    "title": "判断 TCP 收到的字节何时够一条消息",
-    "summary": "TCP 按顺序交付字节。应用可以用长度前缀判断一条消息的边界。",
-    "exercise": "在纸上模拟一个协议：每条消息的第一个数字表示紧随其后的字节数。先收到 2O，再收到 K3YES。每次收到数据后，写下现在可以读出的完整消息。",
-    "expectedResult": "收到 2O 时没有完整消息。收到剩余字节后，可以依次读出 OK 和 YES。",
+    "title": "TCP消息边界",
+    "summary": "TCP提供有序字节流。对照连续发送和分段接收的情况，理解长度前缀如何标识完整消息。",
     "source": "RFC 9293 §2.2（英文）",
-    "url": "https://www.rfc-editor.org/rfc/rfc9293.html#section-2.2"
+    "url": "https://www.rfc-editor.org/rfc/rfc9293.html#section-2.2",
+    "questions": {
+      "SP5-NET-002": 2
+    },
+    "practiceIds": {}
   },
   {
     "topicId": "network.conditional-cache",
     "topic": "HTTP 条件请求与 ETag",
-    "title": "判断服务器该返回 304 还是 200",
-    "summary": "浏览器可以用 If-None-Match 发回旧的 ETag，让服务器判断缓存是否还能用。",
-    "exercise": "画出一次 GET 请求，带上 If-None-Match: \"v1\"。分别假设服务端当前的 ETag 是 \"v1\" 和 \"v2\"，写出响应的状态码和是否发送响应体。",
-    "expectedResult": "\"v1\" 匹配时返回 304，没有响应体。\"v2\" 不匹配时返回 200，带新内容。",
+    "title": "HTTP条件请求与缓存验证",
+    "summary": "对照ETag与If-None-Match的取值，分析服务器何时返回304，何时需要重新传输资源。",
     "source": "MDN Web Docs（中文）",
-    "url": "https://developer.mozilla.org/zh-CN/docs/Web/HTTP/Guides/Caching#etagif-none-match"
+    "url": "https://developer.mozilla.org/zh-CN/docs/Web/HTTP/Guides/Caching#etagif-none-match",
+    "questions": {
+      "SP5-NET-004": 3
+    },
+    "practiceIds": {}
   },
   {
     "topicId": "os.thread-resources",
     "topic": "线程共享与私有资源",
-    "title": "区分线程共享的数据和私有的栈",
-    "summary": "同一进程的线程可访问同一个堆对象。它们各有自己的调用栈。",
-    "exercise": "画出两个线程，各自在函数里有一个局部计数器，同时持有同一个列表的引用。把两个计数器和这个列表分别画到对应的位置，再标出线程 A 向列表追加元素的位置。",
-    "expectedResult": "两个局部计数器是各自的。列表是共享的，线程 B 下一次读取同一列表时可以看到追加的元素。",
-    "source": "OSTEP 教材 · 线程导论（英文）",
-    "url": "https://pages.cs.wisc.edu/~remzi/OSTEP/threads-intro.pdf"
+    "title": "线程共享资源与独立栈",
+    "summary": "同一进程内的线程共享堆空间，各自维护调用栈。区分共享对象与线程私有的局部变量。",
+    "source": "OSTEP教材 · 线程导论（英文）",
+    "url": "https://pages.cs.wisc.edu/~remzi/OSTEP/threads-intro.pdf",
+    "questions": {
+      "SP5-OS-002": 2
+    },
+    "practiceIds": {}
   },
   {
     "topicId": "os.mutual-exclusion",
     "topic": "共享计数器与临界区",
-    "title": "解释加锁为什么能避免丢更新",
-    "summary": "读值、加一、写回要作为一个整体加锁，否则两个线程可能读到同一个旧值。",
-    "exercise": "从计数器 0 开始，写出两个线程各自执行「读值、加一、写回」的步骤。第一轮让它们先都读到 0，再依次写回。第二轮让同一把锁保护每次的完整读改写。",
-    "expectedResult": "第一轮两次都写回 1，丢了一次更新。第二轮的最终值是 2。",
-    "source": "Python 3.13 中文文档",
-    "url": "https://docs.python.org/zh-cn/3.13/library/threading.html#lock-objects"
+    "title": "互斥锁与临界区",
+    "summary": "计数器递增包含读取、计算和写回。分析两个线程交错执行时的更新丢失问题，确定加锁范围。",
+    "source": "Python 3.13中文文档",
+    "url": "https://docs.python.org/zh-cn/3.13/library/threading.html#lock-objects",
+    "questions": {
+      "SP5-OS-003": 3
+    },
+    "practiceIds": {}
   },
   {
     "topicId": "software.merge-review",
     "topic": "版本控制与冲突处理",
-    "title": "合并冲突时保留两边需要的改动",
-    "summary": "冲突标记给出两个分支在同一处的修改。先决定最终内容，再暂存和提交。",
-    "exercise": "在练习仓库的两个分支上各改同一行，合并后查看冲突标记。把两边需要的内容整理好，暂存并提交，再运行 git status 并打开修改后的文件。",
-    "expectedResult": "git status 不再显示未解决冲突，文件里保留了选定的内容，冲突标记已经移除。",
+    "title": "Git合并冲突处理",
+    "summary": "对照两个分支的修改确定最终内容，移除冲突标记后暂存并验证合并结果。",
     "source": "Pro Git（中文版）",
-    "url": "https://git-scm.com/book/zh/v2/Git-%E5%88%86%E6%94%AF-%E5%88%86%E6%94%AF%E7%9A%84%E6%96%B0%E5%BB%BA%E4%B8%8E%E5%90%88%E5%B9%B6"
+    "url": "https://git-scm.com/book/zh/v2/Git-%E5%88%86%E6%94%AF-%E5%88%86%E6%94%AF%E7%9A%84%E6%96%B0%E5%BB%BA%E4%B8%8E%E5%90%88%E5%B9%B6",
+    "questions": {
+      "SP5-SWE-004": 3
+    },
+    "practiceIds": {}
   },
   {
     "topicId": "software.unit-testing",
     "topic": "单元测试与外部依赖",
-    "title": "用固定输入测试依赖环境的代码",
-    "summary": "测试可以临时改环境变量，跑完由 monkeypatch 恢复，避免影响后续用例。",
-    "exercise": "写一个读取 APP_MODE 的函数，环境变量不存在时返回 local。在两个 pytest 用例里，分别用 monkeypatch.setenv 把它设为 test，以及用 monkeypatch.delenv 模拟变量不存在。",
-    "expectedResult": "第一个用例应得到 test，第二个应得到 local。pytest 在每个用例结束后会恢复环境。",
-    "source": "pytest 官方文档（英文）",
-    "url": "https://docs.pytest.org/en/stable/how-to/monkeypatch.html"
+    "title": "单元测试中的环境隔离",
+    "summary": "使用monkeypatch临时设置环境变量，验证不同配置下的行为。测试结束后恢复原环境。",
+    "source": "pytest官方文档（英文）",
+    "url": "https://docs.pytest.org/en/stable/how-to/monkeypatch.html",
+    "questions": {
+      "SP5-SWE-001": 2
+    },
+    "practiceIds": {}
+  },
+  {
+    "topicId": "programming.js-types",
+    "topic": "JavaScript 类型与运算符",
+    "title": "宽松相等与严格相等",
+    "summary": "比较字符串与数值时，区分==的类型转换和===的类型检查。",
+    "url": "https://developer.mozilla.org/zh-CN/docs/Web/JavaScript/Reference/Operators/Equality",
+    "source": "MDN中文文档",
+    "questions": {
+      "FCC-JAVASCRIPT-006": 1
+    },
+    "practiceIds": {}
+  },
+  {
+    "topicId": "programming.js-types",
+    "topic": "JavaScript 类型与运算符",
+    "title": "减法中的数值转换",
+    "summary": "分析减法运算前字符串如何转换为数值，并与加法的字符串拼接行为对照。",
+    "url": "https://developer.mozilla.org/zh-CN/docs/Web/JavaScript/Reference/Operators/Subtraction",
+    "source": "MDN中文文档",
+    "questions": {
+      "FCC-JAVASCRIPT-172": 1
+    },
+    "practiceIds": {}
+  },
+  {
+    "topicId": "programming.js-types",
+    "topic": "JavaScript 类型与运算符",
+    "title": "严格相等",
+    "summary": "区分赋值、宽松相等与严格相等运算符，判断类型不同的操作数能否严格相等。",
+    "url": "https://developer.mozilla.org/zh-CN/docs/Web/JavaScript/Reference/Operators/Strict_equality",
+    "source": "MDN中文文档",
+    "questions": {
+      "FCC-JAVASCRIPT-065": 1,
+      "FCC-JAVASCRIPT-031": 1
+    },
+    "practiceIds": {
+      "FCC-JAVASCRIPT-006": 1
+    }
+  },
+  {
+    "topicId": "programming.js-types",
+    "topic": "JavaScript 类型与运算符",
+    "title": "逻辑或与短路求值",
+    "summary": "判断左操作数的真值，并确定表达式返回哪个操作数。",
+    "url": "https://developer.mozilla.org/zh-CN/docs/Web/JavaScript/Reference/Operators/Logical_OR",
+    "source": "MDN中文文档",
+    "questions": {
+      "FCC-JAVASCRIPT-063": 1,
+      "FCC-JAVASCRIPT-104": 1
+    },
+    "practiceIds": {
+      "FCC-JAVASCRIPT-063": 1
+    }
+  },
+  {
+    "topicId": "programming.js-types",
+    "topic": "JavaScript 类型与运算符",
+    "title": "空值合并",
+    "summary": "比较左操作数为null、undefined、0和空字符串时，默认值是否生效。",
+    "url": "https://developer.mozilla.org/zh-CN/docs/Web/JavaScript/Reference/Operators/Nullish_coalescing",
+    "source": "MDN中文文档",
+    "questions": {
+      "FCC-JAVASCRIPT-033": 2
+    },
+    "practiceIds": {}
+  },
+  {
+    "topicId": "programming.js-types",
+    "topic": "JavaScript 类型与运算符",
+    "title": "原始类型与对象",
+    "summary": "区分七种原始类型与对象，重点辨别null、数组和函数的类别。",
+    "url": "https://developer.mozilla.org/zh-CN/docs/Web/JavaScript/Guide/Grammar_and_types",
+    "source": "MDN中文文档",
+    "questions": {
+      "FCC-JAVASCRIPT-191": 1,
+      "FCC-JAVASCRIPT-128": 2,
+      "FCC-JAVASCRIPT-051": 2
+    },
+    "practiceIds": {
+      "FCC-JAVASCRIPT-191": 1
+    }
+  },
+  {
+    "topicId": "programming.js-types",
+    "topic": "JavaScript 类型与运算符",
+    "title": "非数值NaN",
+    "summary": "理解NaN的含义及其所属类型，使用Number.isNaN判断运算结果。",
+    "url": "https://developer.mozilla.org/zh-CN/docs/Web/JavaScript/Reference/Global_Objects/NaN",
+    "source": "MDN中文文档",
+    "questions": {
+      "FCC-JAVASCRIPT-129": 2
+    },
+    "practiceIds": {}
+  },
+  {
+    "topicId": "programming.js-types",
+    "topic": "JavaScript 类型与运算符",
+    "title": "展开语法",
+    "summary": "比较将数组整体传入函数与将数组元素展开为多个参数的区别。",
+    "url": "https://developer.mozilla.org/zh-CN/docs/Web/JavaScript/Reference/Operators/Spread_syntax",
+    "source": "MDN中文文档",
+    "questions": {
+      "FCC-JAVASCRIPT-117": 1,
+      "FCC-JAVASCRIPT-091": 2
+    },
+    "practiceIds": {
+      "FCC-JAVASCRIPT-091": 2
+    }
+  },
+  {
+    "topicId": "programming.js-types",
+    "topic": "JavaScript 类型与运算符",
+    "title": "逻辑与",
+    "summary": "识别&&运算符，分析左操作数为假值时右侧表达式是否执行。",
+    "url": "https://developer.mozilla.org/zh-CN/docs/Web/JavaScript/Reference/Operators/Logical_AND",
+    "source": "MDN中文文档",
+    "questions": {
+      "FCC-JAVASCRIPT-073": 1
+    },
+    "practiceIds": {}
   }
 ]

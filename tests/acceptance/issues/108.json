@@ -1,0 +1,17 @@
+{
+  "required_tests": [
+    "test_recommendations.RecommendationTests.test_all_six_dimensions_have_resources_with_ability_tree_topics",
+    "test_recommendations.RecommendationTests.test_only_wrong_questions_match_and_practice_is_independent",
+    "test_recommendations.RecommendationTests.test_no_resources_and_full_score_return_empty",
+    "test_recommendations.RecommendationTests.test_requires_login_ownership_and_submitted_result",
+    "test_recommendations.RecommendationTests.test_unavailable_resources_do_not_block_submission_or_report",
+    "frontend/tests/LearningRecommendations.test.tsx > LearningRecommendations > rejects a payload containing a non-HTTPS resource URL",
+    "frontend/tests/LearningRecommendations.test.tsx > LearningRecommendations > renders group headings and resource links that open in new tabs",
+    "frontend/tests/LearningRecommendations.test.tsx > LearningRecommendations > shows a load error and renders resources after a successful retry",
+    "frontend/tests/LearningRecommendations.test.tsx > LearningRecommendations > shows the empty message when there are no recommendations",
+    "test_recommendations.RecommendationTests.test_practice_avoidance_and_same_stratum_fallback",
+    "frontend/tests/LearningRecommendations.test.tsx > LearningRecommendations > expands after three concepts and keeps practice separate",
+    "frontend/tests/integration/apiIntegration.test.ts > API integration > runs full assessment lifecycle through report and learning recommendations",
+    "frontend/tests/LearningRecommendations.test.tsx > LearningRecommendations > checks a related question and displays the server explanation"
+  ]
+}
