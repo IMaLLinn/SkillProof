@@ -93,8 +93,10 @@ class RecommendationTests(unittest.TestCase):
         before = self.client.get(url).json()
         with closing(connect(self.settings)) as con:
             questions = json.loads(con.execute("SELECT questions_json FROM attempts WHERE id=?", (attempt["id"],)).fetchone()[0])
-            extra = next(json.loads(r[0]) for r in con.execute("SELECT content_json FROM questions")
-                         if json.loads(r[0])["type"] == "single" and json.loads(r[0])["id"] not in {q["id"] for q in questions})
+            extra = {**questions[0], "id": "same-topic-practice", "type": "single", "correct": ["A"]}
+            con.execute("INSERT INTO questions VALUES(?,?,?,?,?,?)",
+                        (extra["id"], extra["dimension"], "published", extra["version"],
+                         json.dumps(extra), "2026-01-01T00:00:00Z"))
         resource = json.loads(self.resources.read_text(encoding="utf-8"))[0]
         resource.update(topicId=questions[0]["topicId"], questions={questions[0]["id"]: questions[0]["version"]},
                         practiceIds={extra["id"]: extra["version"]})
@@ -149,6 +151,26 @@ class RecommendationTests(unittest.TestCase):
             self.assertIn(eligible[0], {q["id"] for q in questions})
             self.assertEqual(len({q["id"] for q in questions} & set(eligible)), 2)
             self.assertEqual(reused, 0)
+
+    def test_database_constraints_excludes_referential_actions(self):
+        attempt = self.create_attempt()
+        self.submit(attempt, [0] * 6)
+        path = f'/api/reports/{attempt["id"]}/recommendations'
+        with closing(connect(self.settings)) as con:
+            question = con.execute("SELECT content_json FROM questions WHERE id='SP5-DB-002'").fetchone()[0]
+            con.execute("UPDATE attempts SET questions_json=?, answers_json=? WHERE id=?",
+                        (json.dumps([json.loads(question)]), json.dumps({"SP5-DB-002": ["B"]}), attempt["id"]))
+        entries = json.loads(self.resources.read_text(encoding="utf-8"))
+        resource = next(r for r in entries if r["topicId"] == "database.constraints")
+        self.assertEqual(resource["practiceIds"], {})
+        resource["practiceIds"] = {"FCC-SQL-020": 1}
+        self.resources.write_text(json.dumps(entries), encoding="utf-8")
+        item = self.client.get(path).json()["items"][0]["resources"][0]
+        self.assertEqual(item["topicId"], "database.constraints")
+        self.assertNotIn("practice", item)
+        response = self.client.post(path + "/practice", headers=self.headers,
+                                    json={"questionId": "FCC-SQL-020", "version": 1, "selected": "C"})
+        self.assertEqual(response.status_code, 409)
 
     def test_no_resources_and_full_score_return_empty(self):
         full = self.submit(self.create_attempt(), [3] * 6)

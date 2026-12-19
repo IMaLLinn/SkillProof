@@ -90,6 +90,8 @@ def candidates(con, user_id, row, request):
             if not record:
                 continue
             q = json.loads(record[0])
+            if q.get("topicId") != entry["topicId"]:
+                continue
             if q["version"] != entry["practiceIds"][key] or q["type"] != "single":
                 continue
             practices[key] = q

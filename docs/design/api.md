@@ -339,7 +339,7 @@
 
 仅限本人已提交报告。按测评快照中的题号、版本及知识点匹配错题，同一考点合并，按错题数降序、首次出错题序升序展示。默认展示前三项，其余在末尾展开。未匹配的题目不使用同维度资料替代。
 
-返回wrongCount和items。wrongCount为0表示全部答对，大于0且items为空表示暂无匹配资料。每项保留维度id、name、description和resources。每条资源含topicId、topic、title、summary、source、url及从1开始的questionNumbers。可选practice仅含id、version、dimension、type、stem和options，排除本卷和本人进行中测评的题目。
+返回wrongCount和items。wrongCount为0表示全部答对，大于0且items为空表示暂无匹配资料。每项保留维度id、name、description和resources。每条资源含topicId、topic、title、summary、source、url及从1开始的questionNumbers。练习题须在本考点的候选清单内且与错题的topicId一致。无合适题目时仅展示资料。可选practice仅含id、version、dimension、type、stem和options，排除本卷和本人进行中测评的题目。
 
 ### POST /api/reports/{id}/recommendations/practice
 

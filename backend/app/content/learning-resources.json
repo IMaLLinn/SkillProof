@@ -60,9 +60,7 @@
     "questions": {
       "SP5-DB-002": 2
     },
-    "practiceIds": {
-      "FCC-SQL-020": 1
-    }
+    "practiceIds": {}
   },
   {
     "topicId": "database.left-join",

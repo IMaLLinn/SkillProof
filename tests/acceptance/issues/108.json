@@ -12,6 +12,7 @@
     "test_recommendations.RecommendationTests.test_practice_avoidance_and_same_stratum_fallback",
     "frontend/tests/LearningRecommendations.test.tsx > LearningRecommendations > expands after three concepts and keeps practice separate",
     "frontend/tests/integration/apiIntegration.test.ts > API integration > runs full assessment lifecycle through report and learning recommendations",
-    "frontend/tests/LearningRecommendations.test.tsx > LearningRecommendations > checks a related question and displays the server explanation"
+    "frontend/tests/LearningRecommendations.test.tsx > LearningRecommendations > checks a related question and displays the server explanation",
+    "test_recommendations.RecommendationTests.test_database_constraints_excludes_referential_actions"
   ]
 }
