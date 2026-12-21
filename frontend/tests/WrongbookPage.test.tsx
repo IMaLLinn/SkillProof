@@ -59,9 +59,9 @@ describe('WrongbookPage', () => {
     setCsrfToken('test-csrf-token')
     renderPage()
     await selectFirstQuestion()
-    expect(screen.getByText('正确答案')).not.toBeNull()
+    expect(screen.getAllByText('正确选项')).toHaveLength(2)
     fireEvent.click(screen.getByRole('button', { name: '重练这道题' }))
-    expect(screen.queryByText('正确答案')).toBeNull()
+    expect(screen.queryByText('正确选项')).toBeNull()
     const submit = screen.getByRole('button', { name: '提交重练答案' })
     expect((submit as HTMLButtonElement).disabled).toBe(true)
     fireEvent.click(screen.getByRole('checkbox', { name: /回滚本次事务/ }))
@@ -75,6 +75,33 @@ describe('WrongbookPage', () => {
     expect(body.requestId).toMatch(/^[0-9a-f-]{36}$/)
     expect(call?.[1]?.headers).toBeInstanceOf(Headers)
     expect((call?.[1]?.headers as Headers).get('X-CSRF-Token')).toBe('test-csrf-token')
+  })
+
+  test('a delayed mastery save cannot replace the next question or its report', async () => {
+    const first = wrongDetail()
+    const second = { ...first, id: 'wrong-two', attemptId: 'attempt-two', stem: '第二道题',
+      question: { ...first.question, stem: '第二道题' } }
+    let finish!: (response: Response) => void
+    const pending = new Promise<Response>((resolve) => { finish = resolve })
+    let saved = false
+    stubFetch().mockImplementation(async (input, init) => {
+      if (init?.method === 'PUT') return pending
+      if (String(input).includes('?')) return Response.json(saved ? listOf(second)
+        : { ...listOf(first), total: 2, items: [first, second] })
+      return Response.json(String(input).endsWith(second.id) ? second : first)
+    })
+    setCsrfToken('test-csrf-token')
+    const open = vi.fn()
+    render(<WrongbookPage onBack={vi.fn()} onOpenReport={open} />)
+    await selectFirstQuestion()
+    fireEvent.click(screen.getByRole('button', { name: '标记为已掌握' }))
+    fireEvent.click(screen.getByRole('button', { name: /第二道题/ }))
+    await screen.findByRole('heading', { name: second.stem })
+    saved = true
+    finish(Response.json({ ...first, mastered: true }))
+    await screen.findByText('共1条')
+    fireEvent.click(screen.getByRole('button', { name: '查看原报告' }))
+    expect(open).toHaveBeenCalledWith(second.attemptId)
   })
 
   test('moves an item to mastered and back through the API', async () => {

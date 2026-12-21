@@ -1,5 +1,5 @@
 .wrongbook-page {
-  width: 100%; max-width: 1200px; min-width: 0; margin: 0 auto; padding: 32px 24px 64px;
+  width: 100%; max-width: 1100px; min-width: 0; margin: 0 auto; padding: 32px 24px 64px;
   color: #1f2430; line-height: 1.6; text-align: left;
 }
 .wrongbook-page button, .wrongbook-page select { font: inherit; cursor: pointer; min-height: 44px; }
@@ -8,33 +8,39 @@
 .wrongbook-page button:disabled { opacity: .55; cursor: not-allowed; }
 .wrongbook-page button:focus-visible, .wrongbook-page select:focus-visible, .wrongbook-page summary:focus-visible { outline: 3px solid #4f46e5; outline-offset: 3px; }
 .wrongbook-page .wb-link { border: 0; padding: 8px 0; background: transparent; color: #4f46e5; text-align: left; }
-.wrongbook-header h1 { font-size: 32px; line-height: 1.3; margin: 10px 0 8px; }
+.wrongbook-header h1 { font-size: 32px; line-height: 1.3; margin: 8px 0 20px; }
 .wrongbook-header p { color: #626c82; margin: 0 0 24px; }
-.wb-statuses { display: flex; gap: 8px; border-bottom: 1px solid #e3e6ee; padding-bottom: 12px; }
+.wb-statuses { display: flex; gap: 8px; border-bottom: 1px solid #e3e6ee; padding-bottom: 12px; flex-wrap: wrap; }
 .wb-statuses button[aria-pressed="true"] { color: #3730a3; border-color: #4f46e5; background: #eeedff; font-weight: 600; }
-.wb-filters { display: flex; gap: 16px; flex-wrap: wrap; align-items: end; padding: 20px 0 24px; }
+.wb-filters { display: flex; gap: 16px; flex-wrap: wrap; align-items: end; padding: 16px 0 0; }
 .wb-filters label { display: grid; gap: 6px; flex: 1; min-width: 140px; font-size: 14px; color: #535e73; }
 .wb-filters select { padding: 8px 30px 8px 10px; width: 100%; min-width: 0; border: 1px solid #d9deea; border-radius: 6px; color: #1f2430; background: white; }
-.wb-workspace { display: grid; grid-template-columns: minmax(260px, 350px) minmax(0, 1fr); gap: 28px; align-items: start; }
+.wb-workspace { display: grid; grid-template-columns: minmax(260px, 350px) minmax(0, 1fr); gap: 20px; align-items: start; }
 .wb-index { min-width: 0; }
 .wb-index > ul, .wb-options { list-style: none; padding: 0; margin: 0; }
 .wb-list-count { margin: 0 0 12px; color: #626c82; font-size: 14px; }
-.wrongbook-page .wb-record { width: 100%; text-align: left; display: flex; flex-direction: column; gap: 7px; padding: 16px; margin-bottom: 10px; background: #fff; }
-.wb-record[aria-pressed="true"] { border-color: #4f46e5; box-shadow: inset 3px 0 #4f46e5; }
-.wb-record > strong { font-size: 16px; font-weight: 600; overflow-wrap: anywhere; }
+.wrongbook-page .wb-record { width: 100%; text-align: left; display: flex; flex-direction: column; gap: 7px; padding: 16px; margin-bottom: 10px; background: #fff; border-radius: 12px; }
+.wrongbook-page .wb-record[aria-pressed="true"] { background: #f6f5ff; border-color: #4f46e5; box-shadow: inset 3px 0 #4f46e5; }
+.wb-record > strong { font-size: 16px; font-weight: 600; overflow-wrap: anywhere; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
 .wb-record-meta, .wb-record > span:not(.wb-record-footer) { font-size: 13px; color: #626c82; }
 .wb-record-footer { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 12px; font-size: 12px; color: #626c82; }
-.wb-detail { background: #fff; border: 1px solid #e3e6ee; border-radius: 8px; padding: 26px; min-width: 0; }
+.wb-detail { background: #fff; border: 1px solid #e3e6ee; border-radius: 12px; padding: 24px; min-width: 0; }
 .wb-detail-meta { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; font-size: 14px; color: #535e73; }
-.wb-stem { font-size: 21px; line-height: 1.65; margin: 18px 0 8px; overflow-wrap: anywhere; }
+.wb-stem { font-size: 19px; white-space: pre-wrap; line-height: 1.65; margin: 18px 0 8px; overflow-wrap: anywhere; }
 .wb-origin { font-size: 13px; color: #626c82; margin: 8px 0 16px; }
-.wb-origin .wb-link { font-size: inherit; margin-left: 10px; }
-.wb-options li { padding: 12px; border-bottom: 1px solid #e3e6ee; overflow-wrap: anywhere; }
+.wb-question-info { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 0 12px; }
+.wb-question-info .wb-link { font-size: 14px; white-space: nowrap; }
+.wb-options li { padding: 12px 14px; border: 1px solid #e3e6ee; border-radius: 8px; margin: 8px 0; overflow-wrap: anywhere; }
 .wb-options .wb-option--correct { background: #f0f8f4; border-left: 3px solid #1b7446; }
-.wb-option-tags { display: block; padding-left: 22px; font-size: 12px; color: #51616b; }
-.wb-answers { display: flex; flex-wrap: wrap; gap: 20px 36px; margin: 20px 0; }
-.wb-answers dt { font-size: 13px; color: #626c82; }
-.wb-answers dd { font-weight: 600; margin: 3px 0 0; }
+.wb-visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
 .wb-detail h3 { font-size: 16px; margin: 24px 0 8px; }
 .wb-explanation { white-space: pre-wrap; overflow-wrap: anywhere; margin-top: 0; }
 .wb-actions { display: flex; gap: 12px; flex-wrap: wrap; margin: 22px 0 8px; }
@@ -57,12 +63,40 @@
 .wb-sources a { color: #4f46e5; display: inline-block; padding: 8px 0; overflow-wrap: anywhere; }
 .wb-pagination { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin: 20px 0; font-size: 13px; }
 .wrongbook-page .wb-mobile-back { display: none; }
+.wb-controls {
+  background: #fff;
+  border: 1px solid #e3e6ee;
+  border-radius: 12px;
+  padding: 16px 20px;
+  margin-bottom: 20px;
+}
+.wb-detail-meta {
+  padding: 14px 24px;
+  margin: -24px -24px 18px;
+  border-radius: 12px 12px 0 0;
+  background: #f6f7fb;
+  border-bottom: 1px solid #e3e6ee;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+.wb-detail-meta span:last-child { color: #4f46e5; }
+.wb-options .wb-option--wrong { background: #fff5f2; border-left: 3px solid #b34326; }
+.wb-explanation { padding: 12px 16px; border-left: 3px solid #4f46e5; background: #f6f7fb; }
+.wb-index:has(+ [hidden]) { grid-column: 1 / -1; }
+.wb-index .wb-empty { text-align: center; padding: 48px 12px; }
+.wb-filters select { text-overflow: ellipsis; }
+.wb-filters label { grid-template-columns: minmax(0, 1fr); }
+.wb-statuses button { white-space: nowrap; }
 @media (max-width: 760px) {
   .wrongbook-page { padding: 20px 16px 48px; }
   .wrongbook-header h1 { font-size: 28px; }
   .wb-workspace { display: block; }
+  .wb-detail-meta { margin: -18px -18px 16px; padding: 12px 18px; }
+  .wb-controls { padding: 12px; }
+  .wb-statuses { gap: 4px; font-size: 14px; }
+  .wb-filters label { min-width: 0; }
   .wb-filters { gap: 12px; }
-  .wb-filters label { min-width: calc(50% - 12px); }
+  .wb-filters label { min-width: 0; flex-basis: calc(50% - 12px); }
   .wb-filters label:nth-child(3) { flex-basis: 100%; }
   .wb-detail { display: none; padding: 18px; }
   .wrongbook-page--detail .wb-detail { display: block; }
