@@ -5,6 +5,7 @@ import {
   type LearningQuestion,
   type RecommendationsResponse,
 } from '../../lib/reportApi'
+import { buildGroupMeta } from '../../lib/reportUtils'
 import '../../styles/recommendations.css'
 
 type State =
@@ -81,32 +82,44 @@ export function LearningRecommendations({
       {state.status === 'ready' && state.allCorrect && state.items.length === 0 && (
         <p className="result-empty" role="status">本次全部答对，暂无需要复习的考点。</p>
       )}
-      {state.status === 'ready' && state.items.map((dimension, index) => (
-        <div className="learning-group" hidden={!expanded && index >= 3} key={dimension.id + dimension.resources[0]?.title}>
-          <header className="learning-group-header">
-            <h3>{dimension.name}</h3>
-            <p>{dimension.resources[0]?.questionNumbers?.length ? '关联第' + dimension.resources[0].questionNumbers.join('、') + '题' : dimension.description}</p>
-          </header>
-          <ul className="learning-list">
-            {dimension.resources.map((resource) => (
-              <li className="learning-resource" key={resource.topicId + resource.title}>
-                <div className="learning-resource-main">
-                  <h4>{resource.title}</h4>
-                  <p className="learning-copy">{resource.summary}</p>
-                </div>
-                <div className="learning-action">
-                  <a className="learning-reference" href={resource.url} target="_blank" rel="noopener noreferrer">
-                    打开资料 <span aria-hidden="true">↗</span>
-                    <span className="result-visually-hidden">（{resource.topic}，在新标签页打开）</span>
-                  </a>
-                  <p>{resource.source}</p>
-                </div>
-                {resource.practice && <Practice attemptId={attemptId} question={resource.practice} />}
-              </li>
-            ))}
-          </ul>
-        </div>
-      ))}
+      {state.status === 'ready' && state.items.map((dimension, index) => {
+        const showResourceNumbers = dimension.resources.length > 1
+        return (
+          <div
+            className="learning-group"
+            hidden={!expanded && index >= 3}
+            key={`${dimension.id}-${dimension.resources[0]?.topicId ?? ''}-${dimension.resources[0]?.title ?? index}`}
+          >
+            <header className="learning-group-header">
+              <h3>{dimension.name}</h3>
+              <p>{buildGroupMeta(dimension)}</p>
+            </header>
+            <ul className="learning-list">
+              {dimension.resources.map((resource) => (
+                <li className="learning-resource" key={resource.topicId + resource.title}>
+                  <div className="learning-resource-main">
+                    <h4>{resource.title}</h4>
+                    {showResourceNumbers && resource.questionNumbers && resource.questionNumbers.length > 0 && (
+                      <p className="learning-resource-meta">
+                        关联第 {resource.questionNumbers.join('、')} 题
+                      </p>
+                    )}
+                    <p className="learning-copy">{resource.summary}</p>
+                  </div>
+                  <div className="learning-action">
+                    <a className="learning-reference" href={resource.url} target="_blank" rel="noopener noreferrer">
+                      打开资料 <span aria-hidden="true">↗</span>
+                      <span className="result-visually-hidden">（{resource.topic}，在新标签页打开）</span>
+                    </a>
+                    <p>{resource.source}</p>
+                  </div>
+                  {resource.practice && <Practice attemptId={attemptId} question={resource.practice} />}
+                </li>
+              ))}
+            </ul>
+          </div>
+        )
+      })}
       {state.status === 'ready' && state.items.length > 3 && (
         <button className="learning-fold" aria-expanded={expanded} onClick={() => setExpanded(!expanded)}>
           {expanded ? '收起 ⌃' : `展开其余${state.items.length - 3}条建议 ﹀`}

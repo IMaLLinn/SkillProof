@@ -352,9 +352,9 @@
 
 ### GET /api/reports/{id}/recommendations
 
-仅限本人已提交报告。按测评快照中的题号、版本及知识点匹配错题，同一考点合并，按错题数降序、首次出错题序升序展示。默认展示前三项，其余在末尾展开。未匹配的题目不使用同维度资料替代。
+仅限本人已提交报告。按测评快照中的题号、版本及知识点匹配错题。
 
-返回 `wrongCount`、`matchedWrongCount`、`unmatchedQuestionNumbers` 和 `items`。`wrongCount` 为 0 表示全部答对；`wrongCount > 0` 时，`matchedWrongCount` 为已匹配到至少一条学习资料的错题数，`unmatchedQuestionNumbers` 为从 1 开始升序排列、暂未匹配到学习资料的错题题号数组（例如题目暂无对应资料或题库版本已变化）。当存在未匹配错题时，接口不以同维度无关资料替代，前端须明确说明原因并提供查看本次错题解析和进入错题本的入口。每项保留维度 `id`、`name`、`description` 和 `resources`。每条资源含 `topicId`、`topic`、`title`、`summary`、`source`、`url` 及从 1 开始的 `questionNumbers`。练习题须在本考点的候选清单内且与错题的 `topicId` 一致。无合适题目时仅展示资料。可选 `practice` 仅含 `id`、`version`、`dimension`、`type`、`stem` 和 `options`，排除本卷和本人进行中测评的题目。
+返回 `wrongCount`、`matchedWrongCount`、`unmatchedQuestionNumbers` 和 `items`。`wrongCount` 为 0 表示全部答对；`wrongCount > 0` 时，`matchedWrongCount` 为已匹配到至少一条学习资料的错题数，`unmatchedQuestionNumbers` 为从 1 开始升序排列、暂未匹配到学习资料的错题题号数组（例如题目暂无对应资料或题库版本已变化）。当存在未匹配错题时，接口不以同维度无关资料替代，前端须明确说明原因并提供查看本次错题解析和进入错题本的入口。`items` 按考点（`topicId`）聚合同一考点的资料，每项保留维度 `id`、`name`、`description` 和 `resources`，同一维度可对应多个考点。考点按命中的去重错题数降序、最早错题题号升序排列，组内资料按各自命中错题数降序、最早错题题号升序排列。每条资源含 `topicId`、`topic`、`title`、`summary`、`source`、`url` 及该资料命中的从 1 开始的 `questionNumbers`。前端默认展示前三个考点，其余在末尾展开，标题汇总组内去重后的题号，多条资料时分别显示各自的关联题号。练习题须在本考点的候选清单内且与错题的 `topicId` 一致。无合适题目时仅展示资料。可选 `practice` 仅含 `id`、`version`、`dimension`、`type`、`stem` 和 `options`，排除本卷和本人进行中测评的题目，同一次推荐响应内不重复分配练习题。
 
 ### POST /api/reports/{id}/recommendations/practice
 

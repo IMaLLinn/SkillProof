@@ -72,6 +72,72 @@ describe('LearningRecommendations', () => {
     expect(screen.queryByRole('heading', { name: '考点4' })).toBeNull()
   })
 
+  test('renders merged topic resources in one group with combined header numbers and per-resource labels', async () => {
+    const items: Recommendation[] = [
+      {
+        id: 'os',
+        name: '操作系统',
+        description: '复习进程与文件系统。',
+        resources: [
+          {
+            topicId: 'os.file-organization',
+            topic: 'Linux 路径与文件操作',
+            title: 'Linux ln 命令创建符号链接',
+            summary: '使用 ln -s 创建符号链接。',
+            source: 'Linux man-pages（英文）',
+            url: 'https://man7.org/linux/man-pages/man1/ln.1.html',
+            questionNumbers: [5, 8],
+          },
+          {
+            topicId: 'os.file-organization',
+            topic: 'Linux 路径与文件操作',
+            title: 'Linux ls -d 仅列出目录本身',
+            summary: '使用 -d 仅列出目录本身。',
+            source: 'Linux man-pages（英文）',
+            url: 'https://man7.org/linux/man-pages/man1/ls.1.html',
+            questionNumbers: [2, 8],
+          },
+        ],
+      },
+      {
+        ...recommendations[0],
+        resources: [{ ...recommendations[0].resources[0], questionNumbers: [1] }],
+      },
+      {
+        ...recommendations[1],
+        resources: [{ ...recommendations[1].resources[0], questionNumbers: [3] }],
+      },
+      {
+        id: 'network',
+        name: '计算机网络',
+        description: '复习网络协议。',
+        resources: [{
+          topicId: 'network.http',
+          topic: 'HTTP 协议',
+          title: 'HTTP 状态码参考',
+          summary: '梳理常见状态码含义。',
+          source: 'MDN',
+          url: 'https://developer.mozilla.org/zh-CN/docs/Web/HTTP/Status',
+          questionNumbers: [4],
+        }],
+      },
+    ]
+    stubFetch().mockResolvedValueOnce(Response.json({ items, wrongCount: 6, matchedWrongCount: 6, unmatchedQuestionNumbers: [] }))
+    render(<LearningRecommendations attemptId={attemptId} />)
+
+    expect(await screen.findByText('Linux 路径与文件操作 · 关联第 2、5、8 题')).not.toBeNull()
+    expect(screen.getByText('关联第 5、8 题')).not.toBeNull()
+    expect(screen.getByText('关联第 2、8 题')).not.toBeNull()
+    // Single-resource groups display topic + question numbers in header without duplicating an inner label.
+    expect(screen.getByText('函数 · 关联第 1 题')).not.toBeNull()
+    expect(screen.queryByText('关联第 1 题')).toBeNull()
+    // Other topics remain visible in the default top 3; only the 4th topic is folded.
+    expect(screen.getByRole('heading', { level: 4, name: '表连接教程' })).not.toBeNull()
+    expect(screen.queryByRole('heading', { level: 4, name: 'HTTP 状态码参考' })).toBeNull()
+    fireEvent.click(screen.getByRole('button', { name: /展开其余1条建议/ }))
+    expect(screen.getByRole('heading', { level: 4, name: 'HTTP 状态码参考' })).not.toBeNull()
+  })
+
   test('checks a related question and displays the server explanation', async () => {
     const practice = { id: 'q2', version: 1, stem: '选择关键字', options: [{ id: 'A', text: 'return' }] }
     const group = { ...recommendations[0], resources: [{ ...recommendations[0].resources[0], practice }] }

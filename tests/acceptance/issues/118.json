@@ -1,8 +1,10 @@
 {
   "required_tests": [
+    "test_recommendations.RecommendationTests.test_same_topic_resources_aggregate_and_sort_by_topic_wrong_count",
     "test_recommendations.RecommendationTests.test_partial_match_version_change_and_insufficient_practice",
     "test_recommendations.RecommendationTests.test_catalog_mappings_match_published_questions_versions_and_topics",
     "test_recommendations.RecommendationTests.test_no_resources_and_full_score_return_empty",
+    "frontend/tests/LearningRecommendations.test.tsx > LearningRecommendations > renders merged topic resources in one group with combined header numbers and per-resource labels",
     "frontend/tests/LearningRecommendations.test.tsx > LearningRecommendations > shows all-correct message without fallback entries when wrongCount is zero",
     "frontend/tests/LearningRecommendations.test.tsx > LearningRecommendations > shows both matched resources and unmatched feedback when only part of wrong questions match",
     "frontend/tests/LearningRecommendations.test.tsx > LearningRecommendations > opens wrong-only review and wrongbook from ResultPage fallback actions",
