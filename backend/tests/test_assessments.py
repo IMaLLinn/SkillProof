@@ -626,6 +626,83 @@ class AssessmentTests(unittest.TestCase):
         self.assertEqual(self.client.get("/api/attempts/missing").status_code, 401)
         self.assertEqual(self.con.execute("SELECT COUNT(*) FROM attempts").fetchone()[0], 0)
 
+    def test_submit_rejects_stale_expected_version_and_preserves_draft(self):
+        attempt = self.create()
+        answers = self.complete(attempt)
+        confirmed_version = attempt["answersVersion"]
+        qid = attempt["questions"][0]["id"]
+        other_option = next(opt["id"] for opt in attempt["questions"][0]["options"] if opt["id"] not in answers[qid])
+
+        # Another session updates an answer after this client finished saving.
+        updated = self.save(attempt, {qid: [other_option]})
+        self.assertEqual(updated.status_code, 200, updated.text)
+        latest_version = attempt["answersVersion"]
+        self.assertEqual(latest_version, confirmed_version + 1)
+
+        url = f"/api/attempts/{attempt['id']}/submit"
+        stale = self.client.post(url, json={"expectedVersion": confirmed_version}, headers=self.headers)
+        self.assertEqual(stale.status_code, 409, stale.text)
+        self.assertEqual(stale.json()["detail"]["code"], "answers_version_conflict")
+        row = self.row(attempt)
+        self.assertEqual(row["status"], "in_progress")
+        self.assertIsNone(row["report_json"])
+        self.scorer.assert_not_called()
+
+        for bad_body in ({}, {"expectedVersion": -1}, {"expectedVersion": True},
+                         {"expectedVersion": str(latest_version)}, {"expectedVersion": latest_version, "extra": 1}):
+            with self.subTest(body=bad_body):
+                invalid = self.client.post(url, json=bad_body, headers=self.headers)
+                self.assertEqual(invalid.status_code, 422, invalid.text)
+
+        submitted = self.client.post(url, json={"expectedVersion": latest_version}, headers=self.headers)
+        self.assertEqual(submitted.status_code, 200, submitted.text)
+        report = submitted.json()
+        self.assertEqual(self.scorer.call_count, 1)
+        # Duplicate submissions with latest, stale, or omitted version all stay idempotent.
+        for kwargs in ({"json": {"expectedVersion": latest_version}},
+                       {"json": {"expectedVersion": confirmed_version}},
+                       {}):
+            retry = self.client.post(url, headers=self.headers, **kwargs)
+            self.assertEqual(retry.status_code, 200, retry.text)
+            self.assertEqual(retry.json(), report)
+        self.assertEqual(self.scorer.call_count, 1)
+        self.assertEqual(self.save(attempt, {qid: answers[qid]}).status_code, 409)
+
+    def test_submitted_report_review_and_wrongbook_match_confirmed_answers(self):
+        del self.app.dependency_overrides[get_report_builder]
+        self.insert_role_topic_fixtures()
+        attempt = self.create("frontend")
+        snapshot = json.loads(self.row(attempt)["questions_json"])
+        all_correct = {q["id"]: q["correct"] for q in snapshot}
+        self.assertEqual(self.save(attempt, all_correct).status_code, 200)
+        version_all_correct = attempt["answersVersion"]
+
+        # Another device flips question 1 to a wrong option before submission.
+        first_q = snapshot[0]
+        wrong_option = [opt["id"] for opt in first_q["options"] if opt["id"] not in first_q["correct"]][:1]
+        self.assertEqual(self.save(attempt, {first_q["id"]: wrong_option}).status_code, 200)
+        version_with_wrong = attempt["answersVersion"]
+
+        url = f"/api/attempts/{attempt['id']}/submit"
+        self.assertEqual(
+            self.client.post(url, json={"expectedVersion": version_all_correct}, headers=self.headers).status_code,
+            409,
+        )
+        self.assertEqual(self.client.get("/api/wrong-questions").json()["total"], 0)
+
+        submitted = self.client.post(url, json={"expectedVersion": version_with_wrong}, headers=self.headers)
+        self.assertEqual(submitted.status_code, 200, submitted.text)
+        report = submitted.json()
+        self.assertEqual(report["correctCount"], 17)
+        review = self.client.get(f"/api/attempts/{attempt['id']}/review").json()
+        self.assertEqual(review["questions"][0]["selected"], wrong_option)
+        self.assertFalse(review["questions"][0]["isCorrect"])
+        wrong_list = self.client.get("/api/wrong-questions", params={"status": "all"}).json()
+        self.assertEqual(wrong_list["total"], 1)
+        wrong_detail = self.client.get(f"/api/wrong-questions/{wrong_list['items'][0]['id']}").json()
+        self.assertEqual(wrong_detail["questionId"], first_q["id"])
+        self.assertEqual(wrong_detail["originalAnswer"], wrong_option)
+
 
 if __name__ == "__main__":
     unittest.main()

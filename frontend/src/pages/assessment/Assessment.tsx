@@ -1,7 +1,25 @@
 import { useEffect, useEffectEvent, useRef, useState } from 'react'
 import { ApiError, getAttempt, saveAnswers, submitAttempt } from '../../api'
-import type { Answers, Attempt, Question } from './types'
-import { readMarks, resumeIndex } from '../../lib/assessment'
+import {
+  acceptAllRemoteConflicts,
+  acceptRemoteForQuestion,
+  applyLocalChoice,
+  buildSavePayload,
+  confirmSentAnswers,
+  dropConfirmedEdits,
+  formatChoiceLabel,
+  hasLocalEdits,
+  mergeDisplayAnswers,
+  readMarks,
+  reconcileRemoteAttempt,
+  resumeIndex,
+  sameChoice,
+  unansweredQuestionNumbers,
+  updateConflictAfterLocalEdit,
+  updateLocalEdits,
+  type ConflictSummary,
+} from '../../lib/assessment'
+import type { Answers, Attempt } from './types'
 import './assessment.css'
 
 type AssessmentProps = {
@@ -11,15 +29,7 @@ type AssessmentProps = {
   registerNavigationGuard: (guard: (() => boolean) | null) => void
 }
 
-type SyncState = 'saved' | 'unsaved' | 'saving' | 'submitting' | 'failed' | 'submitted'
-
-function sameAnswers(questions: Question[], left: Answers, right: Answers) {
-  return questions.every((question) => {
-    const a = left[question.id] ?? []
-    const b = right[question.id] ?? []
-    return a.length === b.length && a.every((id) => b.includes(id))
-  })
-}
+type SyncState = 'saved' | 'unsaved' | 'saving' | 'submitting' | 'failed' | 'conflict' | 'submitted'
 
 function SyncIcon({ state }: { state: SyncState }) {
   const common = {
@@ -38,6 +48,16 @@ function SyncIcon({ state }: { state: SyncState }) {
     return (
       <svg {...common} className="assessment-sync-icon is-spinning">
         <path d="M21 12a9 9 0 1 1-6.219-8.56" />
+      </svg>
+    )
+  }
+
+  if (state === 'conflict') {
+    return (
+      <svg {...common} className="assessment-sync-icon">
+        <path d="M12 9v4" />
+        <path d="M12 17h.01" />
+        <path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0Z" />
       </svg>
     )
   }
@@ -76,12 +96,14 @@ function Assessment(props: AssessmentProps) {
 
 function AssessmentContent({ attemptId, onResult, onBack, registerNavigationGuard }: AssessmentProps) {
   const [current, setCurrent] = useState(0)
-  const [answers, setAnswers] = useState<Answers>({})
+  const [localEdits, setLocalEdits] = useState<Answers>({})
   const [attempt, setAttempt] = useState<Attempt | null>(null)
   const [loading, setLoading] = useState(true)
   const [saving, setSaving] = useState<'auto' | 'manual' | null>(null)
   const [autoSavedAt, setAutoSavedAt] = useState('')
   const [failedSave, setFailedSave] = useState<'auto' | 'manual' | null>(null)
+  const [conflict, setConflict] = useState<ConflictSummary | null>(null)
+  const [showMissingPrompt, setShowMissingPrompt] = useState(false)
   const markKey = `assessment-marks:${attemptId}`
   const [marks, setMarks] = useState(() => readMarks(markKey))
   const [submitting, setSubmitting] = useState(false)
@@ -91,19 +113,31 @@ function AssessmentContent({ attemptId, onResult, onBack, registerNavigationGuar
   const pending = useRef(false)
   const request = useRef<AbortController | null>(null)
   const resultShown = useRef(false)
+  const localEditsRef = useRef<Answers>({})
+
+  function setEdits(next: Answers) {
+    localEditsRef.current = next
+    setLocalEdits(next)
+  }
+
   const questions = attempt?.questions ?? []
+  const answers = attempt ? mergeDisplayAnswers(questions, attempt.answers, localEdits) : {}
   const total = questions.length
   const index = Math.max(0, Math.min(current, total - 1))
   const question = questions[index]
   const selected = question ? answers[question.id] ?? [] : []
   const answered = questions.filter((item) => (answers[item.id]?.length ?? 0) > 0).length
+  const missingNumbers = unansweredQuestionNumbers(questions, answers)
   const progress = total > 0 ? Math.round((answered / total) * 100) : 0
-  const changed = saveUnconfirmed || (attempt ? !sameAnswers(questions, answers, attempt.answers) : false)
+  const hasEdits = attempt ? hasLocalEdits(questions, localEdits) : false
+  const changed = saveUnconfirmed || hasEdits
   const submitted = attempt?.status === 'submitted'
   const busy = saving !== null || submitting
   const locked = saving === 'manual' || submitting || submitted
   const marked = question && marks.includes(question.id)
   const remaining = total - answered
+  const hasSameQuestionConflict = (conflict?.conflicting.length ?? 0) > 0
+  const conflictQuestionIds = new Set(conflict?.conflicting.map((item) => item.questionId) ?? [])
 
   useEffect(() => {
     const controller = new AbortController()
@@ -111,11 +145,15 @@ function AssessmentContent({ attemptId, onResult, onBack, registerNavigationGuar
     getAttempt(attemptId, controller.signal).then((data) => {
       if (controller.signal.aborted) return
       setAttempt(data)
-      setAnswers(data.answers)
+      setEdits({})
+      setConflict(null)
+      setShowMissingPrompt(false)
+      setSaveUnconfirmed(false)
+      setFailedSave(null)
       setCurrent(resumeIndex(data))
-    }).catch((error: unknown) => {
+    }).catch((err: unknown) => {
       if (!controller.signal.aborted) {
-        setError(error instanceof Error ? error.message : '加载测评失败，请重试')
+        setError(err instanceof Error ? err.message : '加载测评失败，请重试')
       }
     }).finally(() => {
       if (!controller.signal.aborted) setLoading(false)
@@ -124,19 +162,23 @@ function AssessmentContent({ attemptId, onResult, onBack, registerNavigationGuar
   }, [attemptId, retry])
 
   useEffect(() => {
-    if ((!changed && !busy) || submitted) return
+    if ((!changed && !busy && !hasSameQuestionConflict) || submitted) return
     function warnBeforeUnload(event: BeforeUnloadEvent) {
       event.preventDefault()
       event.returnValue = ''
     }
     window.addEventListener('beforeunload', warnBeforeUnload)
     return () => window.removeEventListener('beforeunload', warnBeforeUnload)
-  }, [changed, busy, submitted])
+  }, [changed, busy, hasSameQuestionConflict, submitted])
 
   useEffect(() => {
     registerNavigationGuard(() => {
       if (pending.current) {
         setError('正在保存或提交，请等待完成后再离开。')
+        return false
+      }
+      if (hasSameQuestionConflict && !submitted) {
+        setError('存在未处理的多端作答冲突，请先确认处理后再离开。')
         return false
       }
       if (changed && !submitted) {
@@ -146,7 +188,7 @@ function AssessmentContent({ attemptId, onResult, onBack, registerNavigationGuar
       return true
     })
     return () => registerNavigationGuard(null)
-  }, [changed, submitted, registerNavigationGuard])
+  }, [changed, hasSameQuestionConflict, submitted, registerNavigationGuard])
 
   useEffect(() => {
     if (!submitted || !attempt || resultShown.current) return
@@ -163,78 +205,112 @@ function AssessmentContent({ attemptId, onResult, onBack, registerNavigationGuar
     }
   }, [markKey, marks, submitted])
 
-  const autoSave = useEffectEvent(() => save('auto'))
-
-  useEffect(() => {
-    if (!changed || busy || submitted || failedSave) return
-    const timer = window.setTimeout(() => void autoSave(), 800)
-    return () => window.clearTimeout(timer)
-  }, [answers, changed, busy, submitted, failedSave])
-
   function reload() {
     setLoading(true)
     setError('')
     setRetry((value) => value + 1)
   }
 
-  function chooseOption(optionId: string) {
-    if (!question || locked) return
+  function applyAnswerChange(questionId: string, nextChoice: string[]) {
+    if (!attempt || locked) return
     setFailedSave(null)
     setError('')
-
-    setAnswers((prev) => {
-      const old = prev[question.id] ?? []
-      let next: string[]
-
-      if (question.type === 'single') {
-        next = [optionId]
-      } else if (old.includes(optionId)) {
-        next = old.filter((id) => id !== optionId)
-      } else {
-        next = [...old, optionId]
+    const nextEdits = updateLocalEdits(localEditsRef.current, attempt.answers, questionId, nextChoice)
+    setEdits(nextEdits)
+    if (conflict) {
+      setConflict((prev) => updateConflictAfterLocalEdit(prev, questionId, nextChoice))
+    }
+    if (showMissingPrompt) {
+      const nextAnswers = mergeDisplayAnswers(questions, attempt.answers, nextEdits)
+      if (unansweredQuestionNumbers(questions, nextAnswers).length === 0) {
+        setShowMissingPrompt(false)
       }
-
-      return { ...prev, [question.id]: next }
-    })
+    }
   }
 
-  async function storeAnswers(signal?: AbortSignal) {
+  function chooseOption(optionId: string) {
+    if (!question || locked) return
+    const nextChoice = applyLocalChoice(question, selected, optionId)
+    applyAnswerChange(question.id, nextChoice)
+  }
+
+  function clearCurrentQuestion() {
+    if (!question || locked) return
+    applyAnswerChange(question.id, [])
+  }
+
+  async function storeAnswers(source: 'save' | 'submit', signal?: AbortSignal) {
     if (!attempt) return null
-    // 空数组也要发送，服务器才会清除该题原来保存的答案。
-    const choices = Object.fromEntries(questions.map((item) => [item.id, answers[item.id] ?? []]))
+    const baseAttempt = attempt
+    const sentEdits = buildSavePayload(questions, localEditsRef.current)
+    if (Object.keys(sentEdits).length === 0 && !saveUnconfirmed) {
+      return baseAttempt
+    }
+
     setSaveUnconfirmed(true)
     let data: Attempt
     try {
-      data = await saveAnswers(attempt.id, choices, attempt.answersVersion, signal)
-    } catch (error) {
-      if (signal?.aborted || (error instanceof ApiError && error.status === 401)) throw error
-      const latest = await getAttempt(attempt.id, signal).catch(() => null)
+      data = await saveAnswers(baseAttempt.id, sentEdits, baseAttempt.answersVersion, signal)
+    } catch (err) {
+      if (signal?.aborted || (err instanceof ApiError && err.status === 401)) throw err
+      const latest = await getAttempt(baseAttempt.id, signal).catch(() => null)
       if (signal?.aborted) return null
       if (latest) {
-        setAttempt(latest)
-        // 版本前进后，仍在执行的旧请求不能再覆盖这份状态。
-        setSaveUnconfirmed(latest.answersVersion <= attempt.answersVersion)
         if (latest.status === 'submitted') {
-          setAnswers(latest.answers)
+          setAttempt(latest)
+          setEdits({})
+          setConflict(null)
+          setSaveUnconfirmed(false)
           return null
         }
-        if (latest.answersVersion > attempt.answersVersion && sameAnswers(questions, choices, latest.answers)) {
+        const isConflictError = err instanceof ApiError && err.status === 409
+          && (err.code === 'answers_version_conflict' || latest.answersVersion > baseAttempt.answersVersion)
+        if (!isConflictError && latest.answersVersion > baseAttempt.answersVersion
+          && confirmSentAnswers(questions, baseAttempt.answers, sentEdits, latest.answers)) {
+          setAttempt(latest)
+          setEdits(dropConfirmedEdits(localEditsRef.current, sentEdits, latest.answers))
+          setSaveUnconfirmed(false)
+          setConflict(null)
           return latest
         }
+        if (isConflictError || latest.answersVersion > baseAttempt.answersVersion) {
+          const { nextLocalEdits, conflict: nextConflict } = reconcileRemoteAttempt(
+            questions,
+            baseAttempt.answers,
+            latest.answers,
+            localEditsRef.current,
+            latest.answersVersion,
+            source,
+          )
+          setAttempt(latest)
+          setEdits(nextLocalEdits)
+          setConflict(nextConflict)
+          setSaveUnconfirmed(false)
+          setFailedSave(null)
+          setError('')
+          return null
+        }
+        setAttempt(latest)
+        setSaveUnconfirmed(latest.answersVersion <= baseAttempt.answersVersion)
       }
-      throw error
+      throw err
     }
+
     if (signal?.aborted) return null
-    if (data.roleId !== attempt.roleId || data.questions.length !== total
-      || data.questions.some((item) => !questions.some((question) => question.id === item.id))) {
+    if (data.roleId !== baseAttempt.roleId || data.questions.length !== total
+      || data.questions.some((item) => !questions.some((q) => q.id === item.id))) {
       throw new Error('服务器返回的题目与当前测评不一致，请重新进入测评')
     }
     if (data.status === 'submitted') throw new Error('测评已经提交，不能再保存答案')
-    if (!sameAnswers(questions, choices, data.answers)) {
+    const allSentConfirmed = Object.entries(sentEdits)
+      .every(([qid, choice]) => sameChoice(choice, data.answers[qid]))
+    if (!allSentConfirmed) {
       throw new Error('服务器尚未确认全部答案，请重新保存')
     }
     setAttempt(data)
+    setEdits(dropConfirmedEdits(localEditsRef.current, sentEdits, data.answers))
     setSaveUnconfirmed(false)
+    setConflict(null)
     return data
   }
 
@@ -246,61 +322,139 @@ function AssessmentContent({ attemptId, onResult, onBack, registerNavigationGuar
     setFailedSave(null)
     setError('')
     try {
-      const savedAttempt = await storeAnswers(signal)
+      const savedAttempt = await storeAnswers('save', signal)
       if (savedAttempt && !signal?.aborted) {
         setAutoSavedAt(mode === 'auto' ? new Date().toLocaleTimeString('zh-CN', { hour12: false }) : '')
         setError('')
       }
-    } catch (error) {
-      if (signal?.aborted || (error instanceof ApiError && error.status === 401)) return
+    } catch (err) {
+      if (signal?.aborted || (err instanceof ApiError && err.status === 401)) return
       setFailedSave(mode)
-      setError(error instanceof Error ? error.message : '保存答案失败，请重试')
+      setError(err instanceof Error ? err.message : '保存答案失败，请重试')
     } finally {
       pending.current = false
       if (!signal?.aborted) setSaving(null)
     }
   }
 
-  async function submit() {
+  const autoSave = useEffectEvent(() => save('auto'))
+
+  useEffect(() => {
+    if (!changed || busy || submitted || failedSave || conflict) return
+    const timer = window.setTimeout(() => void autoSave(), 800)
+    return () => window.clearTimeout(timer)
+  }, [localEdits, changed, busy, submitted, failedSave, conflict])
+
+  async function submit(confirmedAfterConflict = false) {
     if (!attempt || !question || submitted || pending.current) return
-    const missing = questions.findIndex((item) => !(answers[item.id]?.length))
-    if (missing !== -1) {
-      setCurrent(missing)
-      setError(`还有 ${total - answered} 题未作答，请先完成第 ${missing + 1} 题`)
+    if (hasSameQuestionConflict && conflict) {
+      setCurrent(conflict.conflicting[0].number - 1)
+      setError(`第 ${conflict.conflicting[0].number} 题存在多端作答冲突，请先处理冲突后再提交测评`)
       return
     }
+    if (conflict && !confirmedAfterConflict) {
+      if (hasEdits) {
+        setError('请先在上方提示中保存本页修改或放弃修改，再提交测评')
+      } else {
+        setError('其他端已更新答案，请先核对后点击“已核对，继续提交”')
+      }
+      return
+    }
+    if (missingNumbers.length > 0) {
+      setCurrent(missingNumbers[0] - 1)
+      setShowMissingPrompt(true)
+      setError('')
+      return
+    }
+
     const signal = request.current?.signal
     pending.current = true
     setSubmitting(true)
     setFailedSave(null)
+    setShowMissingPrompt(false)
     setError('')
+    let confirmedAttempt: Attempt | null = attempt
     try {
-      const data = await storeAnswers(signal)
-      if (!data || signal?.aborted) return
-      await submitAttempt(data.id, signal)
-      if (!signal?.aborted) setAttempt({ ...data, status: 'submitted' })
-    } catch (error) {
-      if (signal?.aborted || (error instanceof ApiError && error.status === 401)) return
-      // 请求中断时服务器可能已经提交成功，再查询一次确认状态。
+      if (hasLocalEdits(questions, localEditsRef.current) || saveUnconfirmed) {
+        confirmedAttempt = await storeAnswers('submit', signal)
+        if (!confirmedAttempt || signal?.aborted) return
+      }
+      await submitAttempt(confirmedAttempt.id, confirmedAttempt.answersVersion, signal)
+      if (!signal?.aborted) {
+        setConflict(null)
+        setAttempt({ ...confirmedAttempt, status: 'submitted' })
+      }
+    } catch (err) {
+      if (signal?.aborted || (err instanceof ApiError && err.status === 401)) return
+      // 请求中断或版本变化时，再查询一次确认最新状态与版本。
       const latest = await getAttempt(attempt.id, signal).catch(() => null)
       if (signal?.aborted) return
       if (latest?.status === 'submitted') {
         setAttempt(latest)
-        setAnswers(latest.answers)
+        setEdits({})
+        setConflict(null)
+        return
+      }
+      const base = confirmedAttempt ?? attempt
+      const isVersionConflict = err instanceof ApiError && err.status === 409
+        && (err.code === 'answers_version_conflict' || (latest !== null && latest.answersVersion > base.answersVersion))
+      if (latest && (isVersionConflict || latest.answersVersion > base.answersVersion)) {
+        const { nextLocalEdits, conflict: nextConflict } = reconcileRemoteAttempt(
+          questions,
+          base.answers,
+          latest.answers,
+          localEditsRef.current,
+          latest.answersVersion,
+          'submit',
+        )
+        setAttempt(latest)
+        setEdits(nextLocalEdits)
+        setConflict(nextConflict)
+        setSaveUnconfirmed(false)
+        setFailedSave(null)
+        setError('')
         return
       }
       setFailedSave('manual')
-      setError(error instanceof Error ? error.message : '提交测评失败，请重试')
+      setError(err instanceof Error ? err.message : '提交测评失败，请重试')
     } finally {
       pending.current = false
       if (!signal?.aborted) setSubmitting(false)
     }
   }
 
+  function handleAcceptRemoteQuestion(questionId: string) {
+    if (!conflict || busy) return
+    const { nextLocalEdits, nextConflict } = acceptRemoteForQuestion(localEditsRef.current, conflict, questionId)
+    setEdits(nextLocalEdits)
+    setConflict(nextConflict)
+    setError('')
+  }
+
+  function handleAcceptAllRemote() {
+    if (!conflict || busy) return
+    const { nextLocalEdits, nextConflict } = acceptAllRemoteConflicts(localEditsRef.current, conflict)
+    setEdits(nextLocalEdits)
+    setConflict(nextConflict)
+    setSaveUnconfirmed(false)
+    setFailedSave(null)
+    setError('')
+  }
+
+  function handleDiscardLocalEdits() {
+    if (busy) return
+    setEdits({})
+    setConflict(null)
+    setSaveUnconfirmed(false)
+    setFailedSave(null)
+    setError('')
+  }
+
   const syncState: SyncState = submitted
     ? 'submitted'
     : submitting ? 'submitting'
     : saving ? 'saving'
+    : conflict ? 'conflict'
     : saveUnconfirmed || (failedSave && changed) ? 'failed'
     : changed ? 'unsaved'
     : 'saved'
@@ -309,10 +463,14 @@ function AssessmentContent({ attemptId, onResult, onBack, registerNavigationGuar
     ? '测评已提交，答案不可再修改。'
     : submitting ? '正在保存答案并提交测评…'
     : saving ? '正在保存答案…'
-    : question ? '提交前将自动保存答案'
+    : hasSameQuestionConflict ? '请先处理多端冲突，再保存或提交'
+    : conflict ? '已同步其他端最新答案，请确认后再提交'
+    : question ? '提交前将自动保存并校验当前答案版本'
     : '题目加载完成后才可保存和提交。'
 
-  const saveDisabled = loading || !question || busy || submitted || !changed
+  const saveDisabled = loading || !question || busy || submitted || !changed || hasSameQuestionConflict
+  const visibleMissing = missingNumbers.slice(0, 8)
+  const hiddenMissingCount = missingNumbers.length - visibleMissing.length
 
   return (
     <div className="assessment">
@@ -353,6 +511,8 @@ function AssessmentContent({ attemptId, onResult, onBack, registerNavigationGuar
                     : syncState === 'submitting' ? '正在提交…'
                     : saving === 'auto' ? '自动保存中…'
                     : syncState === 'saving' ? '正在保存…'
+                    : syncState === 'conflict'
+                      ? (hasSameQuestionConflict ? '版本冲突 · 待处理' : '检测到其他端更新')
                     : syncState === 'unsaved' ? '有修改尚未保存'
                     : autoSavedAt ? `已自动保存 ${autoSavedAt}` : '已保存'}
                 </span>
@@ -364,6 +524,167 @@ function AssessmentContent({ attemptId, onResult, onBack, registerNavigationGuar
 
       <main className="assessment-main">
         <div className="assessment-container">
+          {conflict && (
+            <section className="assessment-conflict" role="alert" aria-label="多端作答版本冲突提示">
+              <div className="assessment-conflict-head">
+                <strong>
+                  {hasSameQuestionConflict
+                    ? `检测到第 ${conflict.conflicting.map((item) => item.number).join('、')} 题存在多端作答冲突`
+                    : conflict.source === 'submit'
+                      ? '提交前检测到其他端更新了答案'
+                      : '检测到其他端已更新部分题目'}
+                </strong>
+                <span className="assessment-conflict-ver">服务器版本 v{conflict.serverVersion}</span>
+              </div>
+
+              <p className="assessment-conflict-desc">
+                {hasSameQuestionConflict
+                  ? '为避免静默覆盖其他端已保存的答案，已暂停自动保存。请逐题或统一选择处理方式：'
+                  : conflict.source === 'submit'
+                    ? '页面已同步服务器最新答案，为确保按你确认的答案评分，请先核对变更题目再继续提交。'
+                    : '其他端修改的题目已自动同步到当前页面，不会影响你本页修改的其他题目。'}
+              </p>
+
+              {conflict.remoteUpdated.length > 0 && (
+                <div className="assessment-conflict-section">
+                  <span className="assessment-conflict-label">其他端已更新（已自动同步）：</span>
+                  <div className="assessment-jump-list">
+                    {conflict.remoteUpdated.map((item) => (
+                      <button
+                        type="button"
+                        key={item.questionId}
+                        className="assessment-jump-chip"
+                        onClick={() => setCurrent(item.number - 1)}
+                      >
+                        第 {item.number} 题
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              )}
+
+              {conflict.conflicting.length > 0 && (
+                <ul className="assessment-conflict-list">
+                  {conflict.conflicting.map((item) => {
+                    const target = questions.find((q) => q.id === item.questionId)
+                    return (
+                      <li className="assessment-conflict-item" key={item.questionId}>
+                        <div className="assessment-conflict-item-main">
+                          <button
+                            type="button"
+                            className="assessment-jump-chip is-conflict"
+                            onClick={() => setCurrent(item.number - 1)}
+                          >
+                            第 {item.number} 题
+                          </button>
+                          <span className="assessment-conflict-compare">
+                            本页选择：<strong>{formatChoiceLabel(target, item.local)}</strong>
+                            <span className="assessment-conflict-sep" aria-hidden="true"> / </span>
+                            其他端已保存：<strong>{formatChoiceLabel(target, item.remote)}</strong>
+                          </span>
+                        </div>
+                        <button
+                          type="button"
+                          className="assessment-conflict-mini-btn"
+                          disabled={busy}
+                          onClick={() => handleAcceptRemoteQuestion(item.questionId)}
+                        >
+                          采用其他端
+                        </button>
+                      </li>
+                    )
+                  })}
+                </ul>
+              )}
+
+              <div className="assessment-conflict-actions">
+                {hasSameQuestionConflict ? (
+                  <>
+                    <button
+                      type="button"
+                      className="assessment-conflict-btn is-secondary"
+                      disabled={busy}
+                      onClick={handleAcceptAllRemote}
+                    >
+                      采用其他端答案
+                    </button>
+                    <button
+                      type="button"
+                      className="assessment-conflict-btn is-primary"
+                      disabled={busy}
+                      onClick={() => save('manual')}
+                    >
+                      以当前页答案覆盖保存
+                    </button>
+                  </>
+                ) : hasEdits ? (
+                  <>
+                    <button
+                      type="button"
+                      className="assessment-conflict-btn is-primary"
+                      disabled={busy}
+                      onClick={() => save('manual')}
+                    >
+                      保存本页修改
+                    </button>
+                    <button
+                      type="button"
+                      className="assessment-conflict-btn is-secondary"
+                      disabled={busy}
+                      onClick={handleDiscardLocalEdits}
+                    >
+                      放弃本页修改
+                    </button>
+                  </>
+                ) : (
+                  <>
+                    {conflict.source === 'submit' && (
+                      <button
+                        type="button"
+                        className="assessment-conflict-btn is-primary"
+                        disabled={busy || missingNumbers.length > 0}
+                        onClick={() => submit(true)}
+                      >
+                        已核对，继续提交
+                      </button>
+                    )}
+                    <button
+                      type="button"
+                      className="assessment-conflict-btn is-secondary"
+                      disabled={busy}
+                      onClick={() => setConflict(null)}
+                    >
+                      我知道了，继续检查
+                    </button>
+                  </>
+                )}
+              </div>
+            </section>
+          )}
+
+          {showMissingPrompt && missingNumbers.length > 0 && (
+            <div className="assessment-missing-banner" role="alert">
+              <div className="assessment-missing-text">
+                还有 {missingNumbers.length} 题未作答，请先完成第 {missingNumbers[0]} 题后再提交：
+              </div>
+              <div className="assessment-jump-list">
+                {visibleMissing.map((num) => (
+                  <button
+                    type="button"
+                    key={num}
+                    className="assessment-jump-chip"
+                    onClick={() => setCurrent(num - 1)}
+                  >
+                    第 {num} 题
+                  </button>
+                ))}
+                {hiddenMissingCount > 0 && (
+                  <span className="assessment-missing-more">等共 {missingNumbers.length} 题</span>
+                )}
+              </div>
+            </div>
+          )}
+
           {error && (
             <p className="assessment-error" role="alert">
               {error}
@@ -391,6 +712,9 @@ function AssessmentContent({ attemptId, onResult, onBack, registerNavigationGuar
                     <span className={`assessment-type-badge ${question.type === 'single' ? 'is-single' : 'is-multiple'}`}>
                       {question.type === 'single' ? '单选题' : '多选题'}
                     </span>
+                    {conflictQuestionIds.has(question.id) && (
+                      <span className="assessment-type-badge is-conflict">存在多端冲突</span>
+                    )}
                   </div>
                   <div className="assessment-question-actions">
                     <button
@@ -409,11 +733,7 @@ function AssessmentContent({ attemptId, onResult, onBack, registerNavigationGuar
                       type="button"
                       className="assessment-btn-ghost"
                       disabled={locked || selected.length === 0}
-                      onClick={() => {
-                        setFailedSave(null)
-                        setAnswers((prev) => ({ ...prev, [question.id]: [] }))
-                        setError('')
-                      }}
+                      onClick={clearCurrentQuestion}
                     >
                       清空本题
                     </button>
@@ -492,13 +812,19 @@ function AssessmentContent({ attemptId, onResult, onBack, registerNavigationGuar
                     {questions.map((item, position) => {
                       const flagged = marks.includes(item.id)
                       const done = (answers[item.id]?.length ?? 0) > 0
+                      const hasConflict = conflictQuestionIds.has(item.id)
+                      const className = [
+                        done ? 'answered' : '',
+                        hasConflict ? 'conflict' : '',
+                        position === index ? 'current' : '',
+                      ].filter(Boolean).join(' ')
 
                       return (
                         <button
                           type="button"
                           key={item.id}
-                          className={`${done ? 'answered' : ''}${position === index ? ' current' : ''}`}
-                          aria-label={`第 ${position + 1} 题，${done ? '已作答' : '未作答'}${flagged ? '，标记不确定' : ''}`}
+                          className={className}
+                          aria-label={`第 ${position + 1} 题，${done ? '已作答' : '未作答'}${flagged ? '，标记不确定' : ''}${hasConflict ? '，存在冲突' : ''}`}
                           aria-current={position === index ? 'step' : undefined}
                           onClick={() => setCurrent(position)}
                         >
@@ -522,6 +848,12 @@ function AssessmentContent({ attemptId, onResult, onBack, registerNavigationGuar
                       <span className="assessment-legend-swatch is-current" />
                       当前题
                     </span>
+                    {hasSameQuestionConflict && (
+                      <span className="assessment-legend-item">
+                        <span className="assessment-legend-swatch is-conflict" />
+                        冲突题
+                      </span>
+                    )}
                   </div>
 
                   <div className="assessment-submit-area" aria-label="提交测评">
@@ -559,7 +891,7 @@ function AssessmentContent({ attemptId, onResult, onBack, registerNavigationGuar
                       type="button"
                       className="assessment-btn-primary"
                       disabled={loading || !question || busy || submitted}
-                      onClick={submit}
+                      onClick={() => submit(false)}
                       aria-describedby="assessment-submit-note"
                     >
                       {submitting ? '提交中…' : '提交测评'}
