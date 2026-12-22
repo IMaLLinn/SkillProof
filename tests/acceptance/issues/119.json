@@ -8,6 +8,8 @@
     "frontend/tests/AppJobs.test.tsx > App job selection > collapses long topic lists by default and supports expanding and collapsing",
     "frontend/tests/AppHome.test.tsx > logs in and starts an assessment under root",
     "frontend/tests/AppHome.test.tsx > logs in and starts an assessment under SkillProof base",
-    "frontend/tests/AppHome.test.tsx > retries the summary and opens the latest submitted report, history, wrongbook and pending attempt"
+    "frontend/tests/AppHome.test.tsx > retries the summary and opens the latest submitted report, history, wrongbook and pending attempt",
+    "frontend/tests/homeSummary.test.ts > homeSummary > reports unavailable comparisons when submitted history lacks usable scores or dimensions",
+    "frontend/tests/homeSummary.test.ts > homeSummary > orders equal submission times by creation time and identifies the most recent score"
   ]
 }

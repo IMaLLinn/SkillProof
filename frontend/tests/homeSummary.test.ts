@@ -51,6 +51,29 @@ describe('homeSummary', () => {
     })
   })
 
+  test('reports unavailable comparisons when submitted history lacks usable scores or dimensions', () => {
+    const { before, after } = comparisonAttempts()
+    expect(summarizeHistory([{ ...after, score: null }, before]).comparison)
+      .toEqual({ status: 'unavailable', roleName: '后端开发' })
+    expect(summarizeHistory([after, { ...before, score: null }]).comparison)
+      .toEqual({ status: 'unavailable', roleName: '后端开发' })
+    expect(summarizeHistory([after, { ...before, submittedAt: null }]).comparison)
+      .toEqual({ status: 'unavailable', roleName: '后端开发' })
+  })
+
+  test('orders equal submission times by creation time and identifies the most recent score', () => {
+    const { before, after } = comparisonAttempts()
+    const first = { ...before, submittedAt: after.submittedAt, createdAt: '2026-01-01T10:00:00Z' }
+    const second = { ...after, createdAt: '2026-01-01T10:05:00Z' }
+    const third = { ...first, id: 'another', createdAt: first.createdAt }
+    const summary = summarizeHistory([second, third, first])
+    expect(summary.comparison?.status).toBe('comparable')
+    if (summary.comparison?.status === 'comparable') {
+      expect(summary.comparison.series.at(-1)?.id).toBe(second.id)
+    }
+    expect(summarizeHistory([before, after]).latest?.id).toBe(after.id)
+  })
+
   test('resolves state-driven next actions honestly', () => {
     const pending = inProgressAttempt()
     const latest = submittedAttempt()
@@ -61,6 +84,7 @@ describe('homeSummary', () => {
       .toBe('continue')
     expect(resolveNextAction({ latest, pending: undefined }, { all: 5, review: 2, mastered: 3 }))
       .toBe('review_wrongbook')
+    expect(resolveNextAction({ latest, pending: undefined }, null)).toBe('retest')
     expect(resolveNextAction({ latest, pending: undefined }, { all: 5, review: 0, mastered: 5 }))
       .toBe('retest')
   })
