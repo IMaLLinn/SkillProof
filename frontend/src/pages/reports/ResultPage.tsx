@@ -3,6 +3,8 @@ import { AttemptReview } from '../../components/reports/AttemptReview'
 import { PopulationComparison } from '../../components/reports/PopulationComparison'
 import { DimensionBars } from '../../components/reports/DimensionBars'
 import { LearningRecommendations } from '../../components/reports/LearningRecommendations'
+import type { ReactNode } from 'react'
+import TopNav, { type SharedTopNavConfig } from '../../components/TopNav'
 import { fetchReport } from '../../lib/reportApi'
 import type { ReportLoadError } from '../../lib/reportApi'
 import {
@@ -35,9 +37,10 @@ interface ResultPageProps {
   /** 打开历史测评记录页；未传入时不显示该入口，保持组件可独立使用。 */
   onOpenHistory?: () => void
   onOpenWrongbook?: () => void
+  topNav?: SharedTopNavConfig
 }
 
-export function ResultPage({ attemptId, onOpenHistory, onOpenWrongbook }: ResultPageProps) {
+export function ResultPage({ attemptId, onOpenHistory, onOpenWrongbook, topNav }: ResultPageProps) {
   const [state, setState] = useState<PageState>({ status: 'loading' })
   const [reloadToken, setReloadToken] = useState(0)
 
@@ -66,21 +69,36 @@ export function ResultPage({ attemptId, onOpenHistory, onOpenWrongbook }: Result
     setReloadToken((value) => value + 1)
   }
 
-  if (state.status === 'loading' || ('attemptId' in state && state.attemptId !== attemptId)) {
+  const wrapWithShell = (content: ReactNode) => {
+    if (!topNav) return content
     return (
+      <div className="app-shell">
+        <TopNav active="report" {...topNav} />
+        {topNav.accountError && (
+          <div className="app-account-alert-wrap">
+            <p className="app-alert" role="alert">{topNav.accountError}</p>
+          </div>
+        )}
+        {content}
+      </div>
+    )
+  }
+
+  if (state.status === 'loading' || ('attemptId' in state && state.attemptId !== attemptId)) {
+    return wrapWithShell(
       <main className="result-page" aria-busy="true">
         <p className="result-state__hint">正在加载测评报告…</p>
         <div className="result-skeleton result-skeleton--title" />
         <div className="result-skeleton" />
         <div className="result-skeleton result-skeleton--chart" />
-      </main>
+      </main>,
     )
   }
 
   if (state.status === 'error') {
     const { error } = state
     const retryable = error.kind === 'network' || error.kind === 'server'
-    return (
+    return wrapWithShell(
       <main className="result-page">
         <div className="result-state" role="alert">
           <h1 className="result-state__title">{ERROR_TITLE[error.kind]}</h1>
@@ -94,7 +112,7 @@ export function ResultPage({ attemptId, onOpenHistory, onOpenWrongbook }: Result
             </button>
           )}
         </div>
-      </main>
+      </main>,
     )
   }
 
@@ -102,7 +120,7 @@ export function ResultPage({ attemptId, onOpenHistory, onOpenWrongbook }: Result
   const dimensions = orderDimensions(report.dimensions)
 
   if (dimensions.length === 0) {
-    return (
+    return wrapWithShell(
       <main className="result-page">
         <div className="result-state" role="alert">
           <h1 className="result-state__title">报告数据不完整</h1>
@@ -110,7 +128,7 @@ export function ResultPage({ attemptId, onOpenHistory, onOpenWrongbook }: Result
             这份报告没有返回知识维度得分，暂时无法生成能力画像，请稍后重试或联系管理员。
           </p>
         </div>
-      </main>
+      </main>,
     )
   }
 
@@ -118,7 +136,7 @@ export function ResultPage({ attemptId, onOpenHistory, onOpenWrongbook }: Result
   const weakNumbers = rankLabels(weakItems)
   const allFullScore = report.weakDimensions.length === 0
 
-  return (
+  return wrapWithShell(
     <main className="result-page">
       <header className="result-header">
         <p className="result-header__eyebrow">测评报告</p>
@@ -240,18 +258,23 @@ export function ResultPage({ attemptId, onOpenHistory, onOpenWrongbook }: Result
         <p className="result-table-hint">表格可左右滑动查看完整列</p>
       </section>
 
-      {onOpenWrongbook && <p className="result-footer">
-        <button type="button" className="result-footer__link" onClick={onOpenWrongbook}>查看错题本</button>
-      </p>}
-      {onOpenHistory && (
-        <p className="result-footer">
-          <button type="button" className="result-footer__link" onClick={onOpenHistory}>
-            查看历史测评记录
-          </button>
-          <span className="result-footer__note">可在这里复测同一岗位，并对比两次结果。</span>
-        </p>
+      {(onOpenWrongbook || onOpenHistory) && (
+        <div className="result-footer">
+          {onOpenWrongbook && (
+            <button type="button" className="result-footer__btn result-footer__btn--primary" onClick={onOpenWrongbook}>
+              查看错题本
+            </button>
+          )}
+          {onOpenHistory && (
+            <button type="button" className="result-footer__btn" onClick={onOpenHistory}>
+              查看历史测评记录
+            </button>
+          )}
+          {onOpenHistory && (
+            <span className="result-footer__note">可在历史记录页复测同一岗位并对比两次结果。</span>
+          )}
+        </div>
       )}
-
-    </main>
+    </main>,
   )
 }

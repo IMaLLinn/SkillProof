@@ -1,7 +1,7 @@
 :root {
-  font-family: "Segoe UI", "Microsoft YaHei UI", "Microsoft YaHei", sans-serif;
-  color: #17162d;
-  background: #faf9fd;
+  font-family: "Inter", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei UI", "Segoe UI", sans-serif;
+  color: #18181b;
+  background: #f7f8fa;
   font-synthesis: none;
   text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
@@ -13,15 +13,19 @@
 
 body {
   margin: 0;
+  background: #f7f8fa;
+  color: #18181b;
 }
 
 button,
-input {
+input,
+select {
   font: inherit;
 }
 
 button:focus-visible,
-input:focus-visible {
+input:focus-visible,
+select:focus-visible {
   outline: 3px solid #a885ed;
   outline-offset: 2px;
 }
@@ -44,16 +48,16 @@ input:focus-visible {
   justify-content: center;
   gap: 8px 20px;
   padding: 16px 20px;
-  border-top: 1px solid #e9e4f4;
-  background: white;
-  color: #55546b;
-  font-size: 14px;
+  border-top: 1px solid #ececf1;
+  background: #ffffff;
+  color: #71717a;
+  font-size: 13px;
   text-align: center;
   overflow-wrap: anywhere;
 }
 
 .site-footer a {
   min-width: 0;
-  color: #5840a4;
+  color: #5b46d6;
   text-underline-offset: 3px;
 }
