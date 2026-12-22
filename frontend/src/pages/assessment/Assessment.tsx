@@ -215,7 +215,9 @@ function AssessmentContent({ attemptId, onResult, onBack, registerNavigationGuar
     if (!attempt || locked) return
     setFailedSave(null)
     setError('')
-    const nextEdits = updateLocalEdits(localEditsRef.current, attempt.answers, questionId, nextChoice)
+    const nextEdits = pending.current
+      ? { ...localEditsRef.current, [questionId]: nextChoice }
+      : updateLocalEdits(localEditsRef.current, attempt.answers, questionId, nextChoice)
     setEdits(nextEdits)
     if (conflict) {
       setConflict((prev) => updateConflictAfterLocalEdit(prev, questionId, nextChoice))

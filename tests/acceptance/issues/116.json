@@ -1,0 +1,13 @@
+{
+  "required_tests": [
+    "test_answer_save_order.AnswerSaveOrderTests.test_two_sessions_different_questions_and_submit_race_window",
+    "test_assessments.AssessmentTests.test_submit_rejects_stale_expected_version_and_preserves_draft",
+    "test_assessments.AssessmentTests.test_submitted_report_review_and_wrongbook_match_confirmed_answers",
+    "frontend/tests/assessmentUtils.test.ts > assessment logic helpers > reconciles three-way conflicts for same-question, different-question, and matching edits",
+    "frontend/tests/Assessment.test.tsx > Assessment page > syncs non-conflicting remote edits without overwriting another device answers",
+    "frontend/tests/Assessment.test.tsx > Assessment page > requires explicit resolution for same-question conflict and prevents silent overwrite",
+    "frontend/tests/Assessment.test.tsx > Assessment page > blocks submit when another device updates answers in the submit window and sends expectedVersion",
+    "frontend/tests/Assessment.test.tsx > Assessment page > keeps an explicit clear while autosave is in flight",
+    "frontend/tests/integration/apiIntegration.test.ts > API integration > enforces answer version consistency across partial saves, submit race window, report and wrongbook"
+  ]
+}
