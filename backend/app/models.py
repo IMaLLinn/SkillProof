@@ -103,6 +103,10 @@ class AnswersInput(InputModel):
         return value
 
 
+class SubmitAttemptInput(InputModel):
+    expectedVersion: int = Field(ge=0, strict=True)
+
+
 class TaskInput(InputModel):
     status: Literal["todo", "doing", "done"]
     notes: str | None = Field(default=None, max_length=2000)
