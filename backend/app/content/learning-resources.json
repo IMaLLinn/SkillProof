@@ -2669,7 +2669,7 @@
     "title": "GNU Bash Shell 简介",
     "summary": "Bash 是 Bourne Again SHell 的名称缩写。它是一种 Shell；每个系统和账户所配置的默认 Shell 可以不同。",
     "source": "GNU 官方文档（英文）",
-    "url": "https://www.gnu.org/software/bash/",
+    "url": "https://tiswww.case.edu/php/chet/bash/bashtop.html",
     "questions": {
       "FCC-LINUX-051": 1
     },
