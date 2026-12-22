@@ -305,11 +305,23 @@ describe('API integration', () => {
     expect(Object.keys(population.vector)).toHaveLength(6)
     expect(Object.keys(population)).not.toContain('users')
 
-    const { items: recommendations, allCorrect } = await fetchRecommendations(submitted.id, new AbortController().signal)
+    const {
+      items: recommendations,
+      allCorrect,
+      wrongCount,
+      matchedWrongCount,
+      unmatchedQuestionNumbers,
+    } = await fetchRecommendations(submitted.id, new AbortController().signal)
     expect(Array.isArray(recommendations)).toBe(true)
     expect(allCorrect).toBe(reportResult.report.dimensions.every(d => d.correct === d.total))
     const review = await apiRequest<{ questions: { isCorrect: boolean }[] }>(
       `/attempts/${submitted.id}/review`, { authenticated: true })
+    const actualWrongNumbers = review.questions
+      .map((q, idx) => (q.isCorrect ? null : idx + 1))
+      .filter((n): n is number => n !== null)
+    expect(wrongCount).toBe(actualWrongNumbers.length)
+    expect((matchedWrongCount ?? 0) + unmatchedQuestionNumbers.length).toBe(actualWrongNumbers.length)
+    for (const n of unmatchedQuestionNumbers) expect(review.questions[n - 1].isCorrect).toBe(false)
     for (const item of recommendations) {
       expect(item.resources.length).toBeGreaterThan(0)
       for (const resource of item.resources) {

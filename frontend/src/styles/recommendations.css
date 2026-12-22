@@ -25,7 +25,8 @@
 }
 
 .result-page .learning-group-header p,
-.result-page .learning-action p {
+.result-page .learning-action p,
+.result-page .learning-resource-meta {
   margin: 0;
   color: var(--result-muted);
   font-size: 13px;
@@ -54,6 +55,11 @@
   margin: 0 0 5px;
   font-size: 18px;
   line-height: 1.4;
+}
+
+.result-page .learning-resource-meta {
+  margin-bottom: 5px;
+  line-height: 1.45;
 }
 
 .result-page .learning-copy {
@@ -167,3 +173,31 @@
 .result-page .learning-practice-body label { display: block; padding: 9px 0; cursor: pointer; }
 .result-page .learning-practice-body { font-size: 16px; white-space: pre-wrap; overflow-wrap: anywhere; }
 .result-page .learning-practice-body input { margin-right: 8px; }
+
+.result-page .learning-fallback {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.result-page .learning-group + .learning-fallback,
+.result-page .learning-fold + .learning-fallback {
+  margin-top: 14px;
+}
+
+.result-page .learning-fallback__message,
+.result-page .learning-fallback__hint {
+  margin: 0;
+}
+
+.result-page .learning-fallback__hint {
+  color: var(--result-muted);
+  font-size: 14px;
+}
+
+.result-page .learning-fallback__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 4px;
+}

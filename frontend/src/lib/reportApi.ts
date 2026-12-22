@@ -248,10 +248,22 @@ function isRecommendation(value: unknown): value is Recommendation {
     )
 }
 
+export interface RecommendationsResponse {
+  items: Recommendation[]
+  allCorrect: boolean
+  wrongCount: number | null
+  matchedWrongCount: number | null
+  unmatchedQuestionNumbers: number[]
+}
+
+function isQuestionNumberList(value: unknown): value is number[] {
+  return Array.isArray(value) && value.every((n) => typeof n === 'number' && Number.isInteger(n) && n >= 1)
+}
+
 export async function fetchRecommendations(
   attemptId: string,
   signal: AbortSignal,
-): Promise<{ items: Recommendation[]; allCorrect: boolean }> {
+): Promise<RecommendationsResponse> {
   const url = reportApiUrl(`/api/reports/${encodeURIComponent(attemptId)}/recommendations`)
   const response = await fetch(url, {
     credentials: 'include',
@@ -262,7 +274,44 @@ export async function fetchRecommendations(
   const payload: unknown = await response.json()
   if (typeof payload === 'object' && payload !== null && 'items' in payload &&
       Array.isArray(payload.items) && payload.items.every(isRecommendation)) {
-    return { items: payload.items, allCorrect: 'wrongCount' in payload && payload.wrongCount === 0 }
+    const record = payload as Record<string, unknown>
+    let wrongCount: number | null = null
+    if ('wrongCount' in record && record.wrongCount !== undefined) {
+      if (!isCount(record.wrongCount)) throw new Error('Invalid learning recommendations')
+      wrongCount = record.wrongCount
+    }
+    let matchedWrongCount: number | null = null
+    if ('matchedWrongCount' in record && record.matchedWrongCount !== undefined) {
+      if (!isCount(record.matchedWrongCount)) throw new Error('Invalid learning recommendations')
+      if (wrongCount !== null && record.matchedWrongCount > wrongCount) {
+        throw new Error('Invalid learning recommendations')
+      }
+      matchedWrongCount = record.matchedWrongCount
+    }
+    let unmatchedQuestionNumbers: number[] = []
+    if ('unmatchedQuestionNumbers' in record && record.unmatchedQuestionNumbers !== undefined) {
+      if (!isQuestionNumberList(record.unmatchedQuestionNumbers)) {
+        throw new Error('Invalid learning recommendations')
+      }
+      if (wrongCount !== null && record.unmatchedQuestionNumbers.length > wrongCount) {
+        throw new Error('Invalid learning recommendations')
+      }
+      if (
+        wrongCount !== null &&
+        matchedWrongCount !== null &&
+        matchedWrongCount + record.unmatchedQuestionNumbers.length !== wrongCount
+      ) {
+        throw new Error('Invalid learning recommendations')
+      }
+      unmatchedQuestionNumbers = record.unmatchedQuestionNumbers
+    }
+    return {
+      items: payload.items,
+      allCorrect: wrongCount === 0,
+      wrongCount,
+      matchedWrongCount,
+      unmatchedQuestionNumbers,
+    }
   }
   throw new Error('Invalid learning recommendations')
 }
