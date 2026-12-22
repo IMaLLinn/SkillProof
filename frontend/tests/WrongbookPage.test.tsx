@@ -46,6 +46,17 @@ describe('WrongbookPage', () => {
     expect(screen.queryByRole('button', { name: '重练这道题' })).toBeNull()
   })
 
+  test.each([
+    { answer: ['B'], label: 'B' },
+    { answer: [], label: '未作答' },
+  ])('shows the original answer $label alongside the complete solution', async ({ answer, label }) => {
+    const item = { ...wrongDetail(), originalAnswer: answer }
+    stubFetch().mockImplementation(async (input) => Response.json(String(input).includes('?') ? listOf(item) : item))
+    renderPage()
+    await selectFirstQuestion()
+    expect(screen.getByText(`原测评答案：${label}；正确答案：B、C`)).not.toBeNull()
+  })
+
   test('hides the solution while practicing, persists a result and keeps mastery manual', async () => {
     const item = wrongDetail()
     const result = { id: 'practice-one', selected: ['B', 'C'], isCorrect: true, createdAt: '2026-11-27T04:00:00Z' }
@@ -62,12 +73,14 @@ describe('WrongbookPage', () => {
     expect(screen.getAllByText('正确选项')).toHaveLength(2)
     fireEvent.click(screen.getByRole('button', { name: '重练这道题' }))
     expect(screen.queryByText('正确选项')).toBeNull()
+    expect(screen.queryByText(/原测评答案：/)).toBeNull()
     const submit = screen.getByRole('button', { name: '提交重练答案' })
     expect((submit as HTMLButtonElement).disabled).toBe(true)
     fireEvent.click(screen.getByRole('checkbox', { name: /回滚本次事务/ }))
     fireEvent.click(screen.getByRole('checkbox', { name: /保留之前已经提交的数据/ }))
     fireEvent.click(submit)
     expect(await screen.findByText(/本次重练回答正确/)).not.toBeNull()
+    expect(screen.getByText('原测评答案：A；正确答案：B、C')).not.toBeNull()
     expect(screen.getByRole('button', { name: '标记为已掌握' })).not.toBeNull()
     const call = fetchMock.mock.calls.find(([url]) => String(url).endsWith('/practice'))
     const body = JSON.parse(String(call?.[1]?.body))

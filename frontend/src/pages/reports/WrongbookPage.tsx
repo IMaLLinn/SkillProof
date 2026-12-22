@@ -231,6 +231,7 @@ function QuestionDetail({ detail, onUpdated, onOpenReport }: {
           </li>
         )
       })}</ul>
+      <p className="wb-origin">原测评答案：{detail.originalAnswer.join('、') || '未作答'}；正确答案：{question.correct.join('、')}</p>
       <h3>答案解析</h3><p className="wb-explanation">{question.explanation}</p>
       {question.sources.length > 0 && <details className="wb-sources"><summary>题目资料来源</summary><ul>{question.sources.map((source) => <li key={source.url}><a href={source.url} target="_blank" rel="noopener noreferrer">{source.title} ↗</a></li>)}</ul></details>}
       <div className="wb-actions"><button type="button" className="wb-primary" disabled={busy} onClick={startPractice}>{mode === 'result' ? '再练一次' : '重练这道题'}</button>
