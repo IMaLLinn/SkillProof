@@ -33,7 +33,7 @@
   display: inline-flex;
   align-items: center;
   gap: 10px;
-  color: #222222;
+  color: #18181b;
   font-size: 21px;
   font-weight: 700;
   letter-spacing: -0.015em;
@@ -53,14 +53,14 @@
   width: 22px;
   height: 11px;
   border-radius: 8px 5px;
-  background: #6354b8;
+  background: #5b46d6;
   transform: rotate(-42deg);
 }
 
 .brand-mark i + i {
   top: 16px;
   left: 5px;
-  background: #8f82d2;
+  background: #8f7ee6;
 }
 
 .left-content {

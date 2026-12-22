@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { ApiError, createAttempt, getCurrentUser, logoutUser, setCsrfToken, type AuthResponse, type User } from './api'
 import AuthLayout from './components/auth/AuthLayout'
+import Brand from './components/auth/Brand'
 import LoginPage from './pages/auth/LoginPage'
 import RegisterPage from './pages/auth/RegisterPage'
 import JobSelectionPage from './pages/jobs/JobSelectionPage'
@@ -11,12 +12,18 @@ import { WrongbookPage } from './pages/reports/WrongbookPage'
 import SiteFooter from './components/SiteFooter'
 import PersonalHomePage from './pages/home/PersonalHomePage'
 import { stripBasePath, withBasePath } from './lib/basePath'
+import './styles/app-shell.css'
 
 const ATTEMPT_PATH = /^\/attempts\/([^/]+)\/?$/
 const REPORT_PATH = /^\/reports\/([^/]+)\/?$/
 const HISTORY_PATH = /^\/history\/?$/
 const WRONGBOOK_PATH = /^\/wrongbook\/?$/
 const JOBS_PATH = /^\/jobs\/?$/
+
+function isProtectedPath(path: string) {
+  return JOBS_PATH.test(path) || ATTEMPT_PATH.test(path) || REPORT_PATH.test(path)
+    || HISTORY_PATH.test(path) || WRONGBOOK_PATH.test(path)
+}
 
 function authenticatedPath(path: string) {
   if (JOBS_PATH.test(path)) return '/jobs'
@@ -106,8 +113,12 @@ function AppRoutes() {
       })
       .catch((error: unknown) => {
         if (controller.signal.aborted) return
-        if (error instanceof ApiError && error.status === 401) setMessage('请先登录')
-        else setSessionError(error instanceof Error ? error.message : '登录状态查询失败，请重试')
+        if (error instanceof ApiError && error.status === 401) {
+          const initialPath = stripBasePath(window.location.pathname)
+          setMessage(isProtectedPath(initialPath) ? '请先登录' : '')
+        } else {
+          setSessionError(error instanceof Error ? error.message : '登录状态查询失败，请重试')
+        }
       })
       .finally(() => {
         if (!controller.signal.aborted) setIsCheckingSession(false)
@@ -277,12 +288,14 @@ function AppRoutes() {
     return (
       <AuthLayout>
         <div className="auth-box">
-          <h1>SkillProof</h1>
+          <div style={{ marginBottom: 18 }}>
+            <Brand />
+          </div>
           {isCheckingSession ? (
-            <p>正在恢复登录状态…</p>
+            <p className="form-desc">正在恢复登录状态…</p>
           ) : (
             <>
-              <p className="form-message" role="alert">{sessionError}</p>
+              <p className="form-message form-message--error" role="alert">{sessionError}</p>
               <button className="primary-button" type="button" onClick={retrySession}>重试</button>
             </>
           )}
@@ -292,6 +305,17 @@ function AppRoutes() {
   }
 
   if (user) {
+    const sharedTopNav = {
+      userName: user.name,
+      onLogout: logout,
+      isLoggingOut,
+      accountError,
+      onOpenHome: () => navigate('/'),
+      onOpenJobs: () => navigate('/jobs'),
+      onOpenHistory: () => navigate('/history'),
+      onOpenWrongbook: () => navigate('/wrongbook'),
+    }
+
     if (page === '/') {
       return (
         <PersonalHomePage
@@ -305,12 +329,19 @@ function AppRoutes() {
           onOpenReport={(id) => navigate(`/reports/${encodeURIComponent(id)}`)}
           onOpenHistory={() => navigate('/history')}
           onOpenWrongbook={() => navigate('/wrongbook')}
+          onRetest={startRetest}
         />
       )
     }
     if (WRONGBOOK_PATH.test(page)) {
-      return <WrongbookPage key={user.id} onBack={() => navigate('/jobs')}
-        onOpenReport={(id) => navigate(`/reports/${encodeURIComponent(id)}`)} />
+      return (
+        <WrongbookPage
+          key={user.id}
+          onBack={() => navigate('/jobs')}
+          onOpenReport={(id) => navigate(`/reports/${encodeURIComponent(id)}`)}
+          topNav={sharedTopNav}
+        />
+      )
     }
     if (HISTORY_PATH.test(page)) {
       return (
@@ -320,6 +351,7 @@ function AppRoutes() {
           onOpenReport={(id) => navigate(`/reports/${encodeURIComponent(id)}`)}
           onOpenAttempt={(id) => navigate(`/attempts/${encodeURIComponent(id)}`)}
           onRetest={startRetest}
+          topNav={sharedTopNav}
         />
       )
     }
@@ -348,6 +380,7 @@ function AppRoutes() {
           attemptId={attemptId}
           onOpenHistory={() => navigate('/history')}
           onOpenWrongbook={() => navigate('/wrongbook')}
+          topNav={sharedTopNav}
         />
       )
     }

@@ -1,5 +1,6 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useState, type ReactNode } from 'react'
 import { ApiError } from '../../api'
+import TopNav, { type SharedTopNavConfig } from '../../components/TopNav'
 import { CompareRadar } from '../../components/reports/CompareRadar'
 import { fetchHistory } from '../../lib/historyApi'
 import type { HistoryLoadError } from '../../lib/historyApi'
@@ -35,9 +36,10 @@ interface HistoryPageProps {
   onOpenReport: (reportId: string) => void
   onOpenAttempt: (attemptId: string) => void
   onRetest: (roleId: string) => Promise<void>
+  topNav?: SharedTopNavConfig
 }
 
-export function HistoryPage({ onBack, onOpenReport, onOpenAttempt, onRetest }: HistoryPageProps) {
+export function HistoryPage({ onBack, onOpenReport, onOpenAttempt, onRetest, topNav }: HistoryPageProps) {
   const [state, setState] = useState<PageState>({ status: 'loading' })
   const [reloadToken, setReloadToken] = useState(0)
   const [roleFilter, setRoleFilter] = useState('all')
@@ -67,21 +69,36 @@ export function HistoryPage({ onBack, onOpenReport, onOpenAttempt, onRetest }: H
     setReloadToken((value) => value + 1)
   }
 
-  if (state.status === 'loading') {
+  const wrapWithShell = (content: ReactNode) => {
+    if (!topNav) return content
     return (
+      <div className="app-shell">
+        <TopNav active="history" {...topNav} />
+        {topNav.accountError && (
+          <div className="app-account-alert-wrap">
+            <p className="app-alert" role="alert">{topNav.accountError}</p>
+          </div>
+        )}
+        {content}
+      </div>
+    )
+  }
+
+  if (state.status === 'loading') {
+    return wrapWithShell(
       <main className="history-page" aria-busy="true">
         <p className="history-state__hint">正在加载历史测评记录…</p>
         <div className="history-skeleton" />
         <div className="history-skeleton" />
         <div className="history-skeleton history-skeleton--short" />
-      </main>
+      </main>,
     )
   }
 
   if (state.status === 'error') {
     const { error } = state
     const retryable = error.kind === 'network' || error.kind === 'server'
-    return (
+    return wrapWithShell(
       <main className="history-page">
         <div className="history-state" role="alert">
           <h1 className="history-state__title">{ERROR_TITLE[error.kind]}</h1>
@@ -94,7 +111,7 @@ export function HistoryPage({ onBack, onOpenReport, onOpenAttempt, onRetest }: H
             <button type="button" className="history-button history-button--ghost" onClick={onBack}>返回岗位选择</button>
           </div>
         </div>
-      </main>
+      </main>,
     )
   }
 
@@ -140,10 +157,10 @@ export function HistoryPage({ onBack, onOpenReport, onOpenAttempt, onRetest }: H
     }
   }
 
-  return (
+  return wrapWithShell(
     <main className="history-page">
       <header className="history-header">
-        <button type="button" className="history-back" onClick={onBack}>← 返回岗位选择</button>
+        {!topNav && <button type="button" className="history-back" onClick={onBack}>← 返回岗位选择</button>}
         <p className="history-header__eyebrow">历史测评</p>
         <h1 className="history-header__title">历次测评与复测对比</h1>
         <p className="history-header__meta">只显示当前账号的记录，按创建时间从新到旧排列。</p>
@@ -385,6 +402,6 @@ export function HistoryPage({ onBack, onOpenReport, onOpenAttempt, onRetest }: H
           </section>
         </>
       )}
-    </main>
+    </main>,
   )
 }
