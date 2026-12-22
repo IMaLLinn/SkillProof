@@ -443,7 +443,7 @@ python -m uvicorn app.main:app --app-dir backend --host 127.0.0.1 --port 8000
 | limit | 整数，默认 20，范围 1–100 |
 | offset | 整数，默认 0，最小 0 |
 
-成功 200：`items` 为错题摘要数组；`total` 为筛选后总数，`limit`、`offset` 为当前分页；`counts` 包含 all/review/mastered 三个数量，统计当前用户全部错题，不受本次筛选影响。`filters` 是该用户全部错题的岗位、维度和知识点组合，每项含 `roleId`、`roleName`、`dimension`、`dimensionName`、`topicId`、`topic`。
+成功 200：`items` 为错题摘要数组；`total` 为筛选后总数，`limit`、`offset` 为当前分页；`counts` 包含 all/review/mastered 三个数量，统计当前用户全部错题，不受本次筛选影响。`filters` 合并开放岗位的已发布题目分类和当前用户的历史错题分类，每项含 `roleId`、`roleName`、`dimension`、`dimensionName`、`topicId`、`topic`。
 
 摘要字段：`id`（错题记录 ID）、`attemptId`、`roleId`、`roleName`、`questionId`（原题 ID）、`dimension`、`dimensionName`、`topicId`、`topic`、`stem`、`type`、`questionVersion`、`collectedAt`、`mastered`、`masteryUpdatedAt`、`practiceCount`、`lastPractice`。未标记掌握时 `masteryUpdatedAt` 可为 null；无重练时 `lastPractice` 为 null，否则含 `isCorrect`、`createdAt`。
 

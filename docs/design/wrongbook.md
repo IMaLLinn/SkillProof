@@ -19,7 +19,7 @@
 - 可选 `roleId`、`dimension`、`topicId`。
 - `status`：`review`（默认待复习）、`mastered`、`all`。
 - `limit` 默认 20，上限 100；`offset` 默认 0。按收集时间和编号倒序返回。
-- 返回 `items`、筛选后的 `total`、`limit`、`offset`、当前用户的各状态 `counts` 和实际记录对应的筛选项 `filters`。
+- 返回 `items`、筛选后的 `total`、`limit`、`offset`、当前用户的各状态 `counts` 和开放岗位的已发布题目分类与本人历史错题分类合并后的筛选项 `filters`。
 - 列表项包含来源测评、岗位、维度、知识点、题干、版本、掌握状态、重练次数和最近一次重练结果。
 
 ### `GET /api/wrong-questions/{id}`

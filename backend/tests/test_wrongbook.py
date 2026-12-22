@@ -185,6 +185,12 @@ class WrongbookTests(unittest.TestCase):
         self.assertEqual(detail["practiceCount"], 0)
         self.assertFalse(detail["mastered"])
 
+    def test_catalog_available_without_wrong_records(self):
+        data = self.items()
+        self.assertEqual(data["total"], 0)
+        self.assertEqual({r["roleId"] for r in data["filters"]}, {"backend", "frontend", "algorithm", "qa"})
+        self.assertEqual(self.items(roleId="frontend")["items"], [])
+
     def test_filters_pagination_and_query_validation(self):
         self.submit(5)
         data = self.items()

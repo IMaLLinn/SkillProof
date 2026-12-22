@@ -4,7 +4,7 @@ import json
 from typing import Literal
 from uuid import uuid4
 
-from fastapi import APIRouter, Depends, HTTPException, Query
+from fastapi import APIRouter, Depends, HTTPException, Query, Request
 from pydantic import UUID4, Field, field_validator
 
 from .catalog import DIMENSION_IDS, DIMENSION_NAMES
@@ -115,8 +115,36 @@ def detail_view(con, row) -> dict:
     }
 
 
+def wrongbook_filters(con, roles, user_id):
+    """Include current topics and the owner's historical snapshots after catalog changes."""
+    topics = con.execute(
+        "SELECT DISTINCT dimension, json_extract(content_json, '$.topicId'), "
+        "json_extract(content_json, '$.topic') FROM questions "
+        "WHERE status='published' AND json_valid(content_json) ORDER BY dimension, 3"
+    ).fetchall()
+    choices = {}
+    for role in roles:
+        if not role["enabled"]:
+            continue
+        allowed = role["topicIds"]
+        for dim, key, name in topics:
+            if not key or not name or dim not in DIMENSION_NAMES:
+                continue
+            if allowed is None or key in allowed[dim]:
+                choices[role["id"], dim, key] = (role["name"], name)
+    for role_id, role_name, dim, key, name in con.execute(
+        "SELECT DISTINCT role_id,role_name,dimension,topic_id,topic FROM wrong_questions "
+        "WHERE user_id=? ORDER BY role_name,dimension,topic_id", (user_id,),
+    ):
+        choices.setdefault((role_id, dim, key), (role_name, name))
+    return [{"roleId": role_id, "roleName": role_name, "dimension": dim,
+             "dimensionName": DIMENSION_NAMES[dim], "topicId": key, "topic": name}
+            for (role_id, dim, key), (role_name, name) in choices.items()]
+
+
 @router.get("")
 def list_wrong_questions(
+    request: Request,
     roleId: str | None = Query(default=None, max_length=64),
     dimension: str | None = Query(default=None, max_length=64),
     topicId: str | None = Query(default=None, max_length=128),
@@ -147,12 +175,7 @@ def list_wrong_questions(
         counts = con.execute(
             "SELECT COUNT(*),COALESCE(SUM(mastered),0) FROM wrong_questions WHERE user_id=?", (user_id,),
         ).fetchone()
-        filters = [{"roleId": row[0], "roleName": row[1], "dimension": row[2],
-                    "dimensionName": DIMENSION_NAMES[row[2]], "topicId": row[3], "topic": row[4]}
-                   for row in con.execute(
-                       "SELECT DISTINCT role_id,role_name,dimension,topic_id,topic FROM wrong_questions "
-                       "WHERE user_id=? ORDER BY role_name,dimension,topic_id", (user_id,),
-                   )]
+        filters = wrongbook_filters(con, request.app.state.catalog["roles"], user_id)
         return {"items": items, "total": total, "limit": limit, "offset": offset,
                 "counts": {"all": counts[0], "review": counts[0] - counts[1], "mastered": counts[1]},
                 "filters": filters}
