@@ -209,3 +209,64 @@ class AnswerSaveOrderTests(unittest.TestCase):
         self.persisted(answers, 1)
         self.con.execute("UPDATE sessions SET expires_at=0")
         self.assertEqual(self.save({}, 1).status_code, 401)
+
+    def test_two_sessions_different_questions_and_submit_race_window(self):
+        second_qid = next(q["id"] for q in self.attempt["questions"] if q["id"] != self.qid and q["type"] == "single")
+        with httpx.Client(base_url=self.base_url, trust_env=False) as other:
+            login = other.post("/api/auth/login", json={
+                "email": "owner@example.com", "password": "ordering-acceptance-password",
+            })
+            self.assertEqual(login.status_code, 200, login.text)
+            other_headers = {"X-CSRF-Token": login.json()["csrfToken"]}
+
+            # Session 1 saves q1 at v0 -> v1; Session 2 saves q2 with stale v0 -> 409.
+            self.assertEqual(self.save({self.qid: ["A"]}, 0).status_code, 200)
+            conflict = self.save({second_qid: ["B"]}, 0, client=other, headers=other_headers)
+            self.assertEqual(conflict.status_code, 409)
+            self.assertEqual(conflict.json()["detail"]["code"], "answers_version_conflict")
+
+            # Session 2 syncs to v1 and sends only its own changed question q2 -> both q1 and q2 preserved.
+            synced = other.get(self.url).json()
+            self.assertEqual(synced["answers"], {self.qid: ["A"]})
+            self.assertEqual(
+                self.save({second_qid: ["B"]}, synced["answersVersion"], client=other, headers=other_headers).status_code,
+                200,
+            )
+            self.persisted({self.qid: ["A"], second_qid: ["B"]}, 2)
+
+            # Session 1 clears q1 -> v3; stale Session 2 cannot overwrite the clear.
+            self.assertEqual(self.save({self.qid: []}, 2).status_code, 200)
+            self.assertEqual(self.save({self.qid: ["C"]}, 2, client=other, headers=other_headers).status_code, 409)
+            self.persisted({second_qid: ["B"]}, 3)
+
+            # Session 1 saves all answers -> v4, then Session 2 changes q1 -> v5 before Session 1 submits.
+            full = {q["id"]: [q["options"][0]["id"]] for q in self.attempt["questions"]}
+            self.assertEqual(self.save(full, 3).status_code, 200)
+            alt_option = next(
+                opt["id"] for opt in self.attempt["questions"][0]["options"]
+                if opt["id"] != full[self.attempt["questions"][0]["id"]][0]
+            )
+            first_qid = self.attempt["questions"][0]["id"]
+            self.assertEqual(
+                self.save({first_qid: [alt_option]}, 4, client=other, headers=other_headers).status_code,
+                200,
+            )
+
+            # Session 1's submit for v4 is rejected with 409; after syncing v5, submit succeeds.
+            stale_submit = self.client.post(self.url + "/submit", json={"expectedVersion": 4}, headers=self.headers)
+            self.assertEqual(stale_submit.status_code, 409, stale_submit.text)
+            self.assertEqual(stale_submit.json()["detail"]["code"], "answers_version_conflict")
+            latest = self.client.get(self.url).json()
+            self.assertEqual(latest["answers"][first_qid], [alt_option])
+            self.assertEqual(latest["answersVersion"], 5)
+
+            submitted = self.client.post(
+                self.url + "/submit", json={"expectedVersion": latest["answersVersion"]}, headers=self.headers,
+            )
+            self.assertEqual(submitted.status_code, 200, submitted.text)
+            # Post-submit edits are blocked on both sessions, and duplicate submit stays idempotent.
+            self.assertEqual(self.save({first_qid: ["A"]}, 5, client=other, headers=other_headers).status_code, 409)
+            self.assertEqual(
+                other.post(self.url + "/submit", json={"expectedVersion": 5}, headers=other_headers).json(),
+                submitted.json(),
+            )

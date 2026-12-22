@@ -68,4 +68,39 @@ describe('App job selection', () => {
       method: 'POST', body: JSON.stringify({ roleId: 'backend' }),
     }))
   })
+
+  test('collapses long topic lists by default and supports expanding and collapsing', async () => {
+    window.history.replaceState(null, '', '/jobs')
+    const user = { id: 'user-1', name: '测试用户', email: 'user@example.com' }
+    const longTopics = Array.from({ length: 10 }, (_, idx) => `知识点-${idx + 1}`)
+    const denseCatalog: Catalog = {
+      dimensions: [{ id: 'programming', name: '程序设计', description: '程序语义与数据结构' }],
+      roles: [{
+        id: 'backend', name: '后端开发', description: '服务端程序', enabled: true,
+        topics: { programming: longTopics },
+      }],
+    }
+    stubFetch().mockImplementation(async (url) => {
+      if (url === '/api/auth/me') return Response.json({ user, csrfToken: 'test-csrf' })
+      if (url === '/api/catalog') return Response.json(denseCatalog)
+      throw new Error(`Unexpected request: ${url}`)
+    })
+    render(<App />)
+
+    fireEvent.click(await screen.findByRole('button', { name: '选择该岗位' }))
+    const selection = within(await screen.findByRole('article', { name: '已选岗位' }))
+    expect(selection.getByText('知识点-6')).toBeTruthy()
+    expect(selection.queryByText('知识点-7')).toBeNull()
+
+    const expandOne = selection.getByRole('button', { name: '展开其余 4 项' })
+    expect(expandOne.getAttribute('aria-expanded')).toBe('false')
+    fireEvent.click(expandOne)
+    expect(selection.getByText('知识点-10')).toBeTruthy()
+    expect(selection.getByRole('button', { name: '收起' }).getAttribute('aria-expanded')).toBe('true')
+
+    fireEvent.click(selection.getByRole('button', { name: '收起全部知识点' }))
+    expect(selection.queryByText('知识点-10')).toBeNull()
+    fireEvent.click(selection.getByRole('button', { name: '展开全部知识点' }))
+    expect(selection.getByText('知识点-10')).toBeTruthy()
+  })
 })

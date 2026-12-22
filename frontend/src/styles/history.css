@@ -1,13 +1,13 @@
 /* 历史记录与结果对比页样式：作用域限定在 .history-page 内，避免影响其他页面。 */
 
 .history-page {
-  --history-text: #1f2430;
-  --history-muted: #626c82;
-  --history-border: #e3e6ee;
+  --history-text: #18181b;
+  --history-muted: #71717a;
+  --history-border: #e4e4e7;
   --history-surface: #ffffff;
-  --history-surface-soft: #f6f7fb;
-  --history-accent: #4f46e5;
-  --history-accent-soft: rgba(79, 70, 229, 0.12);
+  --history-surface-soft: #f7f8fa;
+  --history-accent: #5b46d6;
+  --history-accent-soft: rgba(91, 70, 214, 0.12);
   --history-up: #0f7b47;
   --history-down: #b42318;
   --history-warning: #b45309;
@@ -16,9 +16,9 @@
   width: 100%;
   /* #root 是 flex 列容器，不设 min-width:0 时会被内部表格的 min-width 撑破视口 */
   min-width: 0;
-  max-width: 980px;
+  max-width: 1040px;
   margin: 0 auto;
-  padding: 40px 24px 72px;
+  padding: 28px 24px 56px;
   color: var(--history-text);
   font-size: 16px;
   line-height: 1.6;
@@ -69,9 +69,10 @@
 
 .history-page .history-header__title {
   margin: 0 0 8px;
-  font-size: 30px;
+  font-size: 24px;
   line-height: 1.25;
   font-weight: 600;
+  letter-spacing: -0.01em;
   color: var(--history-text);
 }
 
@@ -95,18 +96,21 @@
 /* ---------- 按钮 ---------- */
 
 .history-button {
-  padding: 9px 18px;
-  border: 1px solid transparent;
+  padding: 8px 16px;
+  border: 1px solid #5b46d6;
   border-radius: 8px;
   background: var(--history-accent);
   color: #fff;
-  font-size: 14px;
+  font-size: 13px;
+  font-weight: 500;
   font-family: inherit;
   cursor: pointer;
+  transition: background-color 0.15s ease, border-color 0.15s ease;
 }
 
 .history-button:hover:not(:disabled) {
-  filter: brightness(1.06);
+  background: #4c38be;
+  border-color: #4c38be;
 }
 
 .history-button:disabled {
@@ -120,9 +124,14 @@
 }
 
 .history-button--ghost {
-  border-color: var(--history-border);
-  background: transparent;
-  color: var(--history-text);
+  border-color: #d4d4d8;
+  background: #ffffff;
+  color: #27272a;
+}
+
+.history-button--ghost:hover:not(:disabled) {
+  background: #f4f4f5;
+  border-color: #a1a1aa;
 }
 
 .history-button--small {

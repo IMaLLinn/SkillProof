@@ -22,7 +22,7 @@ from .catalog import (
     MODEL_VERSION,
 )
 from .db import dump, now_iso, transaction
-from .models import AnswersInput, AttemptInput, QuestionInput
+from .models import AnswersInput, AttemptInput, QuestionInput, SubmitAttemptInput
 from .reports import parse_report_snapshot, read_report, report_score_summary
 from .scoring import CURRENT_MODEL, CURRENT_ROLE_MODEL
 from .security import get_db
@@ -255,13 +255,20 @@ def save_answers(
 
 @router.post("/attempts/{attempt_id}/submit")
 def submit_attempt(
-    attempt_id: str, user_id: str = Depends(require_assessment_user),
+    attempt_id: str,
+    payload: SubmitAttemptInput | None = None,
+    user_id: str = Depends(require_assessment_user),
     con=Depends(get_db), build_report=Depends(get_report_builder),
 ):
     with transaction(con):
         row = owned_attempt(con, attempt_id, user_id)
         if row["status"] == "submitted":
             return read_report(con, attempt_id, user_id)
+        if payload is not None and payload.expectedVersion != row["answers_version"]:
+            raise HTTPException(409, {
+                "code": "answers_version_conflict",
+                "message": "答案版本已更新，请同步确认最新答案后再提交",
+            })
         questions = json.loads(row["questions_json"])
         answers = json.loads(row["answers_json"])
         if not questions or any(not answers.get(q["id"]) for q in questions):

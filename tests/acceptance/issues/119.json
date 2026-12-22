@@ -1,0 +1,15 @@
+{
+  "required_tests": [
+    "frontend/tests/homeSummary.test.ts > homeSummary > computes real score delta and trend for same-role compatible attempts",
+    "frontend/tests/homeSummary.test.ts > homeSummary > does not mix different roles when computing score change",
+    "frontend/tests/homeSummary.test.ts > homeSummary > blocks direct delta when scoring or blueprint versions are incompatible",
+    "frontend/tests/homeSummary.test.ts > homeSummary > resolves state-driven next actions honestly",
+    "frontend/tests/homeSummary.test.ts > homeSummary > returns null mastery percentage when no wrong questions exist",
+    "frontend/tests/AppJobs.test.tsx > App job selection > collapses long topic lists by default and supports expanding and collapsing",
+    "frontend/tests/AppHome.test.tsx > logs in and starts an assessment under root",
+    "frontend/tests/AppHome.test.tsx > logs in and starts an assessment under SkillProof base",
+    "frontend/tests/AppHome.test.tsx > retries the summary and opens the latest submitted report, history, wrongbook and pending attempt",
+    "frontend/tests/homeSummary.test.ts > homeSummary > reports unavailable comparisons when submitted history lacks usable scores or dimensions",
+    "frontend/tests/homeSummary.test.ts > homeSummary > orders equal submission times by creation time and identifies the most recent score"
+  ]
+}

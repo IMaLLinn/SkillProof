@@ -1,0 +1,322 @@
+/* 全站统一品牌标识、顶部导航与基础按钮规范 */
+
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  color: #18181b;
+  font-size: 21px;
+  font-weight: 700;
+  letter-spacing: -0.015em;
+  line-height: 1;
+}
+
+.brand-mark {
+  position: relative;
+  width: 27px;
+  height: 33px;
+  flex-shrink: 0;
+}
+
+.brand-mark i {
+  position: absolute;
+  top: 4px;
+  left: 0;
+  width: 22px;
+  height: 11px;
+  border-radius: 8px 5px;
+  background: #5b46d6;
+  transform: rotate(-42deg);
+}
+
+.brand-mark i + i {
+  top: 16px;
+  left: 5px;
+  background: #8f7ee6;
+}
+
+.brand--sm {
+  gap: 8px;
+  font-size: 16px;
+  font-weight: 700;
+}
+
+.brand--sm .brand-mark {
+  width: 20px;
+  height: 24px;
+}
+
+.brand--sm .brand-mark i {
+  top: 3px;
+  left: 0;
+  width: 16px;
+  height: 8px;
+  border-radius: 6px 4px;
+}
+
+.brand--sm .brand-mark i + i {
+  top: 11px;
+  left: 4px;
+}
+
+/* ---------- 统一顶部导航栏 ---------- */
+
+.app-shell {
+  min-height: 100%;
+  background: #f7f8fa;
+  color: #18181b;
+}
+
+.app-topbar {
+  padding: 0 24px;
+  background: #ffffff;
+  border-bottom: 1px solid #ececf1;
+}
+
+.app-topbar-inner {
+  max-width: 1040px;
+  margin: 0 auto;
+  min-height: 56px;
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  flex-wrap: wrap;
+}
+
+.app-brand-link {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 0;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.app-brand-link:disabled {
+  cursor: not-allowed;
+  opacity: 0.7;
+}
+
+.app-brand-static {
+  display: inline-flex;
+  align-items: center;
+  flex-shrink: 0;
+}
+
+.app-nav {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  flex-wrap: wrap;
+}
+
+.app-nav-current {
+  padding: 6px 10px;
+  border-radius: 6px;
+  background: #f4f3ff;
+  color: #5b46d6;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+.app-nav-btn {
+  padding: 6px 10px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: #52525b;
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1.4;
+  cursor: pointer;
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.app-nav-btn:hover:not(:disabled) {
+  background: #f4f4f5;
+  color: #18181b;
+}
+
+.app-nav-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.app-account {
+  margin-left: auto;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 13px;
+  min-width: 0;
+}
+
+.app-user {
+  color: #71717a;
+  max-width: 180px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.app-account-sep {
+  color: #d4d4d8;
+}
+
+.app-logout-btn {
+  padding: 4px 6px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: #71717a;
+  font-size: 13px;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: color 0.15s ease, background-color 0.15s ease;
+}
+
+.app-logout-btn:hover:not(:disabled) {
+  color: #18181b;
+  background: #f4f4f5;
+}
+
+.app-logout-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.app-account-alert-wrap {
+  max-width: 1040px;
+  margin: 16px auto 0;
+  padding: 0 24px;
+}
+
+.app-alert {
+  margin: 0;
+  padding: 12px 14px;
+  border: 1px solid #fecaca;
+  border-radius: 10px;
+  background: #fef2f2;
+  color: #b91c1c;
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+/* ---------- 统一按钮规范 ---------- */
+
+.sp-btn-primary,
+.sp-btn-secondary,
+.sp-btn-ghost {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 38px;
+  padding: 8px 16px;
+  border-radius: 8px;
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1.4;
+  cursor: pointer;
+  transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+}
+
+.sp-btn-primary {
+  border: 1px solid #5b46d6;
+  background: #5b46d6;
+  color: #ffffff;
+  font-weight: 600;
+}
+
+.sp-btn-primary:hover:not(:disabled) {
+  background: #4c38be;
+  border-color: #4c38be;
+}
+
+.sp-btn-primary:disabled {
+  background: #c4b5fd;
+  border-color: #c4b5fd;
+  color: #ffffff;
+  cursor: not-allowed;
+}
+
+.sp-btn-secondary {
+  border: 1px solid #d4d4d8;
+  background: #ffffff;
+  color: #27272a;
+}
+
+.sp-btn-secondary:hover:not(:disabled) {
+  background: #f4f4f5;
+  border-color: #a1a1aa;
+  color: #18181b;
+}
+
+.sp-btn-secondary:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.sp-btn-ghost {
+  min-height: 32px;
+  padding: 5px 10px;
+  border: 0;
+  background: transparent;
+  color: #5b46d6;
+}
+
+.sp-btn-ghost:hover:not(:disabled) {
+  background: #f4f3ff;
+  color: #4c38be;
+}
+
+.sp-btn-ghost:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+@media (max-width: 640px) {
+  .app-topbar {
+    padding: 10px 16px;
+  }
+
+  .app-topbar-inner {
+    min-height: 0;
+    gap: 10px 12px;
+  }
+
+  .app-brand-link,
+  .app-brand-static {
+    order: 1;
+  }
+
+  .app-account {
+    order: 2;
+    gap: 8px;
+  }
+
+  .app-user {
+    max-width: 112px;
+  }
+
+  .app-nav {
+    order: 3;
+    flex-basis: 100%;
+    padding-top: 8px;
+    border-top: 1px solid #f0f0f4;
+    gap: 2px;
+  }
+
+  .app-nav-btn,
+  .app-nav-current {
+    padding: 6px 8px;
+    font-size: 13px;
+  }
+
+  .app-account-alert-wrap {
+    padding: 0 16px;
+  }
+}
