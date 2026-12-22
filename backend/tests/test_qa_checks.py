@@ -15,10 +15,15 @@ EXISTING = "test_sample.ExistingTests.test_existing"
 OTHER = "test_sample.ExistingTests.test_other"
 FRONTEND = "frontend/tests/sample.test.ts > Sample > passes"
 INTEGRATION = "frontend/tests/integration/apiIntegration.test.ts > API integration > runs"
+E2E = "frontend/tests/e2e/auth-resume.test.ts > desktop > Auth flow > passes"
 
 spec = importlib.util.spec_from_file_location("run_frontend_tests", SCRIPTS / "run_frontend_tests.py")
 frontend_runner = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(frontend_runner)
+
+e2e_spec = importlib.util.spec_from_file_location("run_e2e_tests", SCRIPTS / "run_e2e_tests.py")
+e2e_runner = importlib.util.module_from_spec(e2e_spec)
+e2e_spec.loader.exec_module(e2e_runner)
 
 
 class QACheckTests(unittest.TestCase):
@@ -41,9 +46,11 @@ class QACheckTests(unittest.TestCase):
             "FRONTEND_RESULT": "success",
             "BACKEND_RESULT": "success",
             "INTEGRATION_RESULT": "success",
+            "E2E_RESULT": "success",
             "PASSED_TESTS": json.dumps([EXISTING]),
             "FRONTEND_PASSED_TESTS": json.dumps([FRONTEND]),
             "INTEGRATION_PASSED_TESTS": json.dumps([INTEGRATION]),
+            "E2E_PASSED_TESTS": json.dumps([E2E]),
             "PYTHONDONTWRITEBYTECODE": "1",
         }
 
@@ -175,12 +182,37 @@ class QACheckTests(unittest.TestCase):
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertIn("2 required tests", result.stdout)
 
+    def test_required_tests_accept_e2e_suite_ids(self):
+        self.register([EXISTING, E2E])
+        self.changed.write_bytes(b"scripts/run_e2e_tests.py\0frontend/tests/e2e/auth-resume.test.ts\0")
+        result = self.check()
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertIn("2 required tests", result.stdout)
+
+    def test_invalid_or_missing_e2e_results_fail(self):
+        self.changed.write_bytes(b"docs/scrum/week7.md\0")
+        self.env["E2E_RESULT"] = "failure"
+        failed = self.check()
+        self.assertEqual(failed.returncode, 1)
+        self.assertIn("e2e checks", failed.stderr)
+        self.env["E2E_RESULT"] = "success"
+
+        for results in (None, "", "[", "{}", "[]", "[null]", '[" "]'):
+            with self.subTest(results=results):
+                if results is None:
+                    self.env.pop("E2E_PASSED_TESTS", None)
+                else:
+                    self.env["E2E_PASSED_TESTS"] = results
+                result = self.check()
+                self.assertEqual(result.returncode, 1)
+                self.assertIn("E2E test results", result.stderr)
+
     def test_invalid_or_missing_integration_results_fail(self):
         self.changed.write_bytes(b"docs/scrum/week7.md\0")
         self.env["INTEGRATION_RESULT"] = "failure"
         failed = self.check()
         self.assertEqual(failed.returncode, 1)
-        self.assertIn("integration checks", failed.stderr)
+        self.assertIn("integration", failed.stderr)
         self.env["INTEGRATION_RESULT"] = "success"
 
         for results in (None, "", "[", "{}", "[]", "[null]", '[" "]'):
@@ -207,13 +239,16 @@ class QACheckTests(unittest.TestCase):
 
     def test_test_files_must_use_designated_locations(self):
         self.register([EXISTING])
-        self.changed.write_bytes(b"backend/tests/test_x.py\0frontend/tests/a/b.test.tsx\0")
+        self.changed.write_bytes(
+            b"backend/tests/test_x.py\0frontend/tests/a/b.test.tsx\0frontend/tests/e2e/flow.test.ts\0"
+        )
         result = self.check()
         self.assertEqual(result.returncode, 0, result.stderr)
 
         misplaced = (
             "frontend/src/foo.test.ts", "tests/e2e/a.spec.ts", "backend/app/test_x.py",
             "backend/tests/nested/test_x.py", "backend/tests/x_test.py", "frontend/tests/a.spec.ts",
+            "frontend/tests/e2e/flow.spec.ts",
         )
         self.changed.write_bytes(b"docs/scrum/week7.md\0" + b"\0".join(path.encode() for path in misplaced) + b"\0")
         result = self.check()
@@ -268,6 +303,72 @@ class FrontendRunnerTests(unittest.TestCase):
         )
         with self.assertRaisesRegex(ValueError, "Test did not pass: .*regresses"):
             frontend_runner.passed_test_ids(report, self.root)
+
+
+class E2ERunnerTests(unittest.TestCase):
+    def setUp(self):
+        self.root = Path(self.enterContext(tempfile.TemporaryDirectory()))
+        self.e2e_dir = self.root / "frontend" / "tests" / "e2e"
+        self.e2e_dir.mkdir(parents=True)
+
+    def report(self, *specs, errors=None):
+        return {
+            "config": {"rootDir": str(self.e2e_dir)},
+            "errors": errors or [],
+            "suites": [
+                {
+                    "title": "auth-resume.test.ts",
+                    "file": "auth-resume.test.ts",
+                    "suites": [
+                        {
+                            "title": "Auth flow",
+                            "file": "auth-resume.test.ts",
+                            "specs": [
+                                {
+                                    "title": title,
+                                    "file": "auth-resume.test.ts",
+                                    "tests": [
+                                        {
+                                            "projectName": project,
+                                            "expectedStatus": expected,
+                                            "status": status,
+                                            "results": [{"status": result_status}],
+                                        }
+                                    ],
+                                }
+                                for title, project, expected, status, result_status in specs
+                            ],
+                        }
+                    ],
+                }
+            ],
+        }
+
+    def test_playwright_report_builds_ids_for_passing_and_flaky_tests(self):
+        report = self.report(
+            ("passes", "desktop", "passed", "expected", "passed"),
+            ("passes on retry", "mobile", "passed", "flaky", "passed"),
+            ("pending future feature", "desktop", "skipped", "skipped", "skipped"),
+        )
+        self.assertEqual(
+            e2e_runner.passed_test_ids(report, self.root),
+            [
+                "frontend/tests/e2e/auth-resume.test.ts > desktop > Auth flow > passes",
+                "frontend/tests/e2e/auth-resume.test.ts > mobile > Auth flow > passes on retry",
+            ],
+        )
+
+    def test_failed_playwright_test_or_run_error_rejects_report(self):
+        failed_report = self.report(
+            ("passes", "desktop", "passed", "expected", "passed"),
+            ("regresses", "desktop", "passed", "unexpected", "failed"),
+        )
+        with self.assertRaisesRegex(ValueError, "E2E test did not pass: .*regresses"):
+            e2e_runner.passed_test_ids(failed_report, self.root)
+
+        errored_report = self.report(errors=[{"message": "config error"}])
+        with self.assertRaisesRegex(ValueError, "Playwright reported run errors"):
+            e2e_runner.passed_test_ids(errored_report, self.root)
 
 
 class GitHubTemplateTests(unittest.TestCase):
