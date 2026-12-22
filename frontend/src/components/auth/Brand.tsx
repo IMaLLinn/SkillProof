@@ -1,8 +1,12 @@
-export default function Brand() {
+type BrandProps = {
+  size?: 'sm' | 'md'
+}
+
+export default function Brand({ size = 'md' }: BrandProps) {
   return (
-    <div className="brand">
+    <span className={`brand${size === 'sm' ? ' brand--sm' : ''}`}>
       <span className="brand-mark" aria-hidden="true"><i /><i /></span>
       <span>SkillProof</span>
-    </div>
+    </span>
   )
 }

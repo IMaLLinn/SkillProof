@@ -35,11 +35,13 @@ export function setCsrfToken(token: string | null) {
 
 export class ApiError extends Error {
   status: number
+  code?: string
 
-  constructor(status: number, message: string) {
+  constructor(status: number, message: string, code?: string) {
     super(message)
     this.name = 'ApiError'
     this.status = status
+    this.code = code
   }
 }
 
@@ -80,8 +82,11 @@ export async function apiRequest<T>(path: string, options: RequestOptions = {}):
   if (!response.ok) {
     const detail = data?.detail
     const message = typeof detail === 'string' ? detail : detail?.message
+    const code = typeof detail === 'object' && detail !== null && typeof detail.code === 'string'
+      ? detail.code
+      : undefined
     throw new ApiError(response.status,
-      typeof message === 'string' && message.trim() ? message : `请求失败（${response.status}），请稍后重试`)
+      typeof message === 'string' && message.trim() ? message : `请求失败（${response.status}），请稍后重试`, code)
   }
   if (data === null) throw new ApiError(response.status, '服务器响应格式不正确，请稍后重试')
   return data as T
@@ -197,10 +202,11 @@ export async function saveAnswers(id: string, answers: Answers, expectedVersion:
   }), id)
 }
 
-export async function submitAttempt(id: string, signal?: AbortSignal) {
+export async function submitAttempt(id: string, expectedVersion?: number, signal?: AbortSignal) {
   const data = await apiRequest<AssessmentResult>(`/attempts/${encodeURIComponent(id)}/submit`, {
     method: 'POST',
     authenticated: true,
+    body: expectedVersion === undefined ? undefined : JSON.stringify({ expectedVersion }),
     signal,
   })
   const dimensions = ['programming', 'algorithms', 'database', 'network', 'os', 'software']

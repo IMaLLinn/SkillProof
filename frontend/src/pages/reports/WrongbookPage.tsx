@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import type { FormEvent } from 'react'
+import TopNav, { type SharedTopNavConfig } from '../../components/TopNav'
 import {
   fetchWrongDetail, fetchWrongQuestions, saveMastery, submitPractice,
   type WrongDetail, type WrongList, type WrongQuery, type WrongStatus,
@@ -11,8 +12,8 @@ const STATUS_LABELS: Record<WrongStatus, string> = { review: '待复习', master
 const dateText = (value: string) => new Date(value).toLocaleString('zh-CN', { hour12: false })
 const messageOf = (error: unknown) => error instanceof Error ? error.message : '操作失败，请稍后重试'
 
-export function WrongbookPage({ onBack, onOpenReport }: {
-  onBack: () => void; onOpenReport: (id: string) => void
+export function WrongbookPage({ onBack, onOpenReport, topNav }: {
+  onBack: () => void; onOpenReport: (id: string) => void; topNav?: SharedTopNavConfig
 }) {
   const [query, setQuery] = useState(INITIAL_QUERY)
   const [data, setData] = useState<WrongList | null>(null)
@@ -82,10 +83,10 @@ export function WrongbookPage({ onBack, onOpenReport }: {
   const topics = [...new Map(facets.filter((item) => (!query.roleId || item.roleId === query.roleId)
     && (!query.dimension || item.dimension === query.dimension)).map((item) => [item.topicId, item])).values()]
 
-  return (
+  const content = (
     <main className={`wrongbook-page${selectedId ? ' wrongbook-page--detail' : ''}`}>
       <header className="wrongbook-header">
-        <button type="button" className="wb-link" onClick={onBack}>← 返回岗位选择</button>
+        {!topNav && <button type="button" className="wb-link" onClick={onBack}>← 返回岗位选择</button>}
         <h1>错题本</h1>
 
       </header>
@@ -154,6 +155,19 @@ export function WrongbookPage({ onBack, onOpenReport }: {
         </section>
       </div>
     </main>
+  )
+
+  if (!topNav) return content
+  return (
+    <div className="app-shell">
+      <TopNav active="wrongbook" {...topNav} />
+      {topNav.accountError && (
+        <div className="app-account-alert-wrap">
+          <p className="app-alert" role="alert">{topNav.accountError}</p>
+        </div>
+      )}
+      {content}
+    </div>
   )
 }
 

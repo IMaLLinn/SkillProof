@@ -90,13 +90,15 @@ describe('apiRequest', () => {
   test('converts HTTP errors to ApiError with status and detail', async () => {
     const fetchMock = stubFetch()
     fetchMock.mockResolvedValueOnce(Response.json({ detail: '测评不存在' }, { status: 404 }))
-    fetchMock.mockResolvedValueOnce(Response.json({ detail: { message: '答案已更新' } }, { status: 409 }))
+    fetchMock.mockResolvedValueOnce(
+      Response.json({ detail: { code: 'answers_version_conflict', message: '答案已更新' } }, { status: 409 }),
+    )
 
     const missing = apiRequest('/attempts/missing')
     await expect(missing).rejects.toBeInstanceOf(ApiError)
-    await expect(missing).rejects.toMatchObject({ status: 404, message: '测评不存在' })
+    await expect(missing).rejects.toMatchObject({ status: 404, message: '测评不存在', code: undefined })
     await expect(apiRequest('/attempts/attempt%2F1')).rejects.toMatchObject({
-      name: 'ApiError', status: 409, message: '答案已更新',
+      name: 'ApiError', status: 409, message: '答案已更新', code: 'answers_version_conflict',
     })
   })
 
@@ -229,10 +231,18 @@ describe('assessment requests', () => {
 
   test('accepts a submitted result with all six valid dimensions', async () => {
     setCsrfToken(csrfToken)
-    const fetchMock = stubFetch().mockResolvedValueOnce(Response.json(result))
+    const fetchMock = stubFetch()
+      .mockResolvedValueOnce(Response.json(result))
+      .mockResolvedValueOnce(Response.json(result))
 
     await expect(submitAttempt(attemptId)).resolves.toEqual(result)
-    expect(fetchMock).toHaveBeenCalledWith(`${attemptPath}/submit`, expect.objectContaining({ method: 'POST' }))
+    expect(fetchMock).toHaveBeenNthCalledWith(1, `${attemptPath}/submit`, expect.objectContaining({
+      method: 'POST', body: undefined,
+    }))
+    await expect(submitAttempt(attemptId, 2)).resolves.toEqual(result)
+    expect(fetchMock).toHaveBeenNthCalledWith(2, `${attemptPath}/submit`, expect.objectContaining({
+      method: 'POST', body: JSON.stringify({ expectedVersion: 2 }),
+    }))
   })
 
   test('rejects submitted results with invalid IDs, timestamps, or dimensions', async () => {

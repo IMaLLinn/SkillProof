@@ -18,6 +18,15 @@ const attempt: Attempt = {
   }],
 }
 
+const emptyWrongList: WrongList = {
+  items: [],
+  total: 0,
+  limit: 20,
+  offset: 0,
+  counts: { all: 0, review: 0, mastered: 0 },
+  filters: [],
+}
+
 afterEach(() => vi.unstubAllEnvs())
 
 async function loginAndStartAssessment(prefix: string) {
@@ -32,6 +41,7 @@ async function loginAndStartAssessment(prefix: string) {
         : Response.json({ detail: '请先登录' }, { status: 401 })
     }
     if (url === `${api}/attempts/history`) return Response.json({ items: [] })
+    if (url === `${api}/wrong-questions?status=review&limit=20&offset=0`) return Response.json(emptyWrongList)
     if (url === `${api}/catalog`) {
       return Response.json({
         dimensions: [],
@@ -45,12 +55,14 @@ async function loginAndStartAssessment(prefix: string) {
 
   render(<App />)
   fireEvent.change(await screen.findByLabelText('邮箱'), { target: { value: session.user.email } })
+  // 正常首次进入登录页不展示冗余的“请先登录”提示条。
+  expect(screen.queryByText('请先登录')).toBeNull()
   fireEvent.change(screen.getByLabelText('密码'), { target: { value: 'test-password' } })
   fireEvent.click(screen.getByRole('button', { name: '登录' }))
   await screen.findByRole('heading', { name: '个人首页' })
   await waitFor(() => expect(window.location.pathname).toBe(`${prefix}/`))
   expect(await screen.findByText('0 次')).toBeTruthy()
-  expect(screen.getByText(/首次测评/)).toBeTruthy()
+  expect(screen.getByRole('heading', { name: /第一份六维能力画像/ })).toBeTruthy()
   expect(screen.queryByRole('region', { name: '最近一次六维得分' })).toBeNull()
 
   fireEvent.click(screen.getByRole('button', { name: '开始测评' }))
@@ -67,6 +79,18 @@ async function loginAndStartAssessment(prefix: string) {
 test('logs in and starts an assessment under root', async () => loginAndStartAssessment(''))
 
 test('logs in and starts an assessment under SkillProof base', async () => loginAndStartAssessment('/SkillProof'))
+
+test('shows login notice when directly visiting a protected route while signed out', async () => {
+  window.history.replaceState(null, '', '/history')
+  stubFetch().mockImplementation(async (url) => {
+    if (url === '/api/auth/me') return Response.json({ detail: '请先登录' }, { status: 401 })
+    throw new Error(`Unexpected request: ${url}`)
+  })
+
+  render(<App />)
+  const status = await screen.findByRole('status')
+  expect(status.textContent).toBe('请先登录')
+})
 
 test('retries the summary and opens the latest submitted report, history, wrongbook and pending attempt', async () => {
   const prefix = '/SkillProof'
@@ -101,7 +125,7 @@ test('retries the summary and opens the latest submitted report, history, wrongb
       questionVersion: 1, collectedAt: submittedAt, mastered: false,
       masteryUpdatedAt: null, practiceCount: 0, lastPractice: null,
     }],
-    total: 1, limit: 20, offset: 0, counts: { all: 1, review: 1, mastered: 0 }, filters: [],
+    total: 1, limit: 20, offset: 0, counts: { all: 2, review: 1, mastered: 1 }, filters: [],
   }
   let historyRequests = 0
   const fetchMock = stubFetch().mockImplementation(async (url) => {
@@ -132,8 +156,17 @@ test('retries the summary and opens the latest submitted report, history, wrongb
   expect((await screen.findByRole('alert')).textContent).toBe('暂时无法查询测评')
   fireEvent.click(screen.getByRole('button', { name: '重新加载' }))
   expect(await screen.findByText('2 次')).toBeTruthy()
-  expect(screen.getByText('前端开发')).toBeTruthy()
-  expect(screen.getByText('71.25 分')).toBeTruthy()
+  const stats = within(screen.getByRole('region', { name: '学习数据概览' }))
+  expect(stats.getByText('71.25 分')).toBeTruthy()
+  expect(stats.getByText(/前端开发/)).toBeTruthy()
+  expect(stats.getByText('1 题')).toBeTruthy()
+  expect(stats.getByText('50%')).toBeTruthy()
+  expect(stats.getByText('已掌握 1 / 2 题')).toBeTruthy()
+
+  // 不同岗位（后端开发 vs 前端开发）不混合计算成绩变化。
+  const trend = within(screen.getByRole('region', { name: '同岗位成绩变化' }))
+  expect(trend.getByText(/其他岗位的成绩不混合计算/)).toBeTruthy()
+
   const profile = within(screen.getByRole('region', { name: '最近一次六维得分' }))
   expect(profile.getByRole('img', { name: /^六维知识表现：程序设计 0 分/ })).toBeTruthy()
   expect(profile.getAllByRole('meter')).toHaveLength(6)

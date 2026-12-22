@@ -195,7 +195,13 @@ describe('fetchRecommendations', () => {
     const fetchMock = stubFetch().mockResolvedValueOnce(Response.json({ items }))
     const { signal } = new AbortController()
 
-    await expect(fetchRecommendations(attemptId, signal)).resolves.toEqual({ items, allCorrect: false })
+    await expect(fetchRecommendations(attemptId, signal)).resolves.toEqual({
+      items,
+      allCorrect: false,
+      wrongCount: null,
+      matchedWrongCount: null,
+      unmatchedQuestionNumbers: [],
+    })
     expect(fetchMock).toHaveBeenCalledWith(expect.stringMatching(recommendationsPath), {
       credentials: 'include', headers: { Accept: 'application/json' }, signal,
     })
@@ -204,7 +210,30 @@ describe('fetchRecommendations', () => {
   test('accepts an empty item list', async () => {
     stubFetch().mockResolvedValueOnce(Response.json({ items: [] }))
 
-    await expect(fetchRecommendations(attemptId, new AbortController().signal)).resolves.toEqual({ items: [], allCorrect: false })
+    await expect(fetchRecommendations(attemptId, new AbortController().signal)).resolves.toEqual({
+      items: [],
+      allCorrect: false,
+      wrongCount: null,
+      matchedWrongCount: null,
+      unmatchedQuestionNumbers: [],
+    })
+  })
+
+  test('parses wrong counts and unmatched question numbers when provided', async () => {
+    stubFetch().mockResolvedValueOnce(Response.json({
+      items: [recommendation],
+      wrongCount: 3,
+      matchedWrongCount: 1,
+      unmatchedQuestionNumbers: [2, 5],
+    }))
+
+    await expect(fetchRecommendations(attemptId, new AbortController().signal)).resolves.toEqual({
+      items: [recommendation],
+      allCorrect: false,
+      wrongCount: 3,
+      matchedWrongCount: 1,
+      unmatchedQuestionNumbers: [2, 5],
+    })
   })
 
   test('rejects malformed item lists, groups, and resources', async () => {
@@ -216,6 +245,10 @@ describe('fetchRecommendations', () => {
       { items: [{ ...recommendation, resources: {} }] },
       { items: [{ ...recommendation, resources: [resource, { ...resource, questionNumbers: [null] }] }] },
       { items: [{ ...recommendation, resources: [{ ...resource, topic: 1 }] }] },
+      { items: [], wrongCount: -1 },
+      { items: [], wrongCount: 2, matchedWrongCount: 3 },
+      { items: [], wrongCount: 2, unmatchedQuestionNumbers: [0] },
+      { items: [], wrongCount: 2, matchedWrongCount: 1, unmatchedQuestionNumbers: [1, 2] },
     ]) {
       fetchMock.mockResolvedValueOnce(Response.json(payload))
       await expect(fetchRecommendations(attemptId, signal)).rejects.toThrow('Invalid learning recommendations')

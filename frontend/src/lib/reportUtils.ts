@@ -1,4 +1,5 @@
 import type { DimensionId, ReportDimension } from '../types/report'
+import type { Recommendation } from './reportApi'
 
 /** 固定展示顺序：接口返回的数组顺序不作为图表与表格的排列依据。 */
 export const DIMENSION_ORDER: DimensionId[] = [
@@ -93,4 +94,13 @@ export function rankLabels(items: ReportDimension[]): number[] {
     acc.push(tiedWithPrevious ? acc[index - 1] : index + 1)
     return acc
   }, [])
+}
+
+export function buildGroupMeta(dimension: Recommendation): string {
+  const numbers = [...new Set(dimension.resources.flatMap(resource => resource.questionNumbers ?? []))]
+    .sort((a, b) => a - b)
+  if (numbers.length === 0) return dimension.description
+  const questionLabel = `关联第 ${numbers.join('、')} 题`
+  const topicName = dimension.resources[0]?.topic.trim()
+  return topicName ? `${topicName} · ${questionLabel}` : questionLabel
 }

@@ -35,9 +35,11 @@ export function PopulationComparison({ roleId, dimensions }: {
     return () => controller.abort()
   }, [roleId, reload])
   const data = state?.roleId === roleId ? state.data : undefined
-  return <div>
-    <button type="button" className="result-state__action" aria-pressed={compare}
-      onClick={() => setCompare(!compare)}>{compare ? '切换为个人画像' : '切换为群体对比'}</button>
+  return <div className="result-population">
+    <div className="result-population__toolbar">
+      <button type="button" className="result-compare-toggle" aria-pressed={compare}
+        onClick={() => setCompare(!compare)}>{compare ? '切换为个人画像' : '切换为群体对比'}</button>
+    </div>
     <RadarChart dimensions={dimensions} reference={compare && data ? data.vector : undefined} />
     {compare && !data && (state?.roleId === roleId && state.error
       ? <p role="alert">{state.error} <button onClick={() => { setState(undefined); setReload(reload + 1) }}>重试</button></p>

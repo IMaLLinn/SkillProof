@@ -305,11 +305,23 @@ describe('API integration', () => {
     expect(Object.keys(population.vector)).toHaveLength(6)
     expect(Object.keys(population)).not.toContain('users')
 
-    const { items: recommendations, allCorrect } = await fetchRecommendations(submitted.id, new AbortController().signal)
+    const {
+      items: recommendations,
+      allCorrect,
+      wrongCount,
+      matchedWrongCount,
+      unmatchedQuestionNumbers,
+    } = await fetchRecommendations(submitted.id, new AbortController().signal)
     expect(Array.isArray(recommendations)).toBe(true)
     expect(allCorrect).toBe(reportResult.report.dimensions.every(d => d.correct === d.total))
     const review = await apiRequest<{ questions: { isCorrect: boolean }[] }>(
       `/attempts/${submitted.id}/review`, { authenticated: true })
+    const actualWrongNumbers = review.questions
+      .map((q, idx) => (q.isCorrect ? null : idx + 1))
+      .filter((n): n is number => n !== null)
+    expect(wrongCount).toBe(actualWrongNumbers.length)
+    expect((matchedWrongCount ?? 0) + unmatchedQuestionNumbers.length).toBe(actualWrongNumbers.length)
+    for (const n of unmatchedQuestionNumbers) expect(review.questions[n - 1].isCorrect).toBe(false)
     for (const item of recommendations) {
       expect(item.resources.length).toBeGreaterThan(0)
       for (const resource of item.resources) {
@@ -339,5 +351,61 @@ describe('API integration', () => {
     if (!comparisonResult.ok) return
     expect(comparisonResult.comparison.dimensions).toHaveLength(6)
     expect(comparisonResult.comparison.diffAllowed).toBe(true)
+  })
+
+  it('enforces answer version consistency across partial saves, submit race window, report and wrongbook', async () => {
+    installLiveBrowserFetch(requireApiBase())
+    const suffix = crypto.randomUUID().slice(0, 8)
+    const auth = await registerUser(`conflict-${suffix}@example.invalid`, '冲突版本测试', 'IntegrationPass123!')
+    setCsrfToken(auth.csrfToken)
+
+    const attempt = await createAttempt('backend')
+    const [firstQ, secondQ] = attempt.questions
+
+    // Partial save q1 -> v1; stale v0 save on q2 returns 409 answers_version_conflict.
+    const savedQ1 = await saveAnswers(attempt.id, { [firstQ.id]: [firstQ.options[0].id] }, 0)
+    expect(savedQ1.answersVersion).toBe(1)
+    await expect(
+      saveAnswers(attempt.id, { [secondQ.id]: [secondQ.options[0].id] }, 0),
+    ).rejects.toMatchObject({ status: 409, code: 'answers_version_conflict' })
+
+    // Syncing and saving only q2 preserves q1.
+    const savedQ2 = await saveAnswers(attempt.id, { [secondQ.id]: [secondQ.options[0].id] }, savedQ1.answersVersion)
+    expect(savedQ2.answers[firstQ.id]).toEqual([firstQ.options[0].id])
+    expect(savedQ2.answers[secondQ.id]).toEqual([secondQ.options[0].id])
+
+    // Fill all questions -> v3, then another update changes q1 -> v4 before submit.
+    const fullAnswers: Answers = Object.fromEntries(
+      attempt.questions.map((question) => [question.id, [question.options[0].id]]),
+    )
+    const savedAll = await saveAnswers(attempt.id, fullAnswers, savedQ2.answersVersion)
+    const alternateChoice = firstQ.options[1].id
+    const updatedByOther = await saveAnswers(
+      attempt.id,
+      { [firstQ.id]: [alternateChoice] },
+      savedAll.answersVersion,
+    )
+
+    // Submitting with stale version fails with 409; submitting with confirmed version succeeds.
+    await expect(submitAttempt(attempt.id, savedAll.answersVersion)).rejects.toMatchObject({
+      status: 409,
+      code: 'answers_version_conflict',
+    })
+    const submitted = await submitAttempt(attempt.id, updatedByOther.answersVersion)
+    expect(submitted.id).toBe(attempt.id)
+
+    // Duplicate submit returns same report, post-submit edit is blocked, review & wrongbook match v4.
+    expect(await submitAttempt(attempt.id, updatedByOther.answersVersion)).toEqual(submitted)
+    await expect(
+      saveAnswers(attempt.id, { [firstQ.id]: [firstQ.options[0].id] }, updatedByOther.answersVersion),
+    ).rejects.toMatchObject({ status: 409 })
+    const review = await fetchAttemptReview(attempt.id)
+    expect(review.questions[0].selected).toEqual([alternateChoice])
+    const wrongList = await fetchWrongQuestions(
+      { roleId: 'backend', dimension: '', topicId: '', status: 'all', offset: 0 },
+      new AbortController().signal,
+    )
+    const expectedWrong = review.questions.filter((q) => !q.isCorrect).length
+    expect(wrongList.total).toBe(expectedWrong)
   })
 })

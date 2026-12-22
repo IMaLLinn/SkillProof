@@ -1,7 +1,11 @@
 import { useEffect, useState } from 'react'
 import { getCatalog, type Catalog, type User } from '../../api'
-import '../../styles/jobs.css'
+import TopNav from '../../components/TopNav'
 import { RoleReference } from '../../components/reports/RoleReference'
+import '../../styles/app-shell.css'
+import '../../styles/jobs.css'
+
+const DEFAULT_VISIBLE_TOPICS = 6
 
 type JobSelectionPageProps = {
   user: User
@@ -28,6 +32,7 @@ export default function JobSelectionPage({
   const [retryCount, setRetryCount] = useState(0)
   const [isSelecting, setIsSelecting] = useState(false)
   const [referenceRole, setReferenceRole] = useState<string | null>(null)
+  const [expandedTopics, setExpandedTopics] = useState<Record<string, boolean>>({})
 
   useEffect(() => {
     const controller = new AbortController()
@@ -65,59 +70,42 @@ export default function JobSelectionPage({
   const selectedRole = catalog?.roles.find((role) => role.id === selectedRoleId && role.enabled === true)
   const navDisabled = isLoggingOut || isSelecting || isStarting
 
+  const collapsibleDimensions = selectedRole && catalog
+    ? catalog.dimensions.filter((dimension) => (selectedRole.topics?.[dimension.id]?.length ?? 0) > DEFAULT_VISIBLE_TOPICS)
+    : []
+  const allExpanded =
+    collapsibleDimensions.length > 0
+    && collapsibleDimensions.every((dimension) => expandedTopics[`${selectedRole?.id}:${dimension.id}`])
+
+  function toggleDimensionTopics(roleId: string, dimensionId: string) {
+    const key = `${roleId}:${dimensionId}`
+    setExpandedTopics((prev) => ({ ...prev, [key]: !prev[key] }))
+  }
+
+  function toggleAllTopics() {
+    if (!selectedRole || collapsibleDimensions.length === 0) return
+    const nextValue = !allExpanded
+    setExpandedTopics((prev) => {
+      const next = { ...prev }
+      for (const dimension of collapsibleDimensions) {
+        next[`${selectedRole.id}:${dimension.id}`] = nextValue
+      }
+      return next
+    })
+  }
+
   return (
-    <div className="jobs-page">
-      <header className="jobs-topbar">
-        <div className="jobs-topbar-inner">
-          <div className="jobs-brand">
-            <span className="jobs-brand-dot" aria-hidden="true" />
-            <span>SkillProof</span>
-          </div>
-          <nav className="jobs-nav" aria-label="主导航">
-            {onOpenHome && (
-              <button
-                className="jobs-nav-btn"
-                type="button"
-                disabled={navDisabled}
-                onClick={onOpenHome}
-              >
-                个人首页
-              </button>
-            )}
-            <span className="jobs-nav-current" aria-current="page">岗位选择</span>
-            <button
-              className="jobs-nav-btn"
-              type="button"
-              disabled={navDisabled}
-              onClick={onOpenHistory}
-            >
-              历史测评记录
-            </button>
-            {onOpenWrongbook && (
-              <button
-                className="jobs-nav-btn"
-                type="button"
-                disabled={navDisabled}
-                onClick={onOpenWrongbook}
-              >
-                错题本
-              </button>
-            )}
-          </nav>
-          <div className="jobs-account">
-            <span className="jobs-user">你好，{user.name}</span>
-            <span className="jobs-account-sep" aria-hidden="true">|</span>
-            <button
-              className="jobs-logout-btn"
-              type="button"
-              disabled={navDisabled}
-              onClick={logout}
-            >
-              {isLoggingOut ? '退出中…' : '退出登录'}
-            </button>
-          </div>
-        </div>
-      </header>
+    <div className="app-shell jobs-page">
+      <TopNav
+        active="jobs"
+        userName={user.name}
+        onLogout={logout}
+        isLoggingOut={isLoggingOut}
+        disabled={navDisabled}
+        onOpenHome={onOpenHome}
+        onOpenHistory={onOpenHistory}
+        onOpenWrongbook={onOpenWrongbook}
+      />
 
       <main className="jobs-main">
         <div className="jobs-content">
@@ -306,10 +294,22 @@ export default function JobSelectionPage({
 
                           <div className="jobs-dimensions-section">
                             <div className="jobs-dimensions-header">
-                              <h3>六维能力与知识点</h3>
-                              <p id="assessment-note" className="jobs-assessment-note">
-                                开始新测评；如有该岗位的进行中测评，将恢复已保存的答案。
-                              </p>
+                              <div>
+                                <h3>六维能力与知识点</h3>
+                                <p id="assessment-note" className="jobs-assessment-note">
+                                  开始新测评；如有该岗位的进行中测评，将恢复已保存的答案。
+                                </p>
+                              </div>
+                              {collapsibleDimensions.length > 0 && (
+                                <button
+                                  type="button"
+                                  className="jobs-topics-all-toggle"
+                                  aria-expanded={allExpanded}
+                                  onClick={toggleAllTopics}
+                                >
+                                  {allExpanded ? '收起全部知识点' : '展开全部知识点'}
+                                </button>
+                              )}
                             </div>
 
                             {catalog.dimensions.length === 0 && (
@@ -320,21 +320,46 @@ export default function JobSelectionPage({
                               <dl className="job-dimensions">
                                 {catalog.dimensions.map((dimension) => {
                                   const weight = selectedRole.id === 'backend' ? undefined : selectedRole.weights?.[dimension.id]
-                                  const topics = selectedRole.topics?.[dimension.id]
+                                  const topics = selectedRole.topics?.[dimension.id] ?? []
+                                  const key = `${selectedRole.id}:${dimension.id}`
+                                  const isExpanded = Boolean(expandedTopics[key])
+                                  const canCollapse = topics.length > DEFAULT_VISIBLE_TOPICS
+                                  const visibleTopics = canCollapse && !isExpanded
+                                    ? topics.slice(0, DEFAULT_VISIBLE_TOPICS)
+                                    : topics
+                                  const hiddenCount = topics.length - visibleTopics.length
+
                                   return (
                                     <div className="job-dimension-card" key={dimension.id}>
                                       <div className="job-dimension-top">
                                         <dt>{dimension.name}</dt>
-                                        {weight !== undefined && (
-                                          <dd className="job-dimension-weight">岗位权重 {weight}%</dd>
-                                        )}
+                                        <div className="job-dimension-meta">
+                                          {topics.length > 0 && (
+                                            <span className="job-dimension-count">{topics.length} 项考点</span>
+                                          )}
+                                          {weight !== undefined && (
+                                            <dd className="job-dimension-weight">岗位权重 {weight}%</dd>
+                                          )}
+                                        </div>
                                       </div>
                                       <dd className="job-dimension-desc">{dimension.description}</dd>
                                       <dd className="job-dimension-topics">
-                                        {topics && topics.length > 0 ? (
-                                          topics.map((topic) => (
-                                            <span className="job-topic-tag" key={topic}>{topic}</span>
-                                          ))
+                                        {visibleTopics.length > 0 ? (
+                                          <>
+                                            {visibleTopics.map((topic) => (
+                                              <span className="job-topic-tag" key={topic}>{topic}</span>
+                                            ))}
+                                            {canCollapse && (
+                                              <button
+                                                type="button"
+                                                className="job-topic-toggle"
+                                                aria-expanded={isExpanded}
+                                                onClick={() => toggleDimensionTopics(selectedRole.id, dimension.id)}
+                                              >
+                                                {isExpanded ? '收起' : `展开其余 ${hiddenCount} 项`}
+                                              </button>
+                                            )}
+                                          </>
                                         ) : (
                                           <span className="job-topic-empty">暂无知识点</span>
                                         )}
