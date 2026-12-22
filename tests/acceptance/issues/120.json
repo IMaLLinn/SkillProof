@@ -1,0 +1,14 @@
+{
+  "required_tests": [
+    "test_qa_checks.QACheckTests.test_required_tests_accept_e2e_suite_ids",
+    "test_qa_checks.QACheckTests.test_invalid_or_missing_e2e_results_fail",
+    "test_qa_checks.E2ERunnerTests.test_playwright_report_builds_ids_for_passing_and_flaky_tests",
+    "test_qa_checks.E2ERunnerTests.test_failed_playwright_test_or_run_error_rejects_report",
+    "frontend/tests/e2e/auth-resume.test.ts > desktop > 桌面端认证与续答回归 > 注册登录、选岗、单多选自动保存及刷新与重新登录续答",
+    "frontend/tests/e2e/conflict-and-network.test.ts > desktop > 桌面端冲突与网络异常回归 > 多标签页版本冲突错误提示与同步后重试保存",
+    "frontend/tests/e2e/conflict-and-network.test.ts > desktop > 桌面端冲突与网络异常回归 > 网络异常错误提示与恢复后失败重试",
+    "frontend/tests/e2e/full-assessment-wrongbook.test.ts > desktop > 桌面端完整测评与错题闭环回归 > 完整18题作答提交、能力画像、作答复盘、错题重练与掌握状态",
+    "frontend/tests/e2e/retake-history.test.ts > desktop > 桌面端同岗位复测与历史对比回归 > 同岗位再次测评及历史结果对比",
+    "frontend/tests/e2e/mobile-regression.test.ts > mobile > 移动端关键流程回归 > 移动端注册、选岗、自动保存刷新续答、18题提交、复盘、错题本与历史页"
+  ]
+}
