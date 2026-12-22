@@ -82,7 +82,7 @@ $env:PYTHONPATH = 'backend'
 
 | 检查项 | 执行命令 | 通过 | 失败 | 跳过（待合并） | 耗时 |
 |---|---|---:|---:|---:|---|
-| Playwright 浏览器回归 | `.\backend\.venv\Scripts\python.exe -X utf8 scripts/run_e2e_tests.py` | 6 | 0 | 3 | 29.9s |
+| Playwright 浏览器回归 | `.\backend\.venv\Scripts\python.exe -X utf8 scripts/run_e2e_tests.py` | 6 | 0 | 3 | 29.8s |
 | Vitest 前端单元/组件测试 | `.\backend\.venv\Scripts\python.exe -X utf8 scripts/run_frontend_tests.py` | 109 | 0 | 0 | — |
 | 前后端 API 集成测试 | `.\backend\.venv\Scripts\python.exe -X utf8 scripts/run_integration_tests.py` | 7 | 0 | 0 | — |
 | 后端单元与 QA 自测 | `$env:PYTHONPATH='backend'; .\backend\.venv\Scripts\python.exe -X utf8 scripts/run_backend_tests.py` | 216 | 0 | 0 | 63.5s |
@@ -94,6 +94,10 @@ $env:PYTHONPATH = 'backend'
 - 现有已合并功能回归用例共 6 条（桌面端 5 条 + 移动端 1 条），全部执行通过；
 - 未合并新功能的 3 条用例显式使用 `test.fixme` 跳过，不计入 `passed_tests`，不提前宣称通过；
 - 首次基于最新 main 运行时有 4 条通过、2 条失败、4 条跳过，失败原因为 PR #115 修改了错题数量文本和移动端返回按钮定位。已更新定位并补充岗位筛选断言；失败留痕机制经真实失败触发并验证，确认 `frontend/test-results/` 保留了失败截图、Trace、页面快照、浏览器诊断日志及前后端服务日志。
+
+## 合并前集成回归
+
+另在临时副本中合并 #116、#117、#118、#119 与本分支，检查其共同运行。首次集成时由于首页和全站导航改造，原有文本定位产生冲突。调整为主内容区域的语义化定位，并兼容新旧导航按钮后，独立 main 基线再次通过 6 条、跳过 3 条（29.8s），五项合并预演同样通过 6 条、跳过 3 条（29.9s）。三条待集成用例仍保持 fixme，不计入通过。
 
 ## 已知限制与后续事项
 

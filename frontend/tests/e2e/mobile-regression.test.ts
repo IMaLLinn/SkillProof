@@ -83,7 +83,7 @@ test.describe('移动端关键流程回归', () => {
       await expect(listRegion).toBeVisible()
 
       // 移动端返回选岗页并进入历史记录页验证展示
-      await page.getByRole('button', { name: '← 返回岗位选择' }).click()
+      await page.getByRole('button', { name: /^(← 返回岗位选择|岗位选择)$/ }).click()
       await expect(page.getByRole('heading', { name: '选择目标岗位' })).toBeVisible()
       await page.getByRole('button', { name: '历史测评记录' }).click()
       await expect(page).toHaveURL(/\/history$/)

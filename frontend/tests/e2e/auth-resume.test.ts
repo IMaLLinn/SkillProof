@@ -99,7 +99,7 @@ test.describe('桌面端认证与续答回归', () => {
       await expect(page.getByRole('status')).toContainText('已退出登录')
 
       await loginViaUi(page, { email, name })
-      await expect(page.getByText('进行中的测评：前端开发')).toBeVisible()
+      await expect(page.getByRole('main').getByText(/进行中的测评：前端开发|继续「前端开发」能力测评/)).toBeVisible()
       await page.getByRole('button', { name: '继续测评' }).click()
       await expect(page).toHaveURL(new RegExp(`/attempts/${attemptId}$`))
       await expect(page.getByText('已答 2 题')).toBeVisible()

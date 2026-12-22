@@ -62,7 +62,7 @@ export async function registerViaUi(
   await page.getByLabel('密码', { exact: true }).fill(password)
   await page.getByRole('button', { name: '注册', exact: true }).click()
   await expect(page.getByRole('heading', { name: '个人首页' })).toBeVisible()
-  await expect(page.getByText(`你好，${account.name}`)).toBeVisible()
+  await expect(page.getByRole('main').getByText(`你好，${account.name}`)).toBeVisible()
 }
 
 export async function loginViaUi(
@@ -76,7 +76,7 @@ export async function loginViaUi(
   await page.getByRole('button', { name: '登录', exact: true }).click()
   await expect(page.getByRole('heading', { name: '个人首页' })).toBeVisible()
   if (account.name) {
-    await expect(page.getByText(`你好，${account.name}`)).toBeVisible()
+    await expect(page.getByRole('main').getByText(`你好，${account.name}`)).toBeVisible()
   }
 }
 
