@@ -8,6 +8,11 @@
     "frontend/tests/Assessment.test.tsx > Assessment page > requires explicit resolution for same-question conflict and prevents silent overwrite",
     "frontend/tests/Assessment.test.tsx > Assessment page > blocks submit when another device updates answers in the submit window and sends expectedVersion",
     "frontend/tests/Assessment.test.tsx > Assessment page > keeps an explicit clear while autosave is in flight",
-    "frontend/tests/integration/apiIntegration.test.ts > API integration > enforces answer version consistency across partial saves, submit race window, report and wrongbook"
+    "frontend/tests/integration/apiIntegration.test.ts > API integration > enforces answer version consistency across partial saves, submit race window, report and wrongbook",
+    "frontend/tests/Assessment.test.tsx > Assessment page > retains submit confirmation after 保存本页修改",
+    "frontend/tests/Assessment.test.tsx > Assessment page > retains submit confirmation after 放弃本页修改",
+    "frontend/tests/Assessment.test.tsx > Assessment page > retains a reverted answer after an unconfirmed autosave timeout",
+    "frontend/tests/Assessment.test.tsx > Assessment page > offers confirmation for a save conflict with no remaining local edits",
+    "frontend/tests/assessmentUtils.test.ts > assessment logic helpers > keeps submit review across additional conflicts and resolved edits"
   ]
 }

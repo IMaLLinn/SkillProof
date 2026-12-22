@@ -389,4 +389,136 @@ describe('Assessment page', () => {
     await waitFor(() => expect(onResult).toHaveBeenCalledWith('attempt-96'))
     expect(submitBodies).toEqual([{ expectedVersion: 2 }, { expectedVersion: 3 }])
   })
+
+  test.each(['保存本页修改', '放弃本页修改'])('retains submit confirmation after %s', async (action) => {
+    const submitVersions: number[] = []
+    let version = 2
+    let remoteAnswers: Attempt['answers'] = { q1: ['a'], q2: ['a'] }
+
+    stubFetch().mockImplementation(async (url, options) => {
+      if (url === '/api/attempts/attempt-96' && (!options?.method || options.method === 'GET')) {
+        return Response.json(makeAttempt(remoteAnswers, version))
+      }
+      if (url === '/api/attempts/attempt-96/answers' && options?.method === 'PUT') {
+        const body = JSON.parse(String(options.body))
+        expect(body.expectedVersion).toBe(version)
+        remoteAnswers = { ...remoteAnswers, ...body.answers }
+        return Response.json(makeAttempt(remoteAnswers, ++version))
+      }
+      if (url === '/api/attempts/attempt-96/submit' && options?.method === 'POST') {
+        submitVersions.push(JSON.parse(String(options.body)).expectedVersion)
+        if (submitVersions.length === 1) {
+          remoteAnswers = { ...remoteAnswers, q1: ['b'] }
+          version = 3
+          return Response.json({ detail: { code: 'answers_version_conflict', message: '答案版本已更新' } }, { status: 409 })
+        }
+        return Response.json({
+          ...baseAttempt,
+          submittedAt: '2026-12-22T10:00:00Z',
+          dimensions: ['programming', 'algorithms', 'database', 'network', 'os', 'software']
+            .map((id) => ({ id, name: id, score: 80 })),
+        })
+      }
+      throw new Error(`Unexpected request: ${url}`)
+    })
+
+    const onResult = vi.fn()
+    render(<Assessment attemptId={baseAttempt.id} onResult={onResult} onBack={vi.fn()} registerNavigationGuard={vi.fn()} />)
+    await screen.findByText('前端开发')
+    fireEvent.click(screen.getByRole('button', { name: '提交测评' }))
+    await screen.findByText('提交前检测到其他端更新了答案')
+    fireEvent.click(screen.getByRole('checkbox', { name: 'aside' }))
+    fireEvent.click(screen.getByRole('button', { name: action }))
+    await waitFor(() => expect(screen.getByRole<HTMLButtonElement>('button', { name: '已保存' }).disabled).toBe(true))
+
+    fireEvent.click(screen.getByRole('button', { name: '提交测评' }))
+    expect(submitVersions).toEqual([2])
+    expect(screen.getByRole('button', { name: '已核对，继续提交' })).toBeTruthy()
+    expect(screen.queryByRole('button', { name: '我知道了，继续检查' })).toBeNull()
+    fireEvent.click(screen.getByRole('button', { name: '已核对，继续提交' }))
+    await waitFor(() => expect(onResult).toHaveBeenCalledWith(baseAttempt.id))
+    expect(submitVersions).toEqual([2, action === '保存本页修改' ? 4 : 3])
+  })
+
+  test('retains a reverted answer after an unconfirmed autosave timeout', async () => {
+    const requests: { expectedVersion: number; answers: Attempt['answers'] }[] = []
+    let version = 2
+    let remoteAnswers: Attempt['answers'] = { q1: ['a'], q2: ['a'] }
+
+    stubFetch().mockImplementation(async (url, options) => {
+      if (url === '/api/attempts/attempt-96' && (!options?.method || options.method === 'GET')) {
+        return Response.json(makeAttempt(remoteAnswers, version))
+      }
+      if (url === '/api/attempts/attempt-96/answers' && options?.method === 'PUT') {
+        const body = JSON.parse(String(options.body))
+        requests.push(body)
+        if (requests.length === 1) throw new Error('network timeout')
+        if (body.expectedVersion !== version) {
+          return Response.json({ detail: { code: 'answers_version_conflict', message: '答案版本已更新' } }, { status: 409 })
+        }
+        remoteAnswers = { ...remoteAnswers, ...body.answers }
+        return Response.json(makeAttempt(remoteAnswers, ++version))
+      }
+      throw new Error(`Unexpected request: ${url}`)
+    })
+
+    render(<Assessment attemptId={baseAttempt.id} onResult={vi.fn()} onBack={vi.fn()} registerNavigationGuard={vi.fn()} />)
+    await screen.findByText('前端开发')
+    fireEvent.click(screen.getByRole('button', { name: '第 1 题，已作答' }))
+    fireEvent.click(screen.getByRole('radio', { name: 'var' }))
+    await screen.findByText('自动保存失败', {}, { timeout: 3000 })
+    expect(requests[0]).toEqual({ expectedVersion: 2, answers: { q1: ['b'] } })
+
+    fireEvent.click(screen.getByRole('radio', { name: 'let' }))
+    // The timed-out write completes after the client's GET still returned version 2.
+    remoteAnswers = { ...remoteAnswers, q1: ['b'] }
+    version = 3
+    fireEvent.click(screen.getByRole('button', { name: '保存答案' }))
+    await screen.findByRole('alert')
+    expect(requests[1]).toEqual({ expectedVersion: 2, answers: { q1: ['a'] } })
+    expect(screen.getByLabelText<HTMLInputElement>('let').checked).toBe(true)
+    fireEvent.click(screen.getByRole('button', { name: '以当前页答案覆盖保存' }))
+    await screen.findByRole('button', { name: '已保存' })
+    expect(requests[2]).toEqual({ expectedVersion: 3, answers: { q1: ['a'] } })
+    expect(remoteAnswers.q1).toEqual(['a'])
+  })
+
+  test('offers confirmation for a save conflict with no remaining local edits', async () => {
+    const submitVersions: number[] = []
+    let version = 2
+    let remoteAnswers: Attempt['answers'] = { q1: ['a'], q2: ['a'] }
+
+    stubFetch().mockImplementation(async (url, options) => {
+      if (url === '/api/attempts/attempt-96' && (!options?.method || options.method === 'GET')) {
+        return Response.json(makeAttempt(remoteAnswers, version))
+      }
+      if (url === '/api/attempts/attempt-96/answers' && options?.method === 'PUT') {
+        remoteAnswers = { q1: ['b'], q2: ['a', 'b'] }
+        version = 3
+        return Response.json({ detail: { code: 'answers_version_conflict', message: '答案版本已更新' } }, { status: 409 })
+      }
+      if (url === '/api/attempts/attempt-96/submit' && options?.method === 'POST') {
+        submitVersions.push(JSON.parse(String(options.body)).expectedVersion)
+        return Response.json({
+          ...baseAttempt,
+          submittedAt: '2026-12-22T10:00:00Z',
+          dimensions: ['programming', 'algorithms', 'database', 'network', 'os', 'software']
+            .map((id) => ({ id, name: id, score: 80 })),
+        })
+      }
+      throw new Error(`Unexpected request: ${url}`)
+    })
+
+    const onResult = vi.fn()
+    render(<Assessment attemptId={baseAttempt.id} onResult={onResult} onBack={vi.fn()} registerNavigationGuard={vi.fn()} />)
+    fireEvent.click(await screen.findByRole('checkbox', { name: 'aside' }))
+    fireEvent.click(screen.getByRole('button', { name: '保存答案' }))
+    await screen.findByText('检测到其他端已更新部分题目')
+    fireEvent.click(screen.getByRole('button', { name: '提交测评' }))
+    expect(submitVersions).toEqual([])
+    fireEvent.click(screen.getByRole('button', { name: '已核对，继续提交' }))
+    await waitFor(() => expect(onResult).toHaveBeenCalledWith(baseAttempt.id))
+    expect(submitVersions).toEqual([3])
+  })
+
 })

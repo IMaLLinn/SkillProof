@@ -8,9 +8,11 @@ import {
   dropConfirmedEdits,
   formatChoiceLabel,
   hasLocalEdits,
+  mergeConflictSummary,
   mergeDisplayAnswers,
   readMarks,
   reconcileRemoteAttempt,
+  resolveConflictEdits,
   resumeIndex,
   sameAnswers,
   sameChoice,
@@ -162,6 +164,30 @@ describe('assessment logic helpers', () => {
     expect(diffResult.conflict.localPending).toEqual([2])
   })
 
+  test('keeps submit review across additional conflicts and resolved edits', () => {
+    const previous = reconcileRemoteAttempt(
+      questions, {}, { q1: ['A'] }, {}, 2, 'submit',
+    ).conflict
+    const next = reconcileRemoteAttempt(
+      questions, { q1: ['A'] }, { q1: ['B'], q3: ['A'] }, {}, 3, 'save',
+    ).conflict
+    const merged = mergeConflictSummary(previous, next)
+    expect(merged.source).toBe('submit')
+    expect(merged.remoteUpdated).toEqual([
+      { questionId: 'q1', number: 1, remote: ['B'] },
+      { questionId: 'q3', number: 3, remote: ['A'] },
+    ])
+    expect(resolveConflictEdits(merged, 4)).toEqual({
+      ...merged, conflicting: [], localPending: [], serverVersion: 4,
+    })
+    expect(resolveConflictEdits(merged)).toEqual({
+      ...merged, conflicting: [], localPending: [],
+    })
+    expect(resolveConflictEdits(next)).toBeNull()
+    expect(resolveConflictEdits(null)).toBeNull()
+    expect(mergeConflictSummary(null, next)).toBe(next)
+  })
+
   test('updates and resolves conflict states cleanly for single and batch remote adoption', () => {
     const conflict = {
       source: 'save' as const,
@@ -203,6 +229,10 @@ describe('assessment logic helpers', () => {
     expect(acceptAllRemoteConflicts({ q1: ['A'] }, singleConflictOnly)).toEqual({
       nextLocalEdits: {},
       nextConflict: null,
+    })
+    expect(acceptRemoteForQuestion({ q1: ['A'] }, { ...singleConflictOnly, source: 'submit' }, 'q1')).toEqual({
+      nextLocalEdits: {},
+      nextConflict: { ...singleConflictOnly, source: 'submit', conflicting: [] },
     })
     expect(acceptAllRemoteConflicts({ q1: ['A'] }, { ...singleConflictOnly, source: 'submit' })).toEqual({
       nextLocalEdits: {},

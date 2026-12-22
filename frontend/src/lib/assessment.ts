@@ -157,6 +157,28 @@ export function reconcileRemoteAttempt(
   }
 }
 
+// Saving or discarding local edits must not acknowledge a submit-time conflict.
+export function resolveConflictEdits(conflict: ConflictSummary | null, serverVersion?: number): ConflictSummary | null {
+  if (conflict?.source !== 'submit') return null
+  return {
+    ...conflict,
+    conflicting: [],
+    localPending: [],
+    serverVersion: serverVersion ?? conflict.serverVersion,
+  }
+}
+
+export function mergeConflictSummary(previous: ConflictSummary | null, next: ConflictSummary): ConflictSummary {
+  if (previous?.source !== 'submit') return next
+  const remoteUpdated = new Map(previous.remoteUpdated.map((item) => [item.questionId, item]))
+  for (const item of next.remoteUpdated) remoteUpdated.set(item.questionId, item)
+  return {
+    ...next,
+    source: 'submit',
+    remoteUpdated: [...remoteUpdated.values()].sort((a, b) => a.number - b.number),
+  }
+}
+
 export function updateConflictAfterLocalEdit(
   conflict: ConflictSummary | null,
   questionId: string,
@@ -180,7 +202,7 @@ export function acceptRemoteForQuestion(
   const nextLocalEdits = { ...localEdits }
   delete nextLocalEdits[questionId]
   const conflicting = conflict.conflicting.filter((item) => item.questionId !== questionId)
-  const hasRemaining = conflicting.length > 0
+  const hasRemaining = conflict.source === 'submit' || conflicting.length > 0
     || conflict.remoteUpdated.length > 0
     || Object.keys(nextLocalEdits).length > 0
   return {

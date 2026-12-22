@@ -9,9 +9,11 @@ import {
   dropConfirmedEdits,
   formatChoiceLabel,
   hasLocalEdits,
+  mergeConflictSummary,
   mergeDisplayAnswers,
   readMarks,
   reconcileRemoteAttempt,
+  resolveConflictEdits,
   resumeIndex,
   sameChoice,
   unansweredQuestionNumbers,
@@ -215,7 +217,7 @@ function AssessmentContent({ attemptId, onResult, onBack, registerNavigationGuar
     if (!attempt || locked) return
     setFailedSave(null)
     setError('')
-    const nextEdits = pending.current
+    const nextEdits = pending.current || saveUnconfirmed
       ? { ...localEditsRef.current, [questionId]: nextChoice }
       : updateLocalEdits(localEditsRef.current, attempt.answers, questionId, nextChoice)
     setEdits(nextEdits)
@@ -272,7 +274,7 @@ function AssessmentContent({ attemptId, onResult, onBack, registerNavigationGuar
           setAttempt(latest)
           setEdits(dropConfirmedEdits(localEditsRef.current, sentEdits, latest.answers))
           setSaveUnconfirmed(false)
-          setConflict(null)
+          setConflict((current) => resolveConflictEdits(current, latest.answersVersion))
           return latest
         }
         if (isConflictError || latest.answersVersion > baseAttempt.answersVersion) {
@@ -286,7 +288,7 @@ function AssessmentContent({ attemptId, onResult, onBack, registerNavigationGuar
           )
           setAttempt(latest)
           setEdits(nextLocalEdits)
-          setConflict(nextConflict)
+          setConflict((current) => mergeConflictSummary(current, nextConflict))
           setSaveUnconfirmed(false)
           setFailedSave(null)
           setError('')
@@ -312,7 +314,7 @@ function AssessmentContent({ attemptId, onResult, onBack, registerNavigationGuar
     setAttempt(data)
     setEdits(dropConfirmedEdits(localEditsRef.current, sentEdits, data.answers))
     setSaveUnconfirmed(false)
-    setConflict(null)
+    setConflict((current) => resolveConflictEdits(current, data.answersVersion))
     return data
   }
 
@@ -411,7 +413,7 @@ function AssessmentContent({ attemptId, onResult, onBack, registerNavigationGuar
         )
         setAttempt(latest)
         setEdits(nextLocalEdits)
-        setConflict(nextConflict)
+        setConflict((current) => mergeConflictSummary(current, nextConflict))
         setSaveUnconfirmed(false)
         setFailedSave(null)
         setError('')
@@ -446,7 +448,7 @@ function AssessmentContent({ attemptId, onResult, onBack, registerNavigationGuar
   function handleDiscardLocalEdits() {
     if (busy) return
     setEdits({})
-    setConflict(null)
+    setConflict((current) => resolveConflictEdits(current))
     setSaveUnconfirmed(false)
     setFailedSave(null)
     setError('')
@@ -640,24 +642,24 @@ function AssessmentContent({ attemptId, onResult, onBack, registerNavigationGuar
                   </>
                 ) : (
                   <>
-                    {conflict.source === 'submit' && (
-                      <button
-                        type="button"
-                        className="assessment-conflict-btn is-primary"
-                        disabled={busy || missingNumbers.length > 0}
-                        onClick={() => submit(true)}
-                      >
-                        已核对，继续提交
-                      </button>
-                    )}
                     <button
                       type="button"
-                      className="assessment-conflict-btn is-secondary"
-                      disabled={busy}
-                      onClick={() => setConflict(null)}
+                      className="assessment-conflict-btn is-primary"
+                      disabled={busy || missingNumbers.length > 0}
+                      onClick={() => submit(true)}
                     >
-                      我知道了，继续检查
+                      已核对，继续提交
                     </button>
+                    {conflict.source === 'save' && (
+                      <button
+                        type="button"
+                        className="assessment-conflict-btn is-secondary"
+                        disabled={busy}
+                        onClick={() => setConflict(null)}
+                      >
+                        我知道了，继续检查
+                      </button>
+                    )}
                   </>
                 )}
               </div>
