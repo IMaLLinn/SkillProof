@@ -55,23 +55,28 @@ def matched_resources(row, resources):
     answers = json.loads(row["answers_json"])
     wrong = [(i, q) for i, q in enumerate(json.loads(row["questions_json"]), 1)
              if set(answers.get(q["id"], [])) != set(q["correct"])]
-    matches = []
+    grouped: dict[str, tuple[str, list[tuple[dict, list[int]]]]] = {}
     matched_numbers = set()
     for dimension, entries in resources.items():
         for entry in entries:
             numbers = [i for i, q in wrong if q["topicId"] == entry["topicId"]
                        and entry["questions"].get(q["id"]) == q["version"]]
             if numbers:
-                matches.append((dimension, entry, numbers))
+                grouped.setdefault(entry["topicId"], (dimension, []))[1].append((entry, numbers))
                 matched_numbers.update(numbers)
-    matches.sort(key=lambda m: (-len(m[2]), m[2][0]))
+    groups = []
+    for dimension, topic_entries in grouped.values():
+        topic_entries.sort(key=lambda item: (-len(item[1]), item[1][0]))
+        topic_numbers = sorted({n for _, nums in topic_entries for n in nums})
+        groups.append((dimension, topic_entries, topic_numbers))
+    groups.sort(key=lambda g: (-len(g[2]), g[2][0]))
     unmatched = [i for i, _ in wrong if i not in matched_numbers]
-    return matches, len(wrong), len(matched_numbers), unmatched
+    return groups, len(wrong), len(matched_numbers), unmatched
 
 
 def candidates(con, user_id, row, request):
     resources = read_resources(request.app.state.settings.content_dir / "learning-resources.json")
-    matches, errors, matched_errors, unmatched = matched_resources(row, resources)
+    groups, errors, matched_errors, unmatched = matched_resources(row, resources)
     excluded = {q["id"] for q in json.loads(row["questions_json"])}
     for active in con.execute(
         "SELECT questions_json FROM attempts WHERE user_id=? AND status='in_progress'", (user_id,)
@@ -83,25 +88,28 @@ def candidates(con, user_id, row, request):
     ) for q in json.loads(r[0])}
     items, practices = [], {}
     dimensions = {d["id"]: d for d in request.app.state.catalog["dimensions"]}
-    for dimension, entry, numbers in matches:
-        resource = {field: entry[field] for field in RESOURCE_FIELDS}
-        resource["questionNumbers"] = numbers
-        for key in sorted(entry["practiceIds"], key=lambda k: (k in used or k in seen, k)):
-            if key in excluded:
-                continue
-            record = con.execute("SELECT content_json FROM questions WHERE id=? AND status='published'", (key,)).fetchone()
-            if not record:
-                continue
-            q = json.loads(record[0])
-            if q.get("topicId") != entry["topicId"]:
-                continue
-            if q["version"] != entry["practiceIds"][key] or q["type"] != "single":
-                continue
-            practices[key] = q
-            excluded.add(key)
-            resource["practice"] = {**question_view(q), "version": q["version"]}
-            break
-        items.append({**dimensions[dimension], "resources": [resource]})
+    for dimension, topic_entries, _ in groups:
+        group_resources = []
+        for entry, numbers in topic_entries:
+            resource = {field: entry[field] for field in RESOURCE_FIELDS}
+            resource["questionNumbers"] = numbers
+            for key in sorted(entry["practiceIds"], key=lambda k: (k in used or k in seen, k)):
+                if key in excluded:
+                    continue
+                record = con.execute("SELECT content_json FROM questions WHERE id=? AND status='published'", (key,)).fetchone()
+                if not record:
+                    continue
+                q = json.loads(record[0])
+                if q.get("topicId") != entry["topicId"]:
+                    continue
+                if q["version"] != entry["practiceIds"][key] or q["type"] != "single":
+                    continue
+                practices[key] = q
+                excluded.add(key)
+                resource["practice"] = {**question_view(q), "version": q["version"]}
+                break
+            group_resources.append(resource)
+        items.append({**dimensions[dimension], "resources": group_resources})
     return {
         "items": items,
         "wrongCount": errors,
