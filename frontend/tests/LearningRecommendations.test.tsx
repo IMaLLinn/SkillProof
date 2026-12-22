@@ -1,8 +1,10 @@
 import { setCsrfToken } from '../src/api'
 import { fireEvent, render, screen } from '@testing-library/react'
-import { describe, expect, test } from 'vitest'
+import { describe, expect, test, vi } from 'vitest'
 import { LearningRecommendations } from '../src/components/reports/LearningRecommendations'
+import { ResultPage } from '../src/pages/reports/ResultPage'
 import type { Recommendation } from '../src/lib/reportApi'
+import { makeDimensions } from './historyFixtures'
 import { stubFetch } from './stubFetch'
 
 const attemptId = 'attempt-recommendations'
@@ -90,11 +92,137 @@ describe('LearningRecommendations', () => {
   })
 
   test('shows the empty message when there are no recommendations', async () => {
-    stubFetch().mockResolvedValueOnce(Response.json({ items: [] }))
-    render(<LearningRecommendations attemptId={attemptId} />)
+    stubFetch().mockResolvedValueOnce(Response.json({
+      items: [],
+      wrongCount: 2,
+      matchedWrongCount: 0,
+      unmatchedQuestionNumbers: [2, 5],
+    }))
+    const onOpenWrongReview = vi.fn()
+    const onOpenWrongbook = vi.fn()
+    render(
+      <LearningRecommendations
+        attemptId={attemptId}
+        onOpenWrongReview={onOpenWrongReview}
+        onOpenWrongbook={onOpenWrongbook}
+      />,
+    )
 
-    expect(await screen.findByText('本次暂无学习建议。')).not.toBeNull()
+    expect(await screen.findByText(/本次答错 2 道题（第 2、5 题）/)).not.toBeNull()
+    expect(screen.getByText(/系统不推荐无关资料/)).not.toBeNull()
     expect(screen.queryByRole('link', { name: /^打开资料/ })).toBeNull()
+    fireEvent.click(screen.getByRole('button', { name: '查看错题解析' }))
+    fireEvent.click(screen.getByRole('button', { name: '进入错题本' }))
+    expect(onOpenWrongReview).toHaveBeenCalledTimes(1)
+    expect(onOpenWrongbook).toHaveBeenCalledTimes(1)
+  })
+
+  test('shows all-correct message without fallback entries when wrongCount is zero', async () => {
+    stubFetch().mockResolvedValueOnce(Response.json({
+      items: [],
+      wrongCount: 0,
+      matchedWrongCount: 0,
+      unmatchedQuestionNumbers: [],
+    }))
+    render(
+      <LearningRecommendations
+        attemptId={attemptId}
+        onOpenWrongReview={vi.fn()}
+        onOpenWrongbook={vi.fn()}
+      />,
+    )
+
+    expect(await screen.findByText('本次全部答对，暂无需要复习的考点。')).not.toBeNull()
+    expect(screen.queryByRole('button', { name: '查看错题解析' })).toBeNull()
+    expect(screen.queryByRole('button', { name: '进入错题本' })).toBeNull()
+  })
+
+  test('shows both matched resources and unmatched feedback when only part of wrong questions match', async () => {
+    stubFetch().mockResolvedValueOnce(Response.json({
+      items: [recommendations[0]],
+      wrongCount: 3,
+      matchedWrongCount: 1,
+      unmatchedQuestionNumbers: [2, 4],
+    }))
+    const onOpenWrongReview = vi.fn()
+    const onOpenWrongbook = vi.fn()
+    render(
+      <LearningRecommendations
+        attemptId={attemptId}
+        onOpenWrongReview={onOpenWrongReview}
+        onOpenWrongbook={onOpenWrongbook}
+      />,
+    )
+
+    expect(await screen.findByRole('heading', { level: 4, name: '函数基础' })).not.toBeNull()
+    expect(screen.getByText(/另有 2 道错题（第 2、4 题）暂未匹配到对应学习资料/)).not.toBeNull()
+    fireEvent.click(screen.getByRole('button', { name: '查看错题解析' }))
+    fireEvent.click(screen.getByRole('button', { name: '进入错题本' }))
+    expect(onOpenWrongReview).toHaveBeenCalledTimes(1)
+    expect(onOpenWrongbook).toHaveBeenCalledTimes(1)
+  })
+
+  test('opens wrong-only review and wrongbook from ResultPage fallback actions', async () => {
+    const dimensions = makeDimensions().map((d, idx) => (idx === 0 ? { ...d, score: 50, correct: 1, total: 2 } : { ...d, score: 100, correct: 2, total: 2 }))
+    const reportPayload = {
+      id: attemptId,
+      roleId: 'backend',
+      roleName: '后端开发',
+      createdAt: '2026-12-21T01:00:00Z',
+      submittedAt: '2026-12-21T01:10:00Z',
+      modelVersion: 'difficulty-1-2-3-v2',
+      score: 91.67,
+      correctCount: 11,
+      questionCount: 12,
+      dimensions,
+      weakDimensions: [dimensions[0]],
+    }
+    const populationPayload = {
+      roleId: 'backend',
+      sampleCount: 0,
+      vector: { programming: 50, algorithms: 50, database: 50, network: 50, os: 50, software: 50 },
+      preset: { programming: 50, algorithms: 50, database: 50, network: 50, os: 50, software: 50 },
+      weight: 0,
+      source: 'preset',
+      updatedAt: '2026-12-21T01:10:00Z',
+    }
+    const reviewPayload = {
+      id: attemptId,
+      questions: [
+        {
+          id: 'q-ok', dimension: 'programming', type: 'single', stem: '答对题目',
+          options: [{ id: 'A', text: '正确' }, { id: 'B', text: '错误' }],
+          selected: ['A'], correct: ['A'], isCorrect: true, explanation: '答对解析。',
+        },
+        {
+          id: 'q-wrong', dimension: 'programming', type: 'single', stem: '未匹配错题题干',
+          options: [{ id: 'A', text: '正确' }, { id: 'B', text: '错误' }],
+          selected: ['B'], correct: ['A'], isCorrect: false, explanation: '这是错题解析说明。',
+        },
+      ],
+    }
+
+    stubFetch().mockImplementation(async (input) => {
+      const url = String(input)
+      if (url.endsWith(`/api/reports/${attemptId}`)) return Response.json(reportPayload)
+      if (url.endsWith('/api/roles/backend/population')) return Response.json(populationPayload)
+      if (url.endsWith(`/api/reports/${attemptId}/recommendations`)) {
+        return Response.json({ items: [], wrongCount: 1, matchedWrongCount: 0, unmatchedQuestionNumbers: [2] })
+      }
+      if (url.endsWith(`/api/attempts/${attemptId}/review`)) return Response.json(reviewPayload)
+      throw new Error(`Unexpected fetch: ${url}`)
+    })
+
+    const onOpenWrongbook = vi.fn()
+    render(<ResultPage attemptId={attemptId} onOpenWrongbook={onOpenWrongbook} />)
+
+    fireEvent.click(await screen.findByRole('button', { name: '查看错题解析' }))
+    expect(await screen.findByText('这是错题解析说明。')).not.toBeNull()
+    expect(screen.queryByText('答对题目')).toBeNull()
+    expect(screen.getByRole('button', { name: '只看错题' }).getAttribute('aria-pressed')).toBe('true')
+
+    fireEvent.click(screen.getByRole('button', { name: '进入错题本' }))
+    expect(onOpenWrongbook).toHaveBeenCalledTimes(1)
   })
 
   test('shows a load error and renders resources after a successful retry', async () => {

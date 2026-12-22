@@ -1,4 +1,4 @@
-import { useEffect, useId, useState } from 'react'
+import { type Ref, useEffect, useId, useImperativeHandle, useRef, useState } from 'react'
 import { fetchAttemptReview, selectReviewQuestions, type ReviewQuestion } from '../../lib/attemptReview'
 import '../../styles/attempt-review.css'
 
@@ -6,12 +6,33 @@ type ReviewState =
   | { status: 'idle' | 'loading' | 'error' }
   | { status: 'ready'; questions: ReviewQuestion[] }
 
-export function AttemptReview({ attemptId }: { attemptId: string }) {
+export interface AttemptReviewHandle {
+  openWrongQuestions: () => void
+}
+
+interface AttemptReviewProps {
+  attemptId: string
+  reviewRef?: Ref<AttemptReviewHandle>
+}
+
+export function AttemptReview({ attemptId, reviewRef }: AttemptReviewProps) {
   const [expanded, setExpanded] = useState(false)
   const [onlyWrong, setOnlyWrong] = useState(false)
   const [state, setState] = useState<ReviewState>({ status: 'idle' })
+  const sectionRef = useRef<HTMLElement | null>(null)
   const panelId = useId()
   const loading = state.status === 'loading'
+
+  useImperativeHandle(reviewRef, () => ({
+    openWrongQuestions() {
+      setExpanded(true)
+      setOnlyWrong(true)
+      setState((current) => (current.status === 'idle' || current.status === 'error' ? { status: 'loading' } : current))
+      if (typeof sectionRef.current?.scrollIntoView === 'function') {
+        sectionRef.current.scrollIntoView({ behavior: 'smooth', block: 'start' })
+      }
+    },
+  }))
 
   useEffect(() => {
     if (!loading) return
@@ -34,7 +55,7 @@ export function AttemptReview({ attemptId }: { attemptId: string }) {
   const visibleQuestions = state.status === 'ready' ? selectReviewQuestions(state.questions, onlyWrong) : []
 
   return (
-    <section className="result-section attempt-review" aria-labelledby={`${panelId}-title`}>
+    <section ref={sectionRef} className="result-section attempt-review" aria-labelledby={`${panelId}-title`}>
       <h2 className="attempt-review__heading" id={`${panelId}-title`}>
         <button
           type="button"

@@ -1,5 +1,5 @@
-import { useEffect, useState } from 'react'
-import { AttemptReview } from '../../components/reports/AttemptReview'
+import { useEffect, useRef, useState } from 'react'
+import { AttemptReview, type AttemptReviewHandle } from '../../components/reports/AttemptReview'
 import { PopulationComparison } from '../../components/reports/PopulationComparison'
 import { DimensionBars } from '../../components/reports/DimensionBars'
 import { LearningRecommendations } from '../../components/reports/LearningRecommendations'
@@ -40,6 +40,7 @@ interface ResultPageProps {
 export function ResultPage({ attemptId, onOpenHistory, onOpenWrongbook }: ResultPageProps) {
   const [state, setState] = useState<PageState>({ status: 'loading' })
   const [reloadToken, setReloadToken] = useState(0)
+  const attemptReviewRef = useRef<AttemptReviewHandle>(null)
 
   useEffect(() => {
     const controller = new AbortController()
@@ -156,7 +157,7 @@ export function ResultPage({ attemptId, onOpenHistory, onOpenWrongbook }: Result
         本页只描述本次抽取题目的作答表现，不代表完整工程能力、岗位胜任力或就业概率。
       </p>
 
-      <AttemptReview key={`review-${attemptId}`} attemptId={attemptId} />
+      <AttemptReview key={`review-${attemptId}`} attemptId={attemptId} reviewRef={attemptReviewRef} />
 
       <section className="result-section" aria-labelledby="result-charts-title">
         <h2 className="result-section__title" id="result-charts-title">
@@ -208,7 +209,12 @@ export function ResultPage({ attemptId, onOpenHistory, onOpenWrongbook }: Result
         </p>
       </section>
 
-      <LearningRecommendations key={`recommendations-${attemptId}`} attemptId={attemptId} />
+      <LearningRecommendations
+        key={`recommendations-${attemptId}`}
+        attemptId={attemptId}
+        onOpenWrongReview={() => attemptReviewRef.current?.openWrongQuestions()}
+        onOpenWrongbook={onOpenWrongbook}
+      />
 
       <section className="result-section" aria-labelledby="result-table-title">
         <h2 className="result-section__title" id="result-table-title">

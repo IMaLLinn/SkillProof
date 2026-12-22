@@ -167,3 +167,31 @@
 .result-page .learning-practice-body label { display: block; padding: 9px 0; cursor: pointer; }
 .result-page .learning-practice-body { font-size: 16px; white-space: pre-wrap; overflow-wrap: anywhere; }
 .result-page .learning-practice-body input { margin-right: 8px; }
+
+.result-page .learning-fallback {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.result-page .learning-group + .learning-fallback,
+.result-page .learning-fold + .learning-fallback {
+  margin-top: 14px;
+}
+
+.result-page .learning-fallback__message,
+.result-page .learning-fallback__hint {
+  margin: 0;
+}
+
+.result-page .learning-fallback__hint {
+  color: var(--result-muted);
+  font-size: 14px;
+}
+
+.result-page .learning-fallback__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 4px;
+}

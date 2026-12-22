@@ -1,13 +1,45 @@
 import { useId, useEffect, useState } from 'react'
-import { checkLearningAnswer, type LearningQuestion, fetchRecommendations, type Recommendation } from '../../lib/reportApi'
+import {
+  checkLearningAnswer,
+  fetchRecommendations,
+  type LearningQuestion,
+  type RecommendationsResponse,
+} from '../../lib/reportApi'
 import '../../styles/recommendations.css'
 
 type State =
   | { status: 'loading' }
-  | { status: 'ready'; items: Recommendation[]; allCorrect: boolean }
+  | ({ status: 'ready' } & RecommendationsResponse)
   | { status: 'error' }
 
-export function LearningRecommendations({ attemptId }: { attemptId: string }) {
+interface LearningRecommendationsProps {
+  attemptId: string
+  onOpenWrongReview?: () => void
+  onOpenWrongbook?: () => void
+}
+
+function buildUnmatchedMessage(
+  hasMatchedItems: boolean,
+  wrongCount: number | null,
+  unmatchedQuestionNumbers: number[],
+): string {
+  const numberLabel = unmatchedQuestionNumbers.length > 0
+    ? `（第 ${unmatchedQuestionNumbers.join('、')} 题）`
+    : ''
+  if (hasMatchedItems) {
+    return `另有 ${unmatchedQuestionNumbers.length} 道错题${numberLabel}暂未匹配到对应学习资料（可能尚无对应资料或题库版本已更新），系统不推荐无关资料。`
+  }
+  if (wrongCount !== null && wrongCount > 0) {
+    return `本次答错 ${wrongCount} 道题${numberLabel}，但当前题库版本中暂未匹配到对应的学习资料，系统不推荐无关资料。`
+  }
+  return '本次错题暂未匹配到对应的学习资料（可能尚无对应资料或题库版本已更新），系统不推荐无关资料。'
+}
+
+export function LearningRecommendations({
+  attemptId,
+  onOpenWrongReview,
+  onOpenWrongbook,
+}: LearningRecommendationsProps) {
   const [state, setState] = useState<State>({ status: 'loading' })
   const [expanded, setExpanded] = useState(false)
   const [retry, setRetry] = useState(0)
@@ -29,6 +61,11 @@ export function LearningRecommendations({ attemptId }: { attemptId: string }) {
     setRetry((value) => value + 1)
   }
 
+  const showUnmatchedNotice =
+    state.status === 'ready' &&
+    !state.allCorrect &&
+    (state.items.length === 0 || state.unmatchedQuestionNumbers.length > 0)
+
   return (
     <section className="result-section" aria-labelledby="result-learning-title">
       <h2 className="result-section__title" id="result-learning-title">学习建议</h2>
@@ -41,8 +78,8 @@ export function LearningRecommendations({ attemptId }: { attemptId: string }) {
           <button type="button" className="result-state__action" onClick={reload}>重试</button>
         </div>
       )}
-      {state.status === 'ready' && state.items.length === 0 && (
-        <p className="result-empty" role="status">{state.allCorrect ? '本次全部答对，暂无需要复习的考点。' : '本次暂无学习建议。'}</p>
+      {state.status === 'ready' && state.allCorrect && state.items.length === 0 && (
+        <p className="result-empty" role="status">本次全部答对，暂无需要复习的考点。</p>
       )}
       {state.status === 'ready' && state.items.map((dimension, index) => (
         <div className="learning-group" hidden={!expanded && index >= 3} key={dimension.id + dimension.resources[0]?.title}>
@@ -52,7 +89,7 @@ export function LearningRecommendations({ attemptId }: { attemptId: string }) {
           </header>
           <ul className="learning-list">
             {dimension.resources.map((resource) => (
-              <li className="learning-resource" key={resource.topicId}>
+              <li className="learning-resource" key={resource.topicId + resource.title}>
                 <div className="learning-resource-main">
                   <h4>{resource.title}</h4>
                   <p className="learning-copy">{resource.summary}</p>
@@ -74,6 +111,34 @@ export function LearningRecommendations({ attemptId }: { attemptId: string }) {
         <button className="learning-fold" aria-expanded={expanded} onClick={() => setExpanded(!expanded)}>
           {expanded ? '收起 ⌃' : `展开其余${state.items.length - 3}条建议 ﹀`}
         </button>
+      )}
+      {showUnmatchedNotice && (
+        <div className="result-empty learning-fallback" role="status">
+          <p className="learning-fallback__message">
+            {buildUnmatchedMessage(
+              state.items.length > 0,
+              state.wrongCount,
+              state.unmatchedQuestionNumbers,
+            )}
+          </p>
+          <p className="learning-fallback__hint">
+            建议先查看本次错题解析，或前往错题本复习与重练。
+          </p>
+          {(onOpenWrongReview || onOpenWrongbook) && (
+            <div className="learning-fallback__actions">
+              {onOpenWrongReview && (
+                <button type="button" className="result-state__action" onClick={onOpenWrongReview}>
+                  查看错题解析
+                </button>
+              )}
+              {onOpenWrongbook && (
+                <button type="button" className="result-state__action" onClick={onOpenWrongbook}>
+                  进入错题本
+                </button>
+              )}
+            </div>
+          )}
+        </div>
       )}
     </section>
   )

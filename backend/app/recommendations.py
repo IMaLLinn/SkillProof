@@ -56,19 +56,22 @@ def matched_resources(row, resources):
     wrong = [(i, q) for i, q in enumerate(json.loads(row["questions_json"]), 1)
              if set(answers.get(q["id"], [])) != set(q["correct"])]
     matches = []
+    matched_numbers = set()
     for dimension, entries in resources.items():
         for entry in entries:
             numbers = [i for i, q in wrong if q["topicId"] == entry["topicId"]
                        and entry["questions"].get(q["id"]) == q["version"]]
             if numbers:
                 matches.append((dimension, entry, numbers))
+                matched_numbers.update(numbers)
     matches.sort(key=lambda m: (-len(m[2]), m[2][0]))
-    return matches, len(wrong)
+    unmatched = [i for i, _ in wrong if i not in matched_numbers]
+    return matches, len(wrong), len(matched_numbers), unmatched
 
 
 def candidates(con, user_id, row, request):
     resources = read_resources(request.app.state.settings.content_dir / "learning-resources.json")
-    matches, errors = matched_resources(row, resources)
+    matches, errors, matched_errors, unmatched = matched_resources(row, resources)
     excluded = {q["id"] for q in json.loads(row["questions_json"])}
     for active in con.execute(
         "SELECT questions_json FROM attempts WHERE user_id=? AND status='in_progress'", (user_id,)
@@ -99,7 +102,12 @@ def candidates(con, user_id, row, request):
             resource["practice"] = {**question_view(q), "version": q["version"]}
             break
         items.append({**dimensions[dimension], "resources": [resource]})
-    return {"items": items, "wrongCount": errors}, practices
+    return {
+        "items": items,
+        "wrongCount": errors,
+        "matchedWrongCount": matched_errors,
+        "unmatchedQuestionNumbers": unmatched,
+    }, practices
 
 
 @router.get("/reports/{attempt_id}/recommendations")

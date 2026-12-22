@@ -35,7 +35,8 @@
       "FCC-GENERAL_CS-171": 2
     },
     "practiceIds": {
-      "FCC-GENERAL_CS-171": 2
+      "FCC-GENERAL_CS-171": 2,
+      "SP5-ALG-001": 2
     }
   },
   {
@@ -182,7 +183,9 @@
       "FCC-JAVASCRIPT-031": 1
     },
     "practiceIds": {
-      "FCC-JAVASCRIPT-006": 1
+      "FCC-JAVASCRIPT-006": 1,
+      "FCC-JAVASCRIPT-065": 1,
+      "FCC-JAVASCRIPT-031": 1
     }
   },
   {
@@ -197,7 +200,8 @@
       "FCC-JAVASCRIPT-104": 1
     },
     "practiceIds": {
-      "FCC-JAVASCRIPT-063": 1
+      "FCC-JAVASCRIPT-063": 1,
+      "FCC-JAVASCRIPT-104": 1
     }
   },
   {
@@ -225,7 +229,9 @@
       "FCC-JAVASCRIPT-051": 2
     },
     "practiceIds": {
-      "FCC-JAVASCRIPT-191": 1
+      "FCC-JAVASCRIPT-191": 1,
+      "FCC-JAVASCRIPT-128": 2,
+      "FCC-JAVASCRIPT-051": 2
     }
   },
   {
@@ -252,7 +258,8 @@
       "FCC-JAVASCRIPT-091": 2
     },
     "practiceIds": {
-      "FCC-JAVASCRIPT-091": 2
+      "FCC-JAVASCRIPT-091": 2,
+      "FCC-JAVASCRIPT-117": 1
     }
   },
   {
@@ -266,5 +273,5029 @@
       "FCC-JAVASCRIPT-073": 1
     },
     "practiceIds": {}
+  },
+  {
+    "topicId": "programming.queue",
+    "title": "队列与先进先出特性",
+    "summary": "队列按先进先出顺序处理元素，适合按到达顺序调度任务。注意区分队列、栈、集合和映射各自的访问语义。",
+    "source": "Python 3官方文档（英文）",
+    "url": "https://docs.python.org/3/tutorial/datastructures.html#using-lists-as-queues",
+    "questions": {
+      "SP5-PRG-001": 2
+    },
+    "practiceIds": {},
+    "topic": "队列与先进先出"
+  },
+  {
+    "topicId": "programming.input-validation",
+    "title": "服务端输入校验与参数边界",
+    "summary": "服务端必须独立校验请求参数的类型、取值范围与单次查询上限，不能依赖前端校验，也不应将非法参数静默改写为默认值。",
+    "source": "OWASP 安全指南（英文）",
+    "url": "https://cheatsheetseries.owasp.org/cheatsheets/Input_Validation_Cheat_Sheet.html",
+    "questions": {
+      "SP5-PRG-002": 2
+    },
+    "practiceIds": {},
+    "topic": "输入校验与边界"
+  },
+  {
+    "topicId": "programming.money-representation",
+    "title": "十进制金额表示与精度控制",
+    "summary": "二进制浮点数无法精确表示部分十进制小数。处理金额时应使用整数最小货币单位（如分）或十进制 Decimal 类型并从准确形式构造。",
+    "source": "Python 3官方文档（英文）",
+    "url": "https://docs.python.org/3/library/decimal.html",
+    "questions": {
+      "SP5-PRG-005": 4
+    },
+    "practiceIds": {},
+    "topic": "金额表示与数值精度"
+  },
+  {
+    "topicId": "programming.hash-key",
+    "title": "哈希键的不变性与相等语义",
+    "summary": "作为哈希表键的对象在存入期间须保持哈希值与判等字段不变；允许不同键发生哈希碰撞，但相等对象必须具有一致的哈希值。",
+    "source": "Python 3官方文档（英文）",
+    "url": "https://docs.python.org/3/reference/datamodel.html#object.__hash__",
+    "questions": {
+      "SP5-PRG-006": 3
+    },
+    "practiceIds": {},
+    "topic": "哈希键与相等关系"
+  },
+  {
+    "topicId": "programming.copy-isolation",
+    "title": "嵌套可变对象的深拷贝隔离",
+    "summary": "浅拷贝仅复制最外层容器，嵌套列表仍共享引用。需要返回与缓存完全隔离的嵌套数据时，应使用深拷贝或无损序列化重建。",
+    "source": "Python 3官方文档（英文）",
+    "url": "https://docs.python.org/3/library/copy.html",
+    "questions": {
+      "SP5-PRG-007": 4
+    },
+    "practiceIds": {},
+    "topic": "嵌套数据的隔离"
+  },
+  {
+    "topicId": "algorithms.complexity",
+    "title": "渐近时间复杂度分析",
+    "summary": "渐近分析关注随输入规模增长的阶数并忽略常数因子：顺序线性循环仍为 O(n)，双重嵌套循环为 O(n²)，规模折半的过程为 O(log n)。",
+    "source": "OI Wiki（中文）",
+    "url": "https://oi-wiki.org/basic/complexity/",
+    "questions": {
+      "SP5-ALG-002": 2
+    },
+    "practiceIds": {},
+    "topic": "时间复杂度分析"
+  },
+  {
+    "topicId": "algorithms.deduplication",
+    "title": "哈希集合查重与时空代价",
+    "summary": "在单次哈希查找和插入期望 O(1) 的前提下，遍历 n 个元素判重期望耗时 O(n)，最坏全部不重复时额外空间上界为 O(n)。",
+    "source": "Princeton Algorithms 教材（英文）",
+    "url": "https://algs4.cs.princeton.edu/34hash/",
+    "questions": {
+      "SP5-ALG-003": 3
+    },
+    "practiceIds": {},
+    "topic": "哈希集合与去重"
+  },
+  {
+    "topicId": "algorithms.merge",
+    "title": "双指针合并有序序列",
+    "summary": "合并两个非降序数组时，双指针每步比较当前较小元素并前移，可在线性时间 O(n+m) 内完成并保留重复元素。",
+    "source": "Princeton Algorithms 教材（英文）",
+    "url": "https://algs4.cs.princeton.edu/22mergesort/",
+    "questions": {
+      "SP5-ALG-005": 3
+    },
+    "practiceIds": {},
+    "topic": "有序序列合并"
+  },
+  {
+    "topicId": "algorithms.top-k",
+    "title": "最小堆维护流式 Top-K",
+    "summary": "使用容量为 k 的最小堆维护当前最大的 k 个元素，堆顶即最小候选；单次替换调整耗时 O(log k)，整体空间为 O(k)。",
+    "source": "Princeton Algorithms 教材（英文）",
+    "url": "https://algs4.cs.princeton.edu/24pq/",
+    "questions": {
+      "SP5-ALG-006": 4
+    },
+    "practiceIds": {},
+    "topic": "流式 Top-K"
+  },
+  {
+    "topicId": "algorithms.directed-cycle",
+    "title": "有向图环检测与拓扑排序",
+    "summary": "DFS 判环需区分当前递归栈上的顶点与已完成顶点，指向递归栈顶点的回边表示存在环；Kahn 拓扑排序结束后若仍有剩余顶点也说明存在环。",
+    "source": "Princeton Algorithms 教材（英文）",
+    "url": "https://algs4.cs.princeton.edu/42digraph/",
+    "questions": {
+      "SP5-ALG-007": 4
+    },
+    "practiceIds": {},
+    "topic": "有向图环检测"
+  },
+  {
+    "topicId": "database.sql-filter",
+    "title": "SQL SELECT 查询与 WHERE 过滤",
+    "summary": "SELECT 指定投影列，WHERE 按条件过滤结果行，注意区分查询语句与 INSERT、UPDATE、DELETE 等写操作语句。",
+    "source": "PostgreSQL 官方文档（英文）",
+    "url": "https://www.postgresql.org/docs/current/tutorial-select.html",
+    "questions": {
+      "SP5-DB-001": 2
+    },
+    "practiceIds": {
+      "FCC-SQL-006": 1
+    },
+    "topic": "SQL 查询与过滤"
+  },
+  {
+    "topicId": "database.transaction-atomicity",
+    "title": "数据库事务与原子性回滚",
+    "summary": "事务原子性要求同一事务中的多个操作要么全部提交生效，要么在失败回滚时全部撤销，避免留下部分写入的中间状态。",
+    "source": "PostgreSQL 官方文档（英文）",
+    "url": "https://www.postgresql.org/docs/current/tutorial-transactions.html",
+    "questions": {
+      "SP5-DB-003": 3
+    },
+    "practiceIds": {
+      "FCC-SQL-126": 2
+    },
+    "topic": "事务原子性"
+  },
+  {
+    "topicId": "database.index-tradeoff",
+    "title": "B-tree 索引原理与读写权衡",
+    "summary": "B-tree 索引能加速等值与范围查询，但会带来额外存储与写入维护开销，且复合索引的匹配效果受最左前缀和统计信息影响。",
+    "source": "PostgreSQL 官方文档（英文）",
+    "url": "https://www.postgresql.org/docs/current/indexes-intro.html",
+    "questions": {
+      "SP5-DB-005": 3
+    },
+    "practiceIds": {},
+    "topic": "索引与执行计划"
+  },
+  {
+    "topicId": "database.optimistic-concurrency",
+    "title": "条件更新与乐观并发控制",
+    "summary": "通过在 UPDATE 的 WHERE 子句中校验版本号并检查受影响行数，可在无长锁情况下发现并发修改冲突并避免覆盖他人更新。",
+    "source": "PostgreSQL 官方文档（英文）",
+    "url": "https://www.postgresql.org/docs/current/sql-update.html",
+    "questions": {
+      "SP5-DB-006": 4
+    },
+    "practiceIds": {},
+    "topic": "乐观并发控制"
+  },
+  {
+    "topicId": "database.transactional-outbox",
+    "title": "事务 Outbox 模式与消息可靠发布",
+    "summary": "将业务数据变更与待发送事件写入同一本地事务中的 Outbox 表，再由独立中继投递，避免数据库提交与消息发送不一致。",
+    "source": "AWS Prescriptive Guidance（英文）",
+    "url": "https://docs.aws.amazon.com/prescriptive-guidance/latest/cloud-design-patterns/transactional-outbox.html",
+    "questions": {
+      "SP5-DB-007": 4
+    },
+    "practiceIds": {},
+    "topic": "事务 Outbox 与重复投递"
+  },
+  {
+    "topicId": "network.http-content-type",
+    "title": "HTTP Content-Type 与媒体类型",
+    "summary": "Content-Type 首部声明请求或响应消息体的媒体类型，帮助服务端和客户端按约定格式解析负载内容。",
+    "source": "RFC 9110（英文）",
+    "url": "https://www.rfc-editor.org/rfc/rfc9110.html#section-8.3",
+    "questions": {
+      "SP5-NET-001": 2
+    },
+    "practiceIds": {},
+    "topic": "HTTP 内容类型"
+  },
+  {
+    "topicId": "network.http-created",
+    "title": "HTTP 201 Created 资源创建响应",
+    "summary": "服务端成功创建新资源时应返回 201 Created 状态码，并通常配合 Location 首部指明新资源的访问地址。",
+    "source": "RFC 9110（英文）",
+    "url": "https://www.rfc-editor.org/rfc/rfc9110.html#section-15.3.2",
+    "questions": {
+      "SP5-NET-003": 3
+    },
+    "practiceIds": {},
+    "topic": "HTTP 创建资源响应"
+  },
+  {
+    "topicId": "network.safe-retry",
+    "title": "超时重试与幂等接口设计",
+    "summary": "请求超时不代表服务端未执行操作。对非幂等写接口重试需配合幂等键与退避策略，避免重复扣款或放大服务雪崩。",
+    "source": "AWS Builders' Library（英文）",
+    "url": "https://aws.amazon.com/builders-library/making-retries-safe-with-idempotent-APIs/",
+    "questions": {
+      "SP5-NET-005": 3
+    },
+    "practiceIds": {},
+    "topic": "超时与安全重试"
+  },
+  {
+    "topicId": "network.proxy-trust",
+    "title": "反向代理与转发头信任边界",
+    "summary": "客户端可自行伪造 X-Forwarded-For 等请求头。应用或网关只应信任来自受控反向代理网段的转发头信息。",
+    "source": "NGINX 官方文档（英文）",
+    "url": "https://nginx.org/en/docs/http/ngx_http_realip_module.html",
+    "questions": {
+      "SP5-NET-006": 4
+    },
+    "practiceIds": {},
+    "topic": "反向代理与转发头信任"
+  },
+  {
+    "topicId": "network.session-request-security",
+    "title": "Cookie 会话、CSRF 防护与对象级授权",
+    "summary": "使用 Cookie 认证时需结合 CSRF 校验（如令牌和 Origin 检查）防御跨站写请求，并对每条私有资源执行所属用户授权校验。",
+    "source": "OWASP 安全指南（英文）",
+    "url": "https://cheatsheetseries.owasp.org/cheatsheets/Cross-Site_Request_Forgery_Prevention_Cheat_Sheet.html",
+    "questions": {
+      "SP5-NET-007": 4
+    },
+    "practiceIds": {},
+    "topic": "Cookie 会话、CSRF 与对象授权"
+  },
+  {
+    "topicId": "os.process-isolation",
+    "title": "进程地址空间与 fork 隔离",
+    "summary": "进程拥有各自独立的虚拟地址空间；fork 创建子进程后，父子进程对内存的修改互不影响，而非直接共享普通变量。",
+    "source": "Linux man-pages（英文）",
+    "url": "https://man7.org/linux/man-pages/man2/fork.2.html",
+    "questions": {
+      "SP5-OS-001": 2
+    },
+    "practiceIds": {},
+    "topic": "进程地址空间"
+  },
+  {
+    "topicId": "os.blocking-io",
+    "title": "阻塞 I/O 与事件循环调度",
+    "summary": "在单线程事件循环中直接执行同步阻塞调用会卡住其他协程的调度；应改用异步非阻塞接口或交由独立线程/进程池执行。",
+    "source": "Python 3官方文档（英文）",
+    "url": "https://docs.python.org/3/library/asyncio-dev.html#running-blocking-code",
+    "questions": {
+      "SP5-OS-004": 3
+    },
+    "practiceIds": {},
+    "topic": "阻塞 I/O 与事件循环"
+  },
+  {
+    "topicId": "os.deadlock-prevention",
+    "title": "多锁顺序与死锁预防",
+    "summary": "多个线程按相反顺序申请两把及以上互斥锁会导致循环等待死锁。统一全局加锁顺序可从根本上消除循环等待条件。",
+    "source": "Oracle 多线程编程指南（英文）",
+    "url": "https://docs.oracle.com/cd/E19683-01/806-6867/sync-ex-3/index.html",
+    "questions": {
+      "SP5-OS-005": 3
+    },
+    "practiceIds": {},
+    "topic": "多锁与死锁风险"
+  },
+  {
+    "topicId": "os.condition-variable",
+    "title": "条件变量等待与 while 谓词重检",
+    "summary": "条件变量唤醒后可能出现虚假唤醒或资源已被其他线程取走，因此在重新获锁后必须在 while 循环中再次检查业务条件。",
+    "source": "Python 3官方文档（英文）",
+    "url": "https://docs.python.org/3/library/threading.html#condition-objects",
+    "questions": {
+      "SP5-OS-006": 4
+    },
+    "practiceIds": {},
+    "topic": "条件变量与谓词重检"
+  },
+  {
+    "topicId": "os.bounded-buffer",
+    "title": "有界缓冲区与信号量同步顺序",
+    "summary": "生产者-消费者模型中应先获取空位或元素配额信号量，再短暂持有互斥锁操作缓冲区，避免持锁等待引发死锁。",
+    "source": "OSTEP 操作系统教材（英文）",
+    "url": "https://pages.cs.wisc.edu/~remzi/OSTEP/threads-sema.pdf",
+    "questions": {
+      "SP5-OS-007": 4
+    },
+    "practiceIds": {},
+    "topic": "有界缓冲区与信号量"
+  },
+  {
+    "topicId": "software.safe-logging",
+    "title": "故障排查日志与敏感信息脱敏",
+    "summary": "日志应记录关联 ID 与错误类别以便定位故障，同时严禁写入密码、令牌、会话凭据等敏感信息，并对日志访问做权限限制。",
+    "source": "OWASP 安全指南（英文）",
+    "url": "https://cheatsheetseries.owasp.org/cheatsheets/Logging_Cheat_Sheet.html",
+    "questions": {
+      "SP5-SWE-002": 2
+    },
+    "practiceIds": {},
+    "topic": "日志与敏感信息"
+  },
+  {
+    "topicId": "software.idempotency-test",
+    "title": "幂等接口的验收测试设计",
+    "summary": "验证写接口幂等性需使用相同幂等键和请求体重复调用，同时断言返回对象一致且数据库或库存副作用仅生效一次。",
+    "source": "AWS Builders' Library（英文）",
+    "url": "https://aws.amazon.com/builders-library/making-retries-safe-with-idempotent-APIs/",
+    "questions": {
+      "SP5-SWE-003": 3
+    },
+    "practiceIds": {},
+    "topic": "幂等请求的验收测试"
+  },
+  {
+    "topicId": "software.ci-delivery",
+    "title": "持续集成流水线与依赖锁定",
+    "summary": "通过锁定依赖版本保证构建可复现，将静态检查和自动化测试作为发布门禁，任一检查失败时阻止自动部署。",
+    "source": "GitHub Docs（英文）",
+    "url": "https://docs.github.com/en/actions/get-started/continuous-integration",
+    "questions": {
+      "SP5-SWE-005": 3
+    },
+    "practiceIds": {},
+    "topic": "持续集成与依赖锁定"
+  },
+  {
+    "topicId": "software.schema-migration",
+    "title": "扩展-迁移-收缩的兼容性数据库迁移",
+    "summary": "滚动发布期间新旧版本并存，改字段名应采用先新增并双写回填、待旧实例全部下线后再收缩清理旧字段的兼容迁移流程。",
+    "source": "Prisma 文档（英文）",
+    "url": "https://www.prisma.io/docs/guides/database/data-migration",
+    "questions": {
+      "SP5-SWE-006": 4
+    },
+    "practiceIds": {},
+    "topic": "兼容性数据库迁移"
+  },
+  {
+    "topicId": "software.message-idempotency",
+    "title": "至少一次投递与消费端幂等去重",
+    "summary": "面对消息重复投递，应将去重键记录与业务状态更新绑定在同一原子操作或唯一约束内，防止并发消费重复生效。",
+    "source": "AWS Prescriptive Guidance（英文）",
+    "url": "https://docs.aws.amazon.com/prescriptive-guidance/latest/cloud-design-patterns/transactional-outbox.html",
+    "questions": {
+      "SP5-SWE-007": 4
+    },
+    "practiceIds": {},
+    "topic": "至少一次投递与消费幂等"
+  },
+  {
+    "topicId": "algorithms.algorithmic-complexity",
+    "topic": "渐近复杂度与增长阶",
+    "title": "P 与 NP 问题简介",
+    "summary": "P vs. NP问题是一个计算机科学和数学中的基本问题，探讨了解决问题的效率以及可以被快速解决的问题的类别。",
+    "source": "Wikipedia（英文）",
+    "url": "https://en.wikipedia.org/wiki/P_versus_NP_problem",
+    "questions": {
+      "FCC-GENERAL_CS-169": 2
+    },
+    "practiceIds": {}
+  },
+  {
+    "topicId": "algorithms.algorithmic-complexity",
+    "topic": "渐近复杂度与增长阶",
+    "title": "常见大 O 时间复杂度速查",
+    "summary": "O(1) 不受输入大小影响，因此无论输入大小如何，它始终保持常数时间。字母n表示输入规模，而big O表示运行时间的增加。",
+    "source": "freeCodeCamp 教程（英文）",
+    "url": "https://www.freecodecamp.org/news/big-o-cheat-sheet-time-complexity-chart/",
+    "questions": {
+      "FCC-GENERAL_CS-148": 1,
+      "FCC-GENERAL_CS-152": 2
+    },
+    "practiceIds": {
+      "FCC-GENERAL_CS-148": 1,
+      "FCC-GENERAL_CS-152": 2
+    }
+  },
+  {
+    "topicId": "algorithms.algorithmic-complexity",
+    "topic": "渐近复杂度与增长阶",
+    "title": "大 O 渐近表示法基础",
+    "summary": "大O表示法是衡量算法性能的方式。",
+    "source": "freeCodeCamp 教程（英文）",
+    "url": "https://www.freecodecamp.org/news/learn-big-o-notation/",
+    "questions": {
+      "FCC-GENERAL_CS-050": 2
+    },
+    "practiceIds": {}
+  },
+  {
+    "topicId": "algorithms.algorithmic-strategies",
+    "topic": "递归、贪心与回溯",
+    "title": "分治策略与经典排序算法",
+    "summary": "合并排序递归地将数组分解为更小的数组，对这些数组进行排序，然后合并它们形成一个有序数组。",
+    "source": "freeCodeCamp 教程（英文）",
+    "url": "https://www.freecodecamp.org/news/an-intro-to-advanced-sorting-algorithms-merge-quick-radix-sort-in-javascript-b65842194597/",
+    "questions": {
+      "FCC-GENERAL_CS-056": 1
+    },
+    "practiceIds": {}
+  },
+  {
+    "topicId": "algorithms.algorithmic-strategies",
+    "topic": "递归、贪心与回溯",
+    "title": "递归原理与调用栈结构",
+    "summary": "普通递归调用中，后发起的调用先返回，这与栈的后进先出顺序一致。",
+    "source": "freeCodeCamp 教程（英文）",
+    "url": "https://www.freecodecamp.org/news/how-recursion-works-explained-with-flowcharts-and-a-video-de61f40cb7f9/",
+    "questions": {
+      "FCC-GENERAL_CS-122": 2
+    },
+    "practiceIds": {}
+  },
+  {
+    "topicId": "algorithms.algorithmic-strategies",
+    "topic": "递归、贪心与回溯",
+    "title": "数组结构与基础编程概念",
+    "summary": "数组是一个特殊的变量，可以存储多个值。",
+    "source": "freeCodeCamp 教程（英文）",
+    "url": "https://www.freecodecamp.org/news/introduction-to-computer-programming-and-computer-science-course/",
+    "questions": {
+      "FCC-GENERAL_CS-131": 1
+    },
+    "practiceIds": {}
+  },
+  {
+    "topicId": "algorithms.algorithmic-strategies",
+    "topic": "递归、贪心与回溯",
+    "title": "算法与计算指令基础",
+    "summary": "用来指定计算过程的指令集，被称为“程序”。",
+    "source": "freeCodeCamp 教程（英文）",
+    "url": "https://www.freecodecamp.org/news/what-is-programming/",
+    "questions": {
+      "FCC-GENERAL_CS-103": 2
+    },
+    "practiceIds": {}
+  },
+  {
+    "topicId": "algorithms.bst-height",
+    "topic": "二叉搜索树高度与退化",
+    "title": "二叉搜索树插入与高度退化",
+    "summary": "每个新键都会沿右子树下降并成为前一节点的右孩子。每个节点最多有一个后继，树退化为一条链。",
+    "source": "NIST 算法与数据结构词典（英文）",
+    "url": "https://xlinux.nist.gov/dads/HTML/binarySearchTree.html",
+    "questions": {
+      "FCC-GENERAL_CS-043": 1
+    },
+    "practiceIds": {}
+  },
+  {
+    "topicId": "algorithms.dynamic-programming",
+    "topic": "动态规划与子问题复用",
+    "title": "动态规划与重叠子问题复用",
+    "summary": "动态规划保存子问题的解。例如，可以通过表格或记忆化避免重复计算同一状态。",
+    "source": "NIST 算法与数据结构词典（英文）",
+    "url": "https://xlinux.nist.gov/dads/HTML/dynamicprog.html",
+    "questions": {
+      "FCC-GENERAL_CS-168": 1
+    },
+    "practiceIds": {}
+  },
+  {
+    "topicId": "algorithms.graphs",
+    "topic": "图遍历与最短路径",
+    "title": "Dijkstra 最短路与优先队列实现",
+    "summary": "最小堆提供取最小优先级元素的操作。Dijkstra 利用边权非负来保证已确定的最短距离不会因后续路径而降低。",
+    "source": "Princeton Algorithms 教材（英文）",
+    "url": "https://algs4.cs.princeton.edu/44sp/",
+    "questions": {
+      "FCC-GENERAL_CS-008": 1,
+      "FCC-GENERAL_CS-038": 1
+    },
+    "practiceIds": {
+      "FCC-GENERAL_CS-008": 1,
+      "FCC-GENERAL_CS-038": 1
+    }
+  },
+  {
+    "topicId": "algorithms.graphs",
+    "topic": "图遍历与最短路径",
+    "title": "无向图中的桥（割边）",
+    "summary": "桥又称割边。删除桥会断开原有连通部分，割点则是会产生这类效果的顶点。",
+    "source": "NetworkX 官方文档（英文）",
+    "url": "https://networkx.org/documentation/stable/reference/algorithms/generated/networkx.algorithms.bridges.bridges.html",
+    "questions": {
+      "FCC-GENERAL_CS-025": 1
+    },
+    "practiceIds": {}
+  },
+  {
+    "topicId": "algorithms.graphs",
+    "topic": "图遍历与最短路径",
+    "title": "无向图中的割点（关节点）",
+    "summary": "割点也称关节点。割边是删除后使连通分量增多的一条边，叶节点和割集的定义不同。",
+    "source": "NetworkX 官方文档（英文）",
+    "url": "https://networkx.org/documentation/stable/reference/algorithms/generated/networkx.algorithms.components.articulation_points.html",
+    "questions": {
+      "FCC-GENERAL_CS-024": 1
+    },
+    "practiceIds": {}
+  },
+  {
+    "topicId": "algorithms.graphs",
+    "topic": "图遍历与最短路径",
+    "title": "有向生成树（外向树）性质",
+    "summary": "有向树沿根到子树展开，不可能存在有向环。一般有向无环图可以不连通或含多个入度为零的顶点。",
+    "source": "NetworkX 官方文档（英文）",
+    "url": "https://networkx.org/documentation/stable/reference/algorithms/generated/networkx.algorithms.tree.recognition.is_arborescence.html",
+    "questions": {
+      "FCC-GENERAL_CS-032": 1
+    },
+    "practiceIds": {}
+  },
+  {
+    "topicId": "algorithms.graphs",
+    "topic": "图遍历与最短路径",
+    "title": "图的最短路径与 Dijkstra 图解",
+    "summary": "Dijkstra算法可以找到从某个节点（称为“源节点”）到整个图中其他节点的最短路径，并产生一个最短路径树。",
+    "source": "freeCodeCamp 教程（英文）",
+    "url": "https://www.freecodecamp.org/news/dijkstras-shortest-path-algorithm-visual-introduction/",
+    "questions": {
+      "FCC-GENERAL_CS-136": 1
+    },
+    "practiceIds": {}
+  },
+  {
+    "topicId": "algorithms.graphs",
+    "topic": "图遍历与最短路径",
+    "title": "稠密图的邻接矩阵存储",
+    "summary": "矩阵总是使用 Θ(V²) 个单元，稠密图的边数也与 V² 同阶。给出下标后可直接访问矩阵单元。",
+    "source": "NIST 算法与数据结构词典（英文）",
+    "url": "https://xlinux.nist.gov/dads/HTML/adjacencyMatrix.html",
+    "questions": {
+      "FCC-GENERAL_CS-030": 1
+    },
+    "practiceIds": {}
+  },
+  {
+    "topicId": "algorithms.hash-tables",
+    "topic": "哈希表与冲突",
+    "title": "哈希表结构与键值映射",
+    "summary": "哈希表广泛用于计算机科学中实现关联数组、数据库以及各种需要快速数据访问的应用。",
+    "source": "freeCodeCamp 教程（英文）",
+    "url": "https://www.freecodecamp.org/news/hash-tables/",
+    "questions": {
+      "FCC-GENERAL_CS-172": 1
+    },
+    "practiceIds": {}
+  },
+  {
+    "topicId": "algorithms.hash-tables",
+    "topic": "哈希表与冲突",
+    "title": "布隆过滤器与成员存在性判断",
+    "summary": "布隆过滤器的查询可能出现假阳性。在正常构建且不删除元素的前提下，已插入的元素不会被误报为不存在。",
+    "source": "NIST 算法与数据结构词典（英文）",
+    "url": "https://xlinux.nist.gov/dads/HTML/bloomFilter.html",
+    "questions": {
+      "FCC-GENERAL_CS-167": 1
+    },
+    "practiceIds": {}
+  },
+  {
+    "topicId": "algorithms.linked-list",
+    "topic": "链表节点及操作",
+    "title": "环形链表与快慢指针判环",
+    "summary": "Floyd 快慢指针算法可用于检测链表中是否存在环。快指针每次前进两个节点，慢指针每次前进一个节点。如果两者相遇，说明链表有环。如果任一指针到达 null，则链表无环。",
+    "source": "Wikipedia（英文）",
+    "url": "https://en.wikipedia.org/wiki/Cycle_detection",
+    "questions": {
+      "FCC-GENERAL_CS-164": 1
+    },
+    "practiceIds": {}
+  },
+  {
+    "topicId": "algorithms.linked-list",
+    "topic": "链表节点及操作",
+    "title": "链表节点与指针引用结构",
+    "summary": "链表包含节点，每个节点包含数据和指向下一个节点的引用，以便访问下一个节点的数据，并通过遍历直到指向空指针时获取所有节点的信息。",
+    "source": "freeCodeCamp 教程（英文）",
+    "url": "https://www.freecodecamp.org/news/how-linked-lists-work/",
+    "questions": {
+      "FCC-GENERAL_CS-161": 2
+    },
+    "practiceIds": {}
+  },
+  {
+    "topicId": "algorithms.linked-list-insertion",
+    "topic": "单链表头插",
+    "title": "单链表头插法与常数时间操作",
+    "summary": "只需令新节点指向原表头，再更新头指针。操作次数与链表长度无关，无需遍历。",
+    "source": "NIST 算法与数据结构词典（英文）",
+    "url": "https://xlinux.nist.gov/dads/HTML/linkedList.html",
+    "questions": {
+      "FCC-GENERAL_CS-009": 1
+    },
+    "practiceIds": {}
+  },
+  {
+    "topicId": "algorithms.merge-sort-recursion",
+    "topic": "归并排序与递归",
+    "title": "自顶向下归并排序与递归分治",
+    "summary": "排序函数对更小的输入调用自己，达到长度不超过 1 的基本情况后返回，再合并两个有序部分。",
+    "source": "NIST 算法与数据结构词典（英文）",
+    "url": "https://xlinux.nist.gov/dads/HTML/mergesort.html",
+    "questions": {
+      "FCC-GENERAL_CS-144": 1
+    },
+    "practiceIds": {}
+  },
+  {
+    "topicId": "algorithms.search-complexity",
+    "topic": "二分与线性查找的复杂度",
+    "title": "二分查找与线性查找最坏复杂度对比",
+    "summary": "二分查找在每次比较后舍弃约一半区间，最坏需要对数次比较。线性查找最坏需要逐个查看 n 项。",
+    "source": "NIST 算法与数据结构词典（英文）",
+    "url": "https://xlinux.nist.gov/dads/HTML/binarySearch.html",
+    "questions": {
+      "FCC-GENERAL_CS-140": 1
+    },
+    "practiceIds": {}
+  },
+  {
+    "topicId": "algorithms.sorting",
+    "topic": "排序算法与代价",
+    "title": "冒泡排序原理与相邻交换过程",
+    "summary": "冒泡排序反复比较相邻元素，并在顺序不正确时交换它们。",
+    "source": "freeCodeCamp 教程（英文）",
+    "url": "https://www.freecodecamp.org/news/sorting-algorithms-explained-with-examples-in-python-java-and-c/",
+    "questions": {
+      "FCC-GENERAL_CS-143": 2
+    },
+    "practiceIds": {}
+  },
+  {
+    "topicId": "algorithms.sorting",
+    "topic": "排序算法与代价",
+    "title": "排序算法的作用与分类",
+    "summary": "排序算法重要，因为它们可以通过特定顺序减少问题的复杂性，从而更容易解决并简化各种任务和流程。",
+    "source": "freeCodeCamp 教程（英文）",
+    "url": "https://www.freecodecamp.org/news/sorting-algorithms-explained-with-examples-in-python-java-and-c/#classification-of-a-sorting-algorithm",
+    "questions": {
+      "FCC-GENERAL_CS-153": 1
+    },
+    "practiceIds": {}
+  },
+  {
+    "topicId": "algorithms.stable-sort",
+    "topic": "排序稳定性",
+    "title": "Python sorted 的稳定排序语义",
+    "summary": "升序保证优先级 1 的两条记录先于优先级 2。稳定性要求同键记录保持输入顺序，因而 B 在 D 前，A 在 C 前。",
+    "source": "Python 3.13官方文档（英文）",
+    "url": "https://docs.python.org/3.13/library/functions.html#sorted",
+    "questions": {
+      "SP64-ALG-001": 1
+    },
+    "practiceIds": {}
+  },
+  {
+    "topicId": "algorithms.stable-sort",
+    "topic": "排序稳定性",
+    "title": "归并排序时间复杂度分析",
+    "summary": "归并排序采用分治策略，最好情况下的时间复杂度为 O(n log n)。",
+    "source": "freeCodeCamp 教程（英文）",
+    "url": "https://www.freecodecamp.org/news/an-intro-to-advanced-sorting-algorithms-merge-quick-radix-sort-in-javascript-b65842194597/",
+    "questions": {
+      "FCC-GENERAL_CS-132": 2
+    },
+    "practiceIds": {}
+  },
+  {
+    "topicId": "algorithms.stable-sort",
+    "topic": "排序稳定性",
+    "title": "稳定排序与不稳定排序辨析",
+    "summary": "合并排序保持元素的相对顺序，当元素值相同时，或键值相同时，保持顺序。合并排序是稳定的。",
+    "source": "freeCodeCamp 教程（英文）",
+    "url": "https://www.freecodecamp.org/news/sorting-algorithms-explained-with-examples-in-python-java-and-c/#classification-of-a-sorting-algorithm",
+    "questions": {
+      "FCC-GENERAL_CS-016": 1
+    },
+    "practiceIds": {}
+  },
+  {
+    "topicId": "algorithms.stable-sort",
+    "topic": "排序稳定性",
+    "title": "归并排序的辅助空间开销",
+    "summary": "典型数组归并排序借助辅助数组合并两半。其他三个选项可以在输入数组上移动或交换元素。",
+    "source": "NIST 算法与数据结构词典（英文）",
+    "url": "https://xlinux.nist.gov/dads/HTML/mergesort.html",
+    "questions": {
+      "FCC-GENERAL_CS-020": 1
+    },
+    "practiceIds": {}
+  },
+  {
+    "topicId": "algorithms.stable-sort",
+    "topic": "排序稳定性",
+    "title": "快速排序与枢轴划分策略",
+    "summary": "快速排序选择枢轴，并依据比较结果划分区间，再对各部分分别排序。",
+    "source": "NIST 算法与数据结构词典（英文）",
+    "url": "https://xlinux.nist.gov/dads/HTML/quicksort.html",
+    "questions": {
+      "FCC-GENERAL_CS-044": 1
+    },
+    "practiceIds": {}
+  },
+  {
+    "topicId": "algorithms.stack-queue",
+    "topic": "栈与队列",
+    "title": "优先队列与按优先级出队",
+    "summary": "优先队列在需要按重要性或紧急程度处理某些任务的场景中是必不可少的。",
+    "source": "freeCodeCamp 教程（英文）",
+    "url": "https://www.freecodecamp.org/news/priority-queue-implementation-in-java/",
+    "questions": {
+      "FCC-GENERAL_CS-170": 1
+    },
+    "practiceIds": {}
+  },
+  {
+    "topicId": "algorithms.stack-queue",
+    "topic": "栈与队列",
+    "title": "队列入队（Enqueue）操作",
+    "summary": "添加操作用于将元素添加到队列的末尾。",
+    "source": "freeCodeCamp 教程（英文）",
+    "url": "https://www.freecodecamp.org/news/queue-data-structure-definition-and-java-example-code/",
+    "questions": {
+      "FCC-GENERAL_CS-036": 2
+    },
+    "practiceIds": {}
+  },
+  {
+    "topicId": "algorithms.tree-structure",
+    "topic": "树结构与遍历",
+    "title": "按键高效检索的哈希结构",
+    "summary": "哈希表通过哈希函数实现基于键的高效检索。",
+    "source": "Wikipedia（英文）",
+    "url": "https://en.wikipedia.org/wiki/Hash_table",
+    "questions": {
+      "FCC-GENERAL_CS-177": 2
+    },
+    "practiceIds": {}
+  },
+  {
+    "topicId": "algorithms.tree-structure",
+    "topic": "树结构与遍历",
+    "title": "红黑树的时空复杂度保证",
+    "summary": "存储 n 个节点需要 O(n) 空间。红黑树无需完全平衡也能保证 O(log n) 的高度，查找、插入和删除的最坏时间为 O(log n)。",
+    "source": "Wikipedia（英文）",
+    "url": "https://en.wikipedia.org/wiki/Red%E2%80%93black_tree",
+    "questions": {
+      "FCC-GENERAL_CS-163": 2
+    },
+    "practiceIds": {}
+  },
+  {
+    "topicId": "algorithms.tree-structure",
+    "topic": "树结构与遍历",
+    "title": "Morris 中序遍历与 O(1) 额外空间",
+    "summary": "Morris 遍历无需递归或显式栈。它临时建立指向中序后继的链接，借此继续遍历，并在用完后恢复链接。",
+    "source": "Wikipedia（英文）",
+    "url": "https://en.wikipedia.org/wiki/Tree_traversal#Morris_in-order_traversal_using_threading",
+    "questions": {
+      "FCC-GENERAL_CS-157": 2
+    },
+    "practiceIds": {}
+  },
+  {
+    "topicId": "algorithms.tree-structure",
+    "topic": "树结构与遍历",
+    "title": "字典树（Trie）与前缀自动补全",
+    "summary": "字典树（Trie）是一种按字符路径存储字符串的树形数据结构，可根据输入前缀高效查找候选字符串。",
+    "source": "Wikipedia（英文）",
+    "url": "https://en.wikipedia.org/wiki/Trie",
+    "questions": {
+      "FCC-GENERAL_CS-156": 2
+    },
+    "practiceIds": {}
+  },
+  {
+    "topicId": "database.referential-actions",
+    "topic": "外键引用动作",
+    "title": "外键 ON DELETE 引用动作",
+    "summary": "ON DELETE SET NULL 把受影响的引用列设为 NULL。CASCADE 会删除依赖的子表行。",
+    "source": "PostgreSQL 官方文档（英文）",
+    "url": "https://www.postgresql.org/docs/current/ddl-constraints.html",
+    "questions": {
+      "FCC-SQL-020": 1
+    },
+    "practiceIds": {}
+  },
+  {
+    "topicId": "database.schema-design",
+    "topic": "数据建模与规范化",
+    "title": "SQL 数据操作语言（DML）语句分类",
+    "summary": "用于插入、删除和更新数据的 SQL 语句属于数据操作语言（DML）。",
+    "source": "Wikipedia（英文）",
+    "url": "https://en.wikipedia.org/wiki/Data_manipulation_language",
+    "questions": {
+      "FCC-SQL-060": 2
+    },
+    "practiceIds": {}
+  },
+  {
+    "topicId": "database.schema-design",
+    "topic": "数据建模与规范化",
+    "title": "SQL INSERT 插入行基础",
+    "summary": "INSERT 用于将指定值插入表中，有效添加数据。",
+    "source": "freeCodeCamp 教程（英文）",
+    "url": "https://www.freecodecamp.org/news/a-beginners-guide-to-sql/",
+    "questions": {
+      "FCC-SQL-004": 1
+    },
+    "practiceIds": {}
+  },
+  {
+    "topicId": "database.schema-design",
+    "topic": "数据建模与规范化",
+    "title": "常用 SQL 建表改表与列投影命令",
+    "summary": "SELECT用于确定结果中要显示哪些列。ALTER TABLE命令用于在SQL中更改表的结构等核心概念。",
+    "source": "freeCodeCamp 教程（英文）",
+    "url": "https://www.freecodecamp.org/news/basic-sql-commands/",
+    "questions": {
+      "FCC-SQL-052": 2,
+      "FCC-SQL-065": 1,
+      "FCC-SQL-085": 2
+    },
+    "practiceIds": {
+      "FCC-SQL-052": 2,
+      "FCC-SQL-065": 1,
+      "FCC-SQL-085": 2
+    }
+  },
+  {
+    "topicId": "database.schema-design",
+    "topic": "数据建模与规范化",
+    "title": "INSERT INTO 插入新行语法",
+    "summary": "INSERT INTO语句用于向表中添加新行，其中每个新行所包含的值数量应与指定列的数量相匹配。",
+    "source": "freeCodeCamp 教程（英文）",
+    "url": "https://www.freecodecamp.org/news/insert-into-sql-how-to-insert-into-a-table-query-example-statement/",
+    "questions": {
+      "FCC-SQL-028": 2
+    },
+    "practiceIds": {}
+  },
+  {
+    "topicId": "database.schema-design",
+    "topic": "数据建模与规范化",
+    "title": "NoSQL 常见数据模型分类",
+    "summary": "键值模型、文档模型和宽列模型都是 NoSQL 数据模型。中缀表达式是一种表达式记法。",
+    "source": "freeCodeCamp 教程（英文）",
+    "url": "https://www.freecodecamp.org/news/learn-nosql-in-3-hours/",
+    "questions": {
+      "FCC-SQL-050": 2
+    },
+    "practiceIds": {}
+  },
+  {
+    "topicId": "database.schema-design",
+    "topic": "数据建模与规范化",
+    "title": "SQL 基本概念与 DQL 查询语句",
+    "summary": "SQL 用于在关系数据库管理系统中存储、操作和检索数据。SQL 是 Structured Query Language 的缩写，中文为“结构化查询语言”，常用于关系数据库等核心概念。",
+    "source": "freeCodeCamp 教程（英文）",
+    "url": "https://www.freecodecamp.org/news/learn-sql-in-10-minutes/",
+    "questions": {
+      "FCC-SQL-061": 1,
+      "FCC-SQL-066": 2,
+      "FCC-SQL-091": 1
+    },
+    "practiceIds": {
+      "FCC-SQL-061": 1,
+      "FCC-SQL-066": 2,
+      "FCC-SQL-091": 1
+    }
+  },
+  {
+    "topicId": "database.schema-design",
+    "topic": "数据建模与规范化",
+    "title": "关系数据库、表结构与字段基础",
+    "summary": "DBMS 代表数据库管理系统。数据库表的每一行对应一条完整记录，由多个列值组成等核心概念。",
+    "source": "freeCodeCamp 教程（英文）",
+    "url": "https://www.freecodecamp.org/news/sql-and-databases-explained-in-plain-english/",
+    "questions": {
+      "FCC-SQL-051": 2,
+      "FCC-SQL-053": 2,
+      "FCC-SQL-056": 2,
+      "FCC-SQL-063": 2
+    },
+    "practiceIds": {
+      "FCC-SQL-051": 2,
+      "FCC-SQL-053": 2,
+      "FCC-SQL-056": 2,
+      "FCC-SQL-063": 2
+    }
+  },
+  {
+    "topicId": "database.schema-design",
+    "topic": "数据建模与规范化",
+    "title": "数据库概念与集中化数据组织",
+    "summary": "数据库是有组织地存储起来的结构化数据集合。",
+    "source": "freeCodeCamp 教程（英文）",
+    "url": "https://www.freecodecamp.org/news/sql-and-databases-full-course/",
+    "questions": {
+      "FCC-SQL-084": 2
+    },
+    "practiceIds": {}
+  },
+  {
+    "topicId": "database.schema-design",
+    "topic": "数据建模与规范化",
+    "title": "CREATE TABLE 建表语法",
+    "summary": "SQL中，表通过CREATE TABLE语句创建，同时需要指定每个列的数据类型。",
+    "source": "freeCodeCamp 教程（英文）",
+    "url": "https://www.freecodecamp.org/news/sql-create-table-statement-with-example-syntax/",
+    "questions": {
+      "FCC-SQL-026": 2
+    },
+    "practiceIds": {}
+  },
+  {
+    "topicId": "database.schema-design",
+    "topic": "数据建模与规范化",
+    "title": "SQL CHAR、VARCHAR 与 BLOB 数据类型",
+    "summary": "BLOB 是 Binary Large Object 的缩写，中文为“二进制大对象”，是一种存储二进制数据的类型。CHAR 由于分配了固定大小的存储空间，而 VARCHAR 则根据括号中的最大大小来存储。",
+    "source": "freeCodeCamp 教程（英文）",
+    "url": "https://www.freecodecamp.org/news/sql-data-types-mysql/",
+    "questions": {
+      "FCC-SQL-086": 2,
+      "FCC-SQL-113": 2
+    },
+    "practiceIds": {
+      "FCC-SQL-086": 2,
+      "FCC-SQL-113": 2
+    }
+  },
+  {
+    "topicId": "database.schema-design",
+    "topic": "数据建模与规范化",
+    "title": "SQL 临时表的用途与会话生命周期",
+    "summary": "临时SQL表是一个在数据库中特定会话或事务上下文中创建并使用的临时表。临时SQL表用于在会话或事务中临时存储数据，提供临时存储解决方案等核心概念。",
+    "source": "freeCodeCamp 教程（英文）",
+    "url": "https://www.freecodecamp.org/news/sql-temp-table-how-to-create-a-temporary-sql-table/",
+    "questions": {
+      "FCC-SQL-100": 1,
+      "FCC-SQL-118": 1,
+      "FCC-SQL-121": 2
+    },
+    "practiceIds": {
+      "FCC-SQL-100": 1,
+      "FCC-SQL-118": 1,
+      "FCC-SQL-121": 2
+    }
+  },
+  {
+    "topicId": "database.schema-design",
+    "topic": "数据建模与规范化",
+    "title": "SQL UPDATE 条件更新语句",
+    "summary": "UPDATE 命令和 WHERE 条件一起使用，用于在 SQL 表中更改名称。",
+    "source": "freeCodeCamp 教程（英文）",
+    "url": "https://www.freecodecamp.org/news/sql-update-statement-update-query-in-sql/",
+    "questions": {
+      "FCC-SQL-033": 2
+    },
+    "practiceIds": {}
+  },
+  {
+    "topicId": "database.schema-design",
+    "topic": "数据建模与规范化",
+    "title": "SQL JOIN 多表关联基础",
+    "summary": "SQL JOIN 是用于通过建立它们之间的关系来检索多个表数据的。",
+    "source": "freeCodeCamp 教程（英文）",
+    "url": "https://www.freecodecamp.org/news/the-ultimate-guide-to-sql-join-statements/",
+    "questions": {
+      "FCC-SQL-111": 1
+    },
+    "practiceIds": {}
+  },
+  {
+    "topicId": "database.schema-design",
+    "topic": "数据建模与规范化",
+    "title": "关系型数据库外键与表间引用",
+    "summary": "外键用于通过引用另一个表的主键来建立两个表之间的联系。",
+    "source": "freeCodeCamp 教程（英文）",
+    "url": "https://www.freecodecamp.org/news/what-is-a-relational-database-rdbms-definition/",
+    "questions": {
+      "FCC-SQL-037": 2
+    },
+    "practiceIds": {}
+  },
+  {
+    "topicId": "database.sql-aggregation",
+    "topic": "SQL 分组与聚合",
+    "title": "HAVING 与 GROUP BY 分组筛选",
+    "summary": "HAVING 子句与 GROUP BY 子句一起使用，用于根据指定条件过滤分组记录。",
+    "source": "freeCodeCamp 教程（英文）",
+    "url": "https://www.freecodecamp.org/news/a-beginners-guide-to-sql/#chapter7howtoperformaggregationsinsql",
+    "questions": {
+      "FCC-SQL-016": 1
+    },
+    "practiceIds": {
+      "FCC-SQL-016": 1,
+      "FCC-SQL-046": 1,
+      "FCC-SQL-049": 2,
+      "FCC-SQL-062": 1,
+      "FCC-SQL-064": 1
+    }
+  },
+  {
+    "topicId": "database.sql-aggregation",
+    "topic": "SQL 分组与聚合",
+    "title": "COUNT 聚合与 GROUP BY 分组基础",
+    "summary": "COUNT() 函数用于统计行数并返回该行数作为结果集列。GROUP BY 将分组键相同的行归为一组，便于对每个组执行聚合。",
+    "source": "freeCodeCamp 教程（英文）",
+    "url": "https://www.freecodecamp.org/news/basic-sql-commands/",
+    "questions": {
+      "FCC-SQL-046": 1,
+      "FCC-SQL-049": 2
+    },
+    "practiceIds": {
+      "FCC-SQL-046": 1,
+      "FCC-SQL-049": 2,
+      "FCC-SQL-016": 1,
+      "FCC-SQL-062": 1,
+      "FCC-SQL-064": 1
+    }
+  },
+  {
+    "topicId": "database.sql-aggregation",
+    "topic": "SQL 分组与聚合",
+    "title": "PostgreSQL 聚合函数对 NULL 与去重的处理",
+    "summary": "COUNT(*) 计入全部 4 行，COUNT(v) 计入非 NULL 的 3 行，COUNT(DISTINCT v) 只统计不同的非 NULL 值 2 和 4。",
+    "source": "PostgreSQL 官方文档（英文）",
+    "url": "https://www.postgresql.org/docs/current/functions-aggregate.html",
+    "questions": {
+      "SP64-DB-001": 1
+    },
+    "practiceIds": {}
+  },
+  {
+    "topicId": "database.sql-aggregation",
+    "topic": "SQL 分组与聚合",
+    "title": "PostgreSQL 聚合函数与类型转换辨析",
+    "summary": "CAST 把单个表达式转换为目标类型。MIN、MAX、COUNT、AVG 是聚合函数。",
+    "source": "PostgreSQL 官方文档（英文）",
+    "url": "https://www.postgresql.org/docs/current/functions.html",
+    "questions": {
+      "FCC-SQL-088": 1
+    },
+    "practiceIds": {}
+  },
+  {
+    "topicId": "database.sql-aggregation",
+    "topic": "SQL 分组与聚合",
+    "title": "PostgreSQL 分组聚合、AVG 与 HAVING",
+    "summary": "HAVING 对形成的分组施加条件，可以使用 COUNT(*)。AVG 忽略 NULL 并计算算术平均值。",
+    "source": "PostgreSQL 官方文档（英文）",
+    "url": "https://www.postgresql.org/docs/current/tutorial-agg.html",
+    "questions": {
+      "FCC-SQL-062": 1,
+      "FCC-SQL-064": 1
+    },
+    "practiceIds": {
+      "FCC-SQL-062": 1,
+      "FCC-SQL-064": 1,
+      "FCC-SQL-016": 1,
+      "FCC-SQL-046": 1,
+      "FCC-SQL-049": 2
+    }
+  },
+  {
+    "topicId": "database.sql-data-changes",
+    "topic": "SQL 数据写入与表结构",
+    "title": "SQL 数据控制语言（DCL）",
+    "summary": "DCL表示数据控制语言。",
+    "source": "Wikipedia（英文）",
+    "url": "https://en.wikipedia.org/wiki/Data_control_language",
+    "questions": {
+      "FCC-SQL-058": 1
+    },
+    "practiceIds": {}
+  },
+  {
+    "topicId": "database.sql-data-changes",
+    "topic": "SQL 数据写入与表结构",
+    "title": "SQL 数据定义语言（DDL）",
+    "summary": "DDL代表数据定义语言。",
+    "source": "Wikipedia（英文）",
+    "url": "https://en.wikipedia.org/wiki/Data_definition_language",
+    "questions": {
+      "FCC-SQL-054": 1
+    },
+    "practiceIds": {}
+  },
+  {
+    "topicId": "database.sql-data-changes",
+    "topic": "SQL 数据写入与表结构",
+    "title": "SQL 数据操纵语言（DML）含义",
+    "summary": "DML代表数据操作语言。",
+    "source": "Wikipedia（英文）",
+    "url": "https://en.wikipedia.org/wiki/Data_manipulation_language",
+    "questions": {
+      "FCC-SQL-047": 2
+    },
+    "practiceIds": {}
+  },
+  {
+    "topicId": "database.sql-data-changes",
+    "topic": "SQL 数据写入与表结构",
+    "title": "CREATE TABLE 定义表结构",
+    "summary": "CREATE TABLE语句用于在数据库中定义并创建新表，包括指定列、数据类型和约束。",
+    "source": "freeCodeCamp 教程（英文）",
+    "url": "https://www.freecodecamp.org/news/a-beginners-guide-to-sql/",
+    "questions": {
+      "FCC-SQL-005": 1
+    },
+    "practiceIds": {}
+  },
+  {
+    "topicId": "database.sql-data-changes",
+    "topic": "SQL 数据写入与表结构",
+    "title": "UPDATE 更新表中已有记录",
+    "summary": "UPDATE 语句用于在 SQL 中更新记录的值。",
+    "source": "freeCodeCamp 教程（英文）",
+    "url": "https://www.freecodecamp.org/news/basic-sql-commands/",
+    "questions": {
+      "FCC-SQL-071": 2
+    },
+    "practiceIds": {}
+  },
+  {
+    "topicId": "database.sql-data-changes",
+    "topic": "SQL 数据写入与表结构",
+    "title": "DDL 与其他 SQL 语句分类辨析",
+    "summary": "DDL 表示数据定义语言，但 DELETE 是 DML（数据操作语言）命令。",
+    "source": "freeCodeCamp 教程（英文）",
+    "url": "https://www.freecodecamp.org/news/dbms-and-sql-basics/",
+    "questions": {
+      "FCC-SQL-089": 1
+    },
+    "practiceIds": {}
+  },
+  {
+    "topicId": "database.sql-data-changes",
+    "topic": "SQL 数据写入与表结构",
+    "title": "SQL CRUD 与 DELETE 删除记录",
+    "summary": "DELETE FROM 用于从表中删除记录。使用 WHERE 可以限定删除哪些行，否则会删除表中的所有记录。",
+    "source": "freeCodeCamp 教程（英文）",
+    "url": "https://www.freecodecamp.org/news/how-to-perform-crud-operations-js-and-sql/",
+    "questions": {
+      "FCC-SQL-024": 2
+    },
+    "practiceIds": {}
+  },
+  {
+    "topicId": "database.sql-expressions",
+    "topic": "SQL 表达式与函数",
+    "title": "SQL 常见表约束类型",
+    "summary": "在SQL中，UPDATE语句用于修改表中的现有记录，因此不是约束。",
+    "source": "freeCodeCamp 教程（英文）",
+    "url": "https://www.freecodecamp.org/news/best-sql-database-tutorial/",
+    "questions": {
+      "FCC-SQL-025": 1
+    },
+    "practiceIds": {}
+  },
+  {
+    "topicId": "database.sql-expressions",
+    "topic": "SQL 表达式与函数",
+    "title": "SELECT * 检索表全部列",
+    "summary": "SELECT * 语句从“employees”表中检索所有列。",
+    "source": "freeCodeCamp 教程（英文）",
+    "url": "https://www.freecodecamp.org/news/sql-select-statement-and-query-examples/",
+    "questions": {
+      "FCC-SQL-095": 2
+    },
+    "practiceIds": {}
+  },
+  {
+    "topicId": "database.sql-expressions",
+    "topic": "SQL 表达式与函数",
+    "title": "GROUP_CONCAT 分组字符串拼接",
+    "summary": "GROUP_CONCAT() 可将每个组中多行的值拼接成一个字符串。",
+    "source": "freeCodeCamp 教程（英文）",
+    "url": "https://www.freecodecamp.org/news/sql-tips-save-time-write-simpler-queries/",
+    "questions": {
+      "FCC-SQL-106": 2
+    },
+    "practiceIds": {}
+  },
+  {
+    "topicId": "database.sql-expressions",
+    "topic": "SQL 表达式与函数",
+    "title": "SQL 触发器与 NEW 关键字",
+    "summary": "NEW 可访问 INSERT 或 UPDATE 操作即将写入的新行。使用 BEFORE 触发器时，可以在写入之前修改这些数据。",
+    "source": "freeCodeCamp 教程（英文）",
+    "url": "https://www.freecodecamp.org/news/sql-triggers/",
+    "questions": {
+      "FCC-SQL-022": 2
+    },
+    "practiceIds": {}
+  },
+  {
+    "topicId": "database.sql-filter",
+    "topic": "SQL 查询与过滤",
+    "title": "WHERE 条件过滤、BETWEEN 与 LIKE 通配符",
+    "summary": "WHERE 用于通过特定条件缩小表中记录的选择范围。BETWEEN 运算符可在 WHERE 子句中筛选位于指定范围内的值等核心概念。",
+    "source": "freeCodeCamp 教程（英文）",
+    "url": "https://www.freecodecamp.org/news/a-beginners-guide-to-sql/",
+    "questions": {
+      "FCC-SQL-006": 1,
+      "FCC-SQL-098": 2,
+      "FCC-SQL-124": 2
+    },
+    "practiceIds": {
+      "FCC-SQL-006": 1,
+      "FCC-SQL-098": 2,
+      "FCC-SQL-124": 2
+    }
+  },
+  {
+    "topicId": "database.sql-filter",
+    "topic": "SQL 查询与过滤",
+    "title": "聚合前使用 WHERE 过滤数据行",
+    "summary": "SQL 中的 WHERE 子句用于在应用聚合函数之前过滤行。",
+    "source": "freeCodeCamp 教程（英文）",
+    "url": "https://www.freecodecamp.org/news/a-beginners-guide-to-sql/#chapter7howtoperformaggregationsinsql",
+    "questions": {
+      "FCC-SQL-019": 1
+    },
+    "practiceIds": {}
+  },
+  {
+    "topicId": "database.sql-filter",
+    "topic": "SQL 查询与过滤",
+    "title": "LIKE 字符模式匹配筛选",
+    "summary": "LIKE 按指定的字符模式匹配列值。可以用 NOT LIKE 排除匹配该模式的行。",
+    "source": "freeCodeCamp 教程（英文）",
+    "url": "https://www.freecodecamp.org/news/basic-sql-commands/",
+    "questions": {
+      "FCC-SQL-035": 2
+    },
+    "practiceIds": {}
+  },
+  {
+    "topicId": "database.sql-filter",
+    "topic": "SQL 查询与过滤",
+    "title": "INFORMATION_SCHEMA 元数据视图查询列信息",
+    "summary": "可以从 INFORMATION_SCHEMA.COLUMNS 表中选择，并结合 WHERE 子句来识别某个列的存储位置。",
+    "source": "freeCodeCamp 教程（英文）",
+    "url": "https://www.freecodecamp.org/news/learn-sql-queries-database-query-tutorial-for-beginners/",
+    "questions": {
+      "FCC-SQL-075": 2
+    },
+    "practiceIds": {}
+  },
+  {
+    "topicId": "database.sql-filter",
+    "topic": "SQL 查询与过滤",
+    "title": "LIKE 语句常用通配符（% 与 _）",
+    "summary": "可以使用 % 和 _ 通配符与 SQL LIKE 语句比较 SQL 表中的值。",
+    "source": "freeCodeCamp 教程（英文）",
+    "url": "https://www.freecodecamp.org/news/sql-like-statement-how-to-query-sql-with-wildcard/",
+    "questions": {
+      "FCC-SQL-045": 1
+    },
+    "practiceIds": {}
+  },
+  {
+    "topicId": "database.sql-filter",
+    "topic": "SQL 查询与过滤",
+    "title": "SQL 嵌套子查询语法",
+    "summary": "SQL子查询是一个嵌入式查询。因此，在SQL中，子查询也被称为嵌套查询或内查询。主查询是插入子查询的外查询。",
+    "source": "freeCodeCamp 教程（英文）",
+    "url": "https://www.freecodecamp.org/news/sql-subquery-how-to-sub-query-in-select-statement/",
+    "questions": {
+      "FCC-SQL-099": 1
+    },
+    "practiceIds": {}
+  },
+  {
+    "topicId": "database.sql-filter",
+    "topic": "SQL 查询与过滤",
+    "title": "EXISTS 子查询存在性判断",
+    "summary": "在SQL中，EXISTS操作符是用于判断子查询返回任何行的逻辑操作符。",
+    "source": "freeCodeCamp 教程（英文）",
+    "url": "https://www.freecodecamp.org/news/sql-tips-save-time-write-simpler-queries/",
+    "questions": {
+      "FCC-SQL-103": 2
+    },
+    "practiceIds": {}
+  },
+  {
+    "topicId": "database.sql-filter",
+    "topic": "SQL 查询与过滤",
+    "title": "PostgreSQL IN 列表成员匹配",
+    "summary": "x IN (1, 2, 3) 判断是否等于列表中某一项。BETWEEN 比较范围，EXISTS 检查子查询是否返回行，LIKE 进行模式匹配。",
+    "source": "PostgreSQL 官方文档（英文）",
+    "url": "https://www.postgresql.org/docs/current/functions.html",
+    "questions": {
+      "FCC-SQL-101": 1
+    },
+    "practiceIds": {}
+  },
+  {
+    "topicId": "database.sql-joins",
+    "topic": "SQL 联接与集合运算",
+    "title": "SQL CONCAT 字符串拼接函数",
+    "summary": "CONCAT() 用于将多个字符串参数拼接成一个字符串。在 SQL Server 中，它接受 2 至 254 个参数。",
+    "source": "freeCodeCamp 教程（英文）",
+    "url": "https://www.freecodecamp.org/news/learn-sql-in-10-minutes/",
+    "questions": {
+      "FCC-SQL-029": 2
+    },
+    "practiceIds": {}
+  },
+  {
+    "topicId": "database.sql-joins",
+    "topic": "SQL 联接与集合运算",
+    "title": "PostgreSQL RIGHT JOIN 右外连接语义",
+    "summary": "RIGHT OUTER JOIN 保留右侧未匹配行并补空左侧列。FULL OUTER JOIN 还会保留左侧未匹配行，因此这里选择右外连接。",
+    "source": "PostgreSQL 官方文档（英文）",
+    "url": "https://www.postgresql.org/docs/current/queries-table-expressions.html#QUERIES-JOIN",
+    "questions": {
+      "FCC-SQL-057": 1
+    },
+    "practiceIds": {}
+  },
+  {
+    "topicId": "database.sql-nulls",
+    "topic": "SQL 空值与条件逻辑",
+    "title": "DISTINCT 去重计数与非空值处理",
+    "summary": "在 SQL 中，使用 DISTINCT 可让计数只包含不同且非 NULL 的值，重复值会被忽略。",
+    "source": "freeCodeCamp 教程（英文）",
+    "url": "https://www.freecodecamp.org/news/sql-distinct-statement-how-to-query-select-and-count/",
+    "questions": {
+      "FCC-SQL-040": 1
+    },
+    "practiceIds": {}
+  },
+  {
+    "topicId": "database.sql-nulls",
+    "topic": "SQL 空值与条件逻辑",
+    "title": "SQL CASE 条件分支表达式",
+    "summary": "CASE 表达式判断一系列条件，并返回命中条件对应的一个结果值。",
+    "source": "freeCodeCamp 教程（英文）",
+    "url": "https://www.freecodecamp.org/news/sql-tips-save-time-write-simpler-queries/",
+    "questions": {
+      "FCC-SQL-105": 2
+    },
+    "practiceIds": {}
+  },
+  {
+    "topicId": "database.sql-ordering",
+    "topic": "SQL 结果排序",
+    "title": "PostgreSQL ORDER BY 结果排序",
+    "summary": "ORDER BY 指定排序键，可以用 ASC 或 DESC 设置方向。",
+    "source": "PostgreSQL 官方文档（英文）",
+    "url": "https://www.postgresql.org/docs/current/queries-order.html",
+    "questions": {
+      "FCC-SQL-059": 1
+    },
+    "practiceIds": {}
+  },
+  {
+    "topicId": "database.sql-view",
+    "topic": "SQL 普通视图",
+    "title": "PostgreSQL 普通视图定义与求值机制",
+    "summary": "普通视图保存查询定义，每次引用时根据定义取得结果。它本身不会删除或物理排序底层数据，也不另存一份查询结果。",
+    "source": "PostgreSQL 官方文档（英文）",
+    "url": "https://www.postgresql.org/docs/current/sql-createview.html",
+    "questions": {
+      "FCC-SQL-031": 1
+    },
+    "practiceIds": {}
+  },
+  {
+    "topicId": "database.transaction-atomicity",
+    "topic": "事务原子性",
+    "title": "SQL 事务控制语言（TCL）常用命令",
+    "summary": "TCL表示事务控制语言，并包括COMMIT、ROLLBACK和SAVE TRANSACTION等命令。",
+    "source": "freeCodeCamp 教程（英文）",
+    "url": "https://www.freecodecamp.org/news/dbms-and-sql-basics/",
+    "questions": {
+      "FCC-SQL-126": 2
+    },
+    "practiceIds": {}
+  },
+  {
+    "topicId": "network.dns",
+    "topic": "DNS 地址解析",
+    "title": "DNS 域名系统基础",
+    "summary": "DNS 是域名系统缩写。",
+    "source": "freeCodeCamp 教程（英文）",
+    "url": "https://www.freecodecamp.org/news/what-is-dns/",
+    "questions": {
+      "FCC-INFORMATION_TECHNOLOGY-014": 1
+    },
+    "practiceIds": {
+      "FCC-INFORMATION_TECHNOLOGY-002": 1,
+      "FCC-INFORMATION_TECHNOLOGY-014": 1
+    }
+  },
+  {
+    "topicId": "network.dns",
+    "topic": "DNS 地址解析",
+    "title": "DNS A 记录与 IPv4 地址解析",
+    "summary": "DNS 的 A 记录保存 IPv4 地址。反向查询通常使用 PTR 记录，访问令牌和刷新令牌由认证系统处理。",
+    "source": "RFC 规范文档（英文）",
+    "url": "https://www.rfc-editor.org/rfc/rfc1035.html#section-3.4.1",
+    "questions": {
+      "FCC-INFORMATION_TECHNOLOGY-002": 1
+    },
+    "practiceIds": {
+      "FCC-INFORMATION_TECHNOLOGY-002": 1,
+      "FCC-INFORMATION_TECHNOLOGY-014": 1
+    }
+  },
+  {
+    "topicId": "network.http-schemes",
+    "topic": "HTTP 与 HTTPS URL 方案",
+    "title": "HTTPS 含义与加密传输基础",
+    "summary": "HTTPS 通常展开为 Hypertext Transfer Protocol Secure，指通过安全连接传输 HTTP 消息。",
+    "source": "freeCodeCamp 教程（英文）",
+    "url": "https://www.freecodecamp.org/news/what-is-https-http-vs-https-meaning-and-how-it-works/",
+    "questions": {
+      "FCC-INFORMATION_TECHNOLOGY-026": 2
+    },
+    "practiceIds": {
+      "FCC-INFORMATION_TECHNOLOGY-026": 2,
+      "FCC-INFORMATION_TECHNOLOGY-031": 1,
+      "FCC-INFORMATION_TECHNOLOGY-035": 1
+    }
+  },
+  {
+    "topicId": "network.http-schemes",
+    "topic": "HTTP 与 HTTPS URL 方案",
+    "title": "HTTP/HTTPS URL 方案、默认端口与 TLS",
+    "summary": "http 方案的默认端口为 80。HTTPS 要求受 TLS 保护的 HTTP 连接，仍传输 HTTP 消息。",
+    "source": "RFC 规范文档（英文）",
+    "url": "https://www.rfc-editor.org/rfc/rfc9110.html#name-http-related-uri-schemes",
+    "questions": {
+      "FCC-INFORMATION_TECHNOLOGY-031": 1,
+      "FCC-INFORMATION_TECHNOLOGY-035": 1
+    },
+    "practiceIds": {
+      "FCC-INFORMATION_TECHNOLOGY-031": 1,
+      "FCC-INFORMATION_TECHNOLOGY-035": 1,
+      "FCC-INFORMATION_TECHNOLOGY-026": 2
+    }
+  },
+  {
+    "topicId": "network.http-status",
+    "topic": "HTTP 状态码与语义",
+    "title": "HTTP 超文本传输协议基础",
+    "summary": "HTTP 是 Hypertext Transfer Protocol 的缩写，中文为“超文本传输协议”。",
+    "source": "freeCodeCamp 教程（英文）",
+    "url": "https://www.freecodecamp.org/news/http-and-everything-you-need-to-know-about-it/",
+    "questions": {
+      "FCC-GENERAL_CS-109": 2
+    },
+    "practiceIds": {}
+  },
+  {
+    "topicId": "network.http-status",
+    "topic": "HTTP 状态码与语义",
+    "title": "Ping 网络连通性检测工具",
+    "summary": "发送信号给其他设备并等待响应的过程。",
+    "source": "freeCodeCamp 教程（英文）",
+    "url": "https://www.freecodecamp.org/news/ping-definition/",
+    "questions": {
+      "FCC-INFORMATION_TECHNOLOGY-018": 1
+    },
+    "practiceIds": {}
+  },
+  {
+    "topicId": "network.ip-addressing",
+    "topic": "IP 地址与子网",
+    "title": "IP 子网划分概念",
+    "summary": "子网是较大网络中划分出来的一个较小的逻辑网络。",
+    "source": "freeCodeCamp 教程（英文）",
+    "url": "https://www.freecodecamp.org/news/subnet-definition/",
+    "questions": {
+      "FCC-INFORMATION_TECHNOLOGY-025": 2
+    },
+    "practiceIds": {}
+  },
+  {
+    "topicId": "network.ip-addressing",
+    "topic": "IP 地址与子网",
+    "title": "子网掩码与网络号划分",
+    "summary": "子网掩码用于创建用于子网中使用的IP地址的范围。",
+    "source": "freeCodeCamp 教程（英文）",
+    "url": "https://www.freecodecamp.org/news/subnet-mask-definition/",
+    "questions": {
+      "FCC-INFORMATION_TECHNOLOGY-039": 1
+    },
+    "practiceIds": {}
+  },
+  {
+    "topicId": "network.ip-addressing",
+    "topic": "IP 地址与子网",
+    "title": "IP 互联网协议含义",
+    "summary": "IP 地址是互联网中用于确定信息到达正确目的地的特殊数字。",
+    "source": "freeCodeCamp 教程（英文）",
+    "url": "https://www.freecodecamp.org/news/what-is-my-ip-address-for-my-router-how-to-find-your-wifi-address/",
+    "questions": {
+      "FCC-INFORMATION_TECHNOLOGY-015": 2
+    },
+    "practiceIds": {}
+  },
+  {
+    "topicId": "network.ip-addressing",
+    "topic": "IP 地址与子网",
+    "title": "IPv6 128 位地址架构",
+    "summary": "IPv6 地址长度是 128 位。IPv4 地址长度为 32 位；64 位是 IPv6 常见的部分地址长度，并非完整位数。",
+    "source": "RFC 规范文档（英文）",
+    "url": "https://www.rfc-editor.org/rfc/rfc4291.html",
+    "questions": {
+      "FCC-INFORMATION_TECHNOLOGY-034": 1
+    },
+    "practiceIds": {}
+  },
+  {
+    "topicId": "network.network-access",
+    "topic": "网络协议与接入",
+    "title": "电子邮件发件人策略框架（SPF）",
+    "summary": "域名所有者可以在 DNS 中设置 TXT 记录，声明允许代表该域发送邮件的服务器。",
+    "source": "freeCodeCamp 教程（英文）",
+    "url": "https://www.freecodecamp.org/news/how-does-email-work/",
+    "questions": {
+      "FCC-INFORMATION_TECHNOLOGY-051": 2
+    },
+    "practiceIds": {}
+  },
+  {
+    "topicId": "network.network-access",
+    "topic": "网络协议与接入",
+    "title": "互联网服务提供商（ISP）概念",
+    "summary": "ISP 代表 Internet Service Provider.。",
+    "source": "freeCodeCamp 教程（英文）",
+    "url": "https://www.freecodecamp.org/news/how-does-the-internet-work/",
+    "questions": {
+      "FCC-GENERAL_CS-107": 2
+    },
+    "practiceIds": {}
+  },
+  {
+    "topicId": "network.network-forwarding",
+    "topic": "网络设备与转发",
+    "title": "云负载均衡与高可用流量分发",
+    "summary": "云负载均衡确保网络流量在多个服务器或资源上均匀分布，以提高性能。",
+    "source": "freeCodeCamp 教程（英文）",
+    "url": "https://www.freecodecamp.org/news/high-availability-concepts-and-theory/",
+    "questions": {
+      "FCC-CLOUD_COMPUTING-030": 1
+    },
+    "practiceIds": {}
+  },
+  {
+    "topicId": "network.network-performance",
+    "topic": "网络速率与时延",
+    "title": "边缘计算与降低网络时延",
+    "summary": "把计算资源部署在网络边缘可以就近处理和转换物联网数据，从而缩短应用的响应时间。边缘计算指的是将较小的服务器或计算资源部署在数据产生或需要处理的地点附近，比如靠近终端用户或物联网设备的位置。",
+    "source": "freeCodeCamp 教程（英文）",
+    "url": "https://www.freecodecamp.org/news/modern-compute-platforms/",
+    "questions": {
+      "FCC-CLOUD_COMPUTING-021": 2,
+      "FCC-CLOUD_COMPUTING-022": 1
+    },
+    "practiceIds": {
+      "FCC-CLOUD_COMPUTING-021": 2,
+      "FCC-CLOUD_COMPUTING-022": 1
+    }
+  },
+  {
+    "topicId": "network.network-topology",
+    "topic": "局域网与网络拓扑",
+    "title": "系统设计中的负载均衡原理",
+    "summary": "负载均衡是一种用于计算和网络中将进入网络流量或工作负载分布到多个服务器、设备或资源的技术。其主要目标是优化资源利用率、最大化吞吐量、最小化响应时间，并确保服务的高可用性。",
+    "source": "Wikipedia（英文）",
+    "url": "https://en.wikipedia.org/wiki/Load_balancing_(computing)",
+    "questions": {
+      "FCC-GENERAL_CS-179": 1
+    },
+    "practiceIds": {}
+  },
+  {
+    "topicId": "network.network-topology",
+    "topic": "局域网与网络拓扑",
+    "title": "CDN 内容分发网络与就近加速",
+    "summary": "CDN 将内容分发到多个地点，以减少用户访问时的延迟并缩短加载时间。",
+    "source": "freeCodeCamp 教程（英文）",
+    "url": "https://www.freecodecamp.org/news/cdns-speed-up-performance-by-reducing-latency/",
+    "questions": {
+      "FCC-INFORMATION_TECHNOLOGY-056": 2
+    },
+    "practiceIds": {}
+  },
+  {
+    "topicId": "network.network-topology",
+    "topic": "局域网与网络拓扑",
+    "title": "客户端-服务器文件传输协议（FTP/HTTP）",
+    "summary": "FTP 是用于在客户端与服务器之间传输文件的网络协议。",
+    "source": "freeCodeCamp 教程（英文）",
+    "url": "https://www.freecodecamp.org/news/http-and-everything-you-need-to-know-about-it/",
+    "questions": {
+      "FCC-INFORMATION_TECHNOLOGY-037": 1
+    },
+    "practiceIds": {}
+  },
+  {
+    "topicId": "network.network-topology",
+    "topic": "局域网与网络拓扑",
+    "title": "P2P 对等网络架构",
+    "summary": "P2P 是 Peer-to-Peer 的缩写，中文称“对等网络”。在这种网络中，设备可以直接通信。",
+    "source": "freeCodeCamp 教程（英文）",
+    "url": "https://www.freecodecamp.org/news/p2p-definition/",
+    "questions": {
+      "FCC-INFORMATION_TECHNOLOGY-032": 2
+    },
+    "practiceIds": {}
+  },
+  {
+    "topicId": "network.network-topology",
+    "topic": "局域网与网络拓扑",
+    "title": "服务器角色与网络服务响应",
+    "summary": "服务器是一种软件或硬件设备，用于在网络中传输数据。",
+    "source": "freeCodeCamp 教程（英文）",
+    "url": "https://www.freecodecamp.org/news/server-definition/",
+    "questions": {
+      "FCC-GENERAL_CS-065": 1
+    },
+    "practiceIds": {}
+  },
+  {
+    "topicId": "network.osi-model",
+    "topic": "OSI 参考模型与分层",
+    "title": "OSI 七层模型物理层与传输层职责",
+    "summary": "传输层是 OSI 参考模型的第 4 层，提供端到端的传输服务，支持面向连接和无连接两种通信方式。层1是物理层。",
+    "source": "freeCodeCamp 教程（英文）",
+    "url": "https://www.freecodecamp.org/news/osi-model-networking-layers-explained-in-plain-english/",
+    "questions": {
+      "FCC-INFORMATION_TECHNOLOGY-038": 2,
+      "FCC-INFORMATION_TECHNOLOGY-050": 1
+    },
+    "practiceIds": {
+      "FCC-INFORMATION_TECHNOLOGY-038": 2,
+      "FCC-INFORMATION_TECHNOLOGY-050": 1,
+      "FCC-INFORMATION_TECHNOLOGY-036": 1
+    }
+  },
+  {
+    "topicId": "network.osi-model",
+    "topic": "OSI 参考模型与分层",
+    "title": "ITU-T X.200 OSI 会话层与分层编号",
+    "summary": "第 5 层是会话层。第 4 层是传输层，第 3 层是网络层，第 1 层是物理层。",
+    "source": "ITU-T X.200 规范（英文）",
+    "url": "https://www.itu.int/rec/T-REC-X.200-199407-I/en",
+    "questions": {
+      "FCC-INFORMATION_TECHNOLOGY-036": 1
+    },
+    "practiceIds": {
+      "FCC-INFORMATION_TECHNOLOGY-036": 1,
+      "FCC-INFORMATION_TECHNOLOGY-038": 2,
+      "FCC-INFORMATION_TECHNOLOGY-050": 1
+    }
+  },
+  {
+    "topicId": "network.osi-network-layer",
+    "topic": "OSI 网络层",
+    "title": "OSI 网络层逻辑寻址与路由",
+    "summary": "网络层处理网络地址并选择跨网络路径。表示层关注数据表示，会话层管理会话，传输层处理端到端传输。",
+    "source": "ITU-T X.200 规范（英文）",
+    "url": "https://www.itu.int/rec/T-REC-X.200-199407-I/en",
+    "questions": {
+      "FCC-INFORMATION_TECHNOLOGY-020": 1
+    },
+    "practiceIds": {}
+  },
+  {
+    "topicId": "network.udp",
+    "topic": "用户数据报协议（UDP）",
+    "title": "TCP 与 UDP 传输层协议对比",
+    "summary": "TCP 是 Transmission Control Protocol 的缩写，中文为“传输控制协议”。",
+    "source": "freeCodeCamp 教程（英文）",
+    "url": "https://www.freecodecamp.org/news/tcp-vs-udp/",
+    "questions": {
+      "FCC-INFORMATION_TECHNOLOGY-023": 2
+    },
+    "practiceIds": {}
+  },
+  {
+    "topicId": "network.udp",
+    "topic": "用户数据报协议（UDP）",
+    "title": "RFC 768 用户数据报协议（UDP）定义",
+    "summary": "RFC 768 将 UDP 定名为 User Datagram Protocol，即用户数据报协议。",
+    "source": "RFC 规范文档（英文）",
+    "url": "https://www.rfc-editor.org/rfc/rfc768.html",
+    "questions": {
+      "FCC-INFORMATION_TECHNOLOGY-019": 1
+    },
+    "practiceIds": {}
+  },
+  {
+    "topicId": "network.udp-header",
+    "topic": "UDP 首部与长度",
+    "title": "UDP 8 字节首部与数据报总长度计算",
+    "summary": "UDP 首部含源端口、目的端口、长度和校验和。首部占 8 字节，长度字段计入首部与数据，总长为 28。确认号属于 TCP 首部。",
+    "source": "RFC 规范文档（英文）",
+    "url": "https://www.rfc-editor.org/rfc/rfc768.html",
+    "questions": {
+      "SP64-NET-001": 1
+    },
+    "practiceIds": {}
+  },
+  {
+    "topicId": "os.file-byte-count",
+    "topic": "文件字节计数",
+    "title": "POSIX wc -c 文件字节计数",
+    "summary": "-c 统计字节，-l 统计换行，-w 统计单词。标准 wc 没有 -z 选项。",
+    "source": "POSIX / Open Group 标准（英文）",
+    "url": "https://pubs.opengroup.org/onlinepubs/9799919799/utilities/wc.html",
+    "questions": {
+      "FCC-LINUX-064": 1
+    },
+    "practiceIds": {}
+  },
+  {
+    "topicId": "os.file-organization",
+    "topic": "Linux 路径与文件操作",
+    "title": "Linux ln 命令创建符号链接",
+    "summary": "在 Linux 中，ln -s 命令用于创建文件之间的符号链接。",
+    "source": "Linux man-pages（英文）",
+    "url": "https://man7.org/linux/man-pages/man1/ln.1.html",
+    "questions": {
+      "FCC-LINUX-026": 2
+    },
+    "practiceIds": {}
+  },
+  {
+    "topicId": "os.file-organization",
+    "topic": "Linux 路径与文件操作",
+    "title": "Linux ls -d 仅列出目录本身",
+    "summary": "使用 -d 或 --directory 时，ls 列出指定的目录本身，不展开其内容。",
+    "source": "Linux man-pages（英文）",
+    "url": "https://man7.org/linux/man-pages/man1/ls.1.html",
+    "questions": {
+      "FCC-LINUX-129": 2
+    },
+    "practiceIds": {}
+  },
+  {
+    "topicId": "os.file-organization",
+    "topic": "Linux 路径与文件操作",
+    "title": "Linux whereis 定位命令文件与手册",
+    "summary": "'whereis' 用于定位命令的二进制文件、源文件和手册页面文件。",
+    "source": "Linux man-pages（英文）",
+    "url": "https://man7.org/linux/man-pages/man1/whereis.1.html",
+    "questions": {
+      "FCC-LINUX-034": 2
+    },
+    "practiceIds": {}
+  },
+  {
+    "topicId": "os.file-organization",
+    "topic": "Linux 路径与文件操作",
+    "title": "Vim 保存修改并退出命令",
+    "summary": "输入 :wq 并按回车。w 表示写入，q 表示退出。",
+    "source": "freeCodeCamp 教程（英文）",
+    "url": "https://www.freecodecamp.org/news/how-to-exit-vim/",
+    "questions": {
+      "FCC-LINUX-074": 2
+    },
+    "practiceIds": {}
+  },
+  {
+    "topicId": "os.file-organization",
+    "topic": "Linux 路径与文件操作",
+    "title": "Linux /etc/passwd 用户账号信息文件",
+    "summary": "/etc/passwd文件包含用于系统用户账户信息，用于认证和管理用户。",
+    "source": "freeCodeCamp 教程（英文）",
+    "url": "https://www.freecodecamp.org/news/introduction-to-linux-part-2/",
+    "questions": {
+      "FCC-LINUX-006": 1
+    },
+    "practiceIds": {}
+  },
+  {
+    "topicId": "os.file-organization",
+    "topic": "Linux 路径与文件操作",
+    "title": "Linux 命令行返回用户主目录",
+    "summary": "cd ~ 命令可以在 Linux 中返回用户主目录。",
+    "source": "freeCodeCamp 教程（英文）",
+    "url": "https://www.freecodecamp.org/news/linux-command-line-tutorial/",
+    "questions": {
+      "FCC-LINUX-133": 1
+    },
+    "practiceIds": {}
+  },
+  {
+    "topicId": "os.file-organization",
+    "topic": "Linux 路径与文件操作",
+    "title": "Linux rm 删除文件与目录命令",
+    "summary": "rm 是 remove 的缩写。使用 rm 后跟文件名可以删除相应的文件。",
+    "source": "freeCodeCamp 教程（英文）",
+    "url": "https://www.freecodecamp.org/news/remove-a-directory-in-linux-how-to-delete-directories-and-contents-from-the-command-line/",
+    "questions": {
+      "FCC-LINUX-101": 2
+    },
+    "practiceIds": {}
+  },
+  {
+    "topicId": "os.file-organization",
+    "topic": "Linux 路径与文件操作",
+    "title": "awk 使用 $NF 提取每行最后一列",
+    "summary": "在 awk 中，$NF 表示当前记录的最后一个字段。因此，逐行打印 $NF 就能得到每行最后一列。",
+    "source": "freeCodeCamp 教程（英文）",
+    "url": "https://www.freecodecamp.org/news/the-linux-awk-command-linux-and-unix-usage-syntax-examples/",
+    "questions": {
+      "FCC-LINUX-130": 2
+    },
+    "practiceIds": {}
+  },
+  {
+    "topicId": "os.file-organization",
+    "topic": "Linux 路径与文件操作",
+    "title": "Linux 常用文件查找、复制与头尾查看命令",
+    "summary": "你可以通过在 mkdir 命令中添加 -p 选项来创建多个嵌套文件夹。所有操作系统如Linux或macOS（以及任何UNIX系统）中的文件或目录都有所有者等核心概念。",
+    "source": "freeCodeCamp 教程（英文）",
+    "url": "https://www.freecodecamp.org/news/the-linux-commands-handbook/",
+    "questions": {
+      "FCC-LINUX-049": 1,
+      "FCC-LINUX-056": 1,
+      "FCC-LINUX-091": 1,
+      "FCC-LINUX-121": 1,
+      "FCC-LINUX-139": 1,
+      "FCC-LINUX-140": 2
+    },
+    "practiceIds": {
+      "FCC-LINUX-049": 1,
+      "FCC-LINUX-056": 1,
+      "FCC-LINUX-091": 1,
+      "FCC-LINUX-121": 1,
+      "FCC-LINUX-139": 1,
+      "FCC-LINUX-140": 2
+    }
+  },
+  {
+    "topicId": "os.file-organization",
+    "topic": "Linux 路径与文件操作",
+    "title": "Linux ls -a 显示隐藏文件",
+    "summary": "ls -a 会列出目录中的所有条目，包括名称以 . 开头的隐藏条目。",
+    "source": "freeCodeCamp 教程（英文）",
+    "url": "https://www.freecodecamp.org/news/the-linux-commands-handbook/#introductiontolinuxandshells",
+    "questions": {
+      "FCC-LINUX-055": 2
+    },
+    "practiceIds": {}
+  },
+  {
+    "topicId": "os.file-organization",
+    "topic": "Linux 路径与文件操作",
+    "title": "Linux basename 提取纯文件名",
+    "summary": "basename 去掉路径的目录部分。如果同时指定后缀，它还会去掉匹配的后缀。",
+    "source": "freeCodeCamp 教程（英文）",
+    "url": "https://www.freecodecamp.org/news/the-linux-commands-handbook/#the-linux-basename-command",
+    "questions": {
+      "FCC-LINUX-131": 2
+    },
+    "practiceIds": {}
+  },
+  {
+    "topicId": "os.file-organization",
+    "topic": "Linux 路径与文件操作",
+    "title": "Linux diff 比较两个文件差异",
+    "summary": "在 Linux 中，可以使用 diff 命令来显示两个文件的差异。",
+    "source": "freeCodeCamp 教程（英文）",
+    "url": "https://www.freecodecamp.org/news/the-linux-commands-handbook/#the-linux-diff-command",
+    "questions": {
+      "FCC-LINUX-135": 1
+    },
+    "practiceIds": {}
+  },
+  {
+    "topicId": "os.file-organization",
+    "topic": "Linux 路径与文件操作",
+    "title": "Linux ln 创建硬链接与软链接",
+    "summary": "ln 命令用于创建链接。一个链接就像指向另一个文件的指针，或者指向另一个文件的文件。",
+    "source": "freeCodeCamp 教程（英文）",
+    "url": "https://www.freecodecamp.org/news/the-linux-commands-handbook/#the-linux-ln-command",
+    "questions": {
+      "FCC-LINUX-090": 1
+    },
+    "practiceIds": {}
+  },
+  {
+    "topicId": "os.file-organization",
+    "topic": "Linux 路径与文件操作",
+    "title": "Linux mkdir 创建目录命令",
+    "summary": "使用 mkdir 创建目录，例如 mkdir photos。",
+    "source": "freeCodeCamp 教程（英文）",
+    "url": "https://www.freecodecamp.org/news/the-linux-commands-handbook/#the-linux-mkdir-command",
+    "questions": {
+      "FCC-LINUX-069": 2
+    },
+    "practiceIds": {}
+  },
+  {
+    "topicId": "os.file-organization",
+    "topic": "Linux 路径与文件操作",
+    "title": "Linux pwd 与 cd 目录导航",
+    "summary": "pwd 是 print working directory 的缩写，用于打印当前工作目录的路径。.. 是用于表示父目录的特殊路径。",
+    "source": "freeCodeCamp 教程（英文）",
+    "url": "https://www.freecodecamp.org/news/the-linux-commands-handbook/#the-linux-pwd-command",
+    "questions": {
+      "FCC-LINUX-045": 2,
+      "FCC-LINUX-116": 2
+    },
+    "practiceIds": {
+      "FCC-LINUX-045": 2,
+      "FCC-LINUX-116": 2
+    }
+  },
+  {
+    "topicId": "os.file-organization",
+    "topic": "Linux 路径与文件操作",
+    "title": "Linux rmdir 与 rm -r 删除目录",
+    "summary": "使用更通用的 rm 命令删除目录中的文件，该命令使用 -rf 选项以递归和强制方式删除所有文件。如果你有一个空目录，你想要删除，那么你可以使用 rmdir 命令在终端中完成。",
+    "source": "freeCodeCamp 教程（英文）",
+    "url": "https://www.freecodecamp.org/news/the-linux-commands-handbook/#the-linux-rmdir-command",
+    "questions": {
+      "FCC-LINUX-063": 1,
+      "FCC-LINUX-137": 1
+    },
+    "practiceIds": {
+      "FCC-LINUX-063": 1,
+      "FCC-LINUX-137": 1
+    }
+  },
+  {
+    "topicId": "os.file-organization",
+    "topic": "Linux 路径与文件操作",
+    "title": "Linux tar 归档打包命令",
+    "summary": "tar 可以把多个文件打包成一个归档文件，默认不压缩。",
+    "source": "freeCodeCamp 教程（英文）",
+    "url": "https://www.freecodecamp.org/news/the-linux-commands-handbook/#the-linux-tar-command",
+    "questions": {
+      "FCC-LINUX-052": 2
+    },
+    "practiceIds": {}
+  },
+  {
+    "topicId": "os.file-organization",
+    "topic": "Linux 路径与文件操作",
+    "title": "Linux wc -w 统计文件单词数",
+    "summary": "wc 的 -w 选项只统计单词数。",
+    "source": "freeCodeCamp 教程（英文）",
+    "url": "https://www.freecodecamp.org/news/the-linux-commands-handbook/#the-linux-wc-command",
+    "questions": {
+      "FCC-LINUX-089": 2
+    },
+    "practiceIds": {}
+  },
+  {
+    "topicId": "os.file-organization",
+    "topic": "Linux 路径与文件操作",
+    "title": "Linux ls 列出目录内容与常用选项",
+    "summary": "ls 命令（短为 list）用于在 Linux 和其他 Unix 基础操作系统中列出文件或目录。它允许你列出当前目录中的所有文件或目录。",
+    "source": "freeCodeCamp 教程（英文）",
+    "url": "https://www.freecodecamp.org/news/the-linux-ls-command-how-to-list-files-in-a-directory-with-options/",
+    "questions": {
+      "FCC-LINUX-097": 1
+    },
+    "practiceIds": {}
+  },
+  {
+    "topicId": "os.file-permissions",
+    "topic": "Unix 文件权限位",
+    "title": "POSIX chmod 符号模式与八进制权限位",
+    "summary": "g 和 o 分别表示所属组和其他用户，-wx 移除写入与执行位。八进制的 6 等于读 4 加写 2，4 代表只读，0 代表无权限。",
+    "source": "POSIX / Open Group 标准（英文）",
+    "url": "https://pubs.opengroup.org/onlinepubs/9799919799/utilities/chmod.html",
+    "questions": {
+      "FCC-LINUX-032": 1,
+      "SP64-OS-001": 1
+    },
+    "practiceIds": {
+      "FCC-LINUX-032": 1,
+      "FCC-LINUX-107": 2,
+      "FCC-LINUX-109": 2,
+      "FCC-LINUX-120": 2
+    }
+  },
+  {
+    "topicId": "os.file-permissions",
+    "topic": "Unix 文件权限位",
+    "title": "Linux chmod 权限分类与数字模式设置",
+    "summary": "命令中的 permissions 代表要设置的权限模式，filename 代表目标文件。绝对模式使用数字表示权限，并使用数学运算符修改它们等核心概念。",
+    "source": "freeCodeCamp 教程（英文）",
+    "url": "https://www.freecodecamp.org/news/linux-chmod-chown-change-file-permissions/",
+    "questions": {
+      "FCC-LINUX-107": 2,
+      "FCC-LINUX-109": 2,
+      "FCC-LINUX-120": 2
+    },
+    "practiceIds": {
+      "FCC-LINUX-107": 2,
+      "FCC-LINUX-109": 2,
+      "FCC-LINUX-120": 2,
+      "FCC-LINUX-032": 1
+    }
+  },
+  {
+    "topicId": "os.file-permissions",
+    "topic": "Unix 文件权限位",
+    "title": "Linux ls -l 查看权限与所有者详情",
+    "summary": "ls -l 以长列表格式显示条目，例如文件权限、所有者和所属组。",
+    "source": "freeCodeCamp 教程（英文）",
+    "url": "https://www.freecodecamp.org/news/the-linux-commands-handbook/",
+    "questions": {
+      "FCC-LINUX-141": 2
+    },
+    "practiceIds": {}
+  },
+  {
+    "topicId": "os.file-rename",
+    "topic": "文件与目录重命名",
+    "title": "POSIX mv 文件移动与重命名",
+    "summary": "mv 可将文件移动或重命名。mkdir 创建目录，touch 更新文件时间或创建文件，rm 删除文件。",
+    "source": "POSIX / Open Group 标准（英文）",
+    "url": "https://pubs.opengroup.org/onlinepubs/9799919799/utilities/mv.html",
+    "questions": {
+      "FCC-LINUX-054": 1
+    },
+    "practiceIds": {}
+  },
+  {
+    "topicId": "os.filesystem",
+    "topic": "Linux 文件系统与设备",
+    "title": "Linux df 查看文件系统磁盘空间",
+    "summary": "df 命令用于 Linux 中检查可用的磁盘空间。",
+    "source": "freeCodeCamp 教程（英文）",
+    "url": "https://www.freecodecamp.org/news/the-linux-commands-handbook/#the-linux-df-command",
+    "questions": {
+      "FCC-LINUX-132": 1
+    },
+    "practiceIds": {}
+  },
+  {
+    "topicId": "os.os-platform",
+    "topic": "操作系统与平台基础",
+    "title": "服务器虚拟化基础概念",
+    "summary": "虚拟化包括创建虚拟版本的物理硬件，如服务器、存储设备和网络，以提高效率和可扩展性。",
+    "source": "freeCodeCamp 教程（英文）",
+    "url": "https://www.freecodecamp.org/news/linux-server-virtualization-the-basics/",
+    "questions": {
+      "FCC-INFORMATION_TECHNOLOGY-057": 2
+    },
+    "practiceIds": {}
+  },
+  {
+    "topicId": "os.os-platform",
+    "topic": "操作系统与平台基础",
+    "title": "常见 Linux 发行版辨析",
+    "summary": "Debian、RHEL 和 CentOS 都是 Linux 发行版。",
+    "source": "freeCodeCamp 教程（英文）",
+    "url": "https://www.freecodecamp.org/news/the-best-linux-tutorials/",
+    "questions": {
+      "FCC-LINUX-096": 2
+    },
+    "practiceIds": {}
+  },
+  {
+    "topicId": "os.os-platform",
+    "topic": "操作系统与平台基础",
+    "title": "Linux 终端中断快捷键与历史命令查询",
+    "summary": "ping 命令，默认会每秒发送多个请求，会一直运行直到你使用 Ctrl-C 停止。每次运行命令时，都会被历史记录。",
+    "source": "freeCodeCamp 教程（英文）",
+    "url": "https://www.freecodecamp.org/news/the-linux-commands-handbook/",
+    "questions": {
+      "FCC-LINUX-072": 1,
+      "FCC-LINUX-099": 1
+    },
+    "practiceIds": {
+      "FCC-LINUX-072": 1,
+      "FCC-LINUX-099": 1
+    }
+  },
+  {
+    "topicId": "os.os-platform",
+    "topic": "操作系统与平台基础",
+    "title": "Linux 内核的核心职责",
+    "summary": "Linux的主组件及其核心是内核。它是操作系统与所有硬件组件之间的接口，负责管理所有进程。",
+    "source": "freeCodeCamp 教程（英文）",
+    "url": "https://www.freecodecamp.org/news/the-linux-commands-handbook/#introductiontolinuxandshells",
+    "questions": {
+      "FCC-LINUX-076": 2
+    },
+    "practiceIds": {}
+  },
+  {
+    "topicId": "os.os-platform",
+    "topic": "操作系统与平台基础",
+    "title": "Linux alias 自定义命令别名",
+    "summary": "一些命令无法提供足够的信息和上下文。当需要定制解决方案时，使用别名来指代更实用的基础命令可以非常有帮助。",
+    "source": "freeCodeCamp 教程（英文）",
+    "url": "https://www.freecodecamp.org/news/the-linux-commands-handbook/#the-linux-alias-command",
+    "questions": {
+      "FCC-LINUX-157": 1
+    },
+    "practiceIds": {}
+  },
+  {
+    "topicId": "os.os-platform",
+    "topic": "操作系统与平台基础",
+    "title": "操作系统的作用与常见系统类型",
+    "summary": "一个操作系统管理计算机的硬件和软件组件。Linux, Microsoft Windows 和 macOS 是开发人员常用的三个操作系统。",
+    "source": "freeCodeCamp 教程（英文）",
+    "url": "https://www.freecodecamp.org/news/what-is-a-pc-computer-definition-and-computer-basics-for-beginners/",
+    "questions": {
+      "FCC-GENERAL_CS-069": 1,
+      "FCC-GENERAL_CS-088": 1
+    },
+    "practiceIds": {
+      "FCC-GENERAL_CS-069": 1,
+      "FCC-GENERAL_CS-088": 1
+    }
+  },
+  {
+    "topicId": "os.path-resolution",
+    "topic": "目录路径解析",
+    "title": "POSIX 路径解析与上级目录 ..",
+    "summary": "两个点指代父目录。单个点指代当前目录，根目录由路径开头的斜杠表示。",
+    "source": "POSIX / Open Group 标准（英文）",
+    "url": "https://pubs.opengroup.org/onlinepubs/9799919799/basedefs/V1_chap04.html#tag_04_16",
+    "questions": {
+      "FCC-LINUX-075": 1
+    },
+    "practiceIds": {}
+  },
+  {
+    "topicId": "os.posix-text",
+    "topic": "Linux 文本处理与管道",
+    "title": "命令行界面（CLI）基础概念",
+    "summary": "CLI 代表命令行界面。",
+    "source": "Wikipedia（英文）",
+    "url": "https://en.wikipedia.org/wiki/Command-line_interface",
+    "questions": {
+      "FCC-LINUX-128": 1
+    },
+    "practiceIds": {}
+  },
+  {
+    "topicId": "os.posix-text",
+    "topic": "Linux 文本处理与管道",
+    "title": "Linux grep -i 忽略大小写文本搜索",
+    "summary": "grep -i 命令用于执行大小写不敏感查找，允许你找到忽略大小写的内容。",
+    "source": "Linux man-pages（英文）",
+    "url": "https://man7.org/linux/man-pages/man1/grep.1.html",
+    "questions": {
+      "FCC-LINUX-024": 1
+    },
+    "practiceIds": {}
+  },
+  {
+    "topicId": "os.posix-text",
+    "topic": "Linux 文本处理与管道",
+    "title": "grep 文本模式匹配与检索",
+    "summary": "grep 搜索输入文本中与指定模式匹配的行。",
+    "source": "freeCodeCamp 教程（英文）",
+    "url": "https://www.freecodecamp.org/news/grep-command-tutorial-how-to-search-for-a-file-in-linux-and-unix/",
+    "questions": {
+      "FCC-LINUX-053": 2
+    },
+    "practiceIds": {}
+  },
+  {
+    "topicId": "os.posix-text",
+    "topic": "Linux 文本处理与管道",
+    "title": "Linux curl 命令行发送 HTTP 请求",
+    "summary": "Curl 是一个命令行工具，用于从 shell 中发送 HTTP 请求。",
+    "source": "freeCodeCamp 教程（英文）",
+    "url": "https://www.freecodecamp.org/news/how-to-start-using-curl-and-why-a-hands-on-introduction-ea1c913caaaa/",
+    "questions": {
+      "FCC-LINUX-047": 1
+    },
+    "practiceIds": {}
+  },
+  {
+    "topicId": "os.posix-text",
+    "topic": "Linux 文本处理与管道",
+    "title": "Linux awk 文本按列处理与整行输出",
+    "summary": "awk 中的 $0 表示完整记录。在花括号里写 print $0，就能输出每一行的全部内容。",
+    "source": "freeCodeCamp 教程（英文）",
+    "url": "https://www.freecodecamp.org/news/the-linux-awk-command-linux-and-unix-usage-syntax-examples/",
+    "questions": {
+      "FCC-LINUX-073": 2
+    },
+    "practiceIds": {}
+  },
+  {
+    "topicId": "os.posix-text",
+    "topic": "Linux 文本处理与管道",
+    "title": "Linux sort 排序与 echo 输出命令",
+    "summary": "echo 用于终端输出传递给它的参数。sort 按指定顺序排列文本行，例如按字典序或数值大小排序。",
+    "source": "freeCodeCamp 教程（英文）",
+    "url": "https://www.freecodecamp.org/news/the-linux-commands-handbook/",
+    "questions": {
+      "FCC-LINUX-094": 1,
+      "FCC-LINUX-105": 2
+    },
+    "practiceIds": {
+      "FCC-LINUX-094": 1,
+      "FCC-LINUX-105": 2
+    }
+  },
+  {
+    "topicId": "os.posix-text",
+    "topic": "Linux 文本处理与管道",
+    "title": "Linux wc 统计行数、词数与字节数",
+    "summary": "wc命令为我们提供了关于文件有用的信息。使用 wc 命令，仅统计文件内行时，使用 -l 选项。",
+    "source": "freeCodeCamp 教程（英文）",
+    "url": "https://www.freecodecamp.org/news/the-linux-commands-handbook/#the-linux-wc-command",
+    "questions": {
+      "FCC-LINUX-061": 1,
+      "FCC-LINUX-102": 2
+    },
+    "practiceIds": {
+      "FCC-LINUX-061": 1,
+      "FCC-LINUX-102": 2
+    }
+  },
+  {
+    "topicId": "os.posix-text",
+    "topic": "Linux 文本处理与管道",
+    "title": "Linux xargs 将标准输入转为命令参数",
+    "summary": "xargs 命令在 UNIX shell 中用于将标准输入中的内容转换为参数并用于另一个命令。",
+    "source": "freeCodeCamp 教程（英文）",
+    "url": "https://www.freecodecamp.org/news/the-linux-commands-handbook/#the-linux-xargs-command",
+    "questions": {
+      "FCC-LINUX-030": 2
+    },
+    "practiceIds": {}
+  },
+  {
+    "topicId": "os.process-tools",
+    "topic": "Linux 进程与作业管理",
+    "title": "Linux ps 列出进程及其线程",
+    "summary": "选项 '-p' 用于根据PID选择进程，而 '-T' 用于显示线程。",
+    "source": "Linux man-pages（英文）",
+    "url": "https://man7.org/linux/man-pages/man1/ps.1.html",
+    "questions": {
+      "FCC-LINUX-035": 2
+    },
+    "practiceIds": {}
+  },
+  {
+    "topicId": "os.process-tools",
+    "topic": "Linux 进程与作业管理",
+    "title": "Linux ps 查看当前运行进程",
+    "summary": "可以使用 ps 命令（ps 表示进程状态）列出当前运行的进程。ps 命令会实时显示当前运行的进程。",
+    "source": "freeCodeCamp 教程（英文）",
+    "url": "https://www.freecodecamp.org/news/linux-list-processes-how-to-check-running-processes/",
+    "questions": {
+      "FCC-LINUX-092": 1
+    },
+    "practiceIds": {}
+  },
+  {
+    "topicId": "os.process-tools",
+    "topic": "Linux 进程与作业管理",
+    "title": "随机存取存储器（RAM）与内存基础",
+    "summary": "随机访问存储器是一种临时内存，用于计算机处理器频繁访问的数据存储。",
+    "source": "freeCodeCamp 教程（英文）",
+    "url": "https://www.freecodecamp.org/news/ram-definition/",
+    "questions": {
+      "FCC-GENERAL_CS-077": 1
+    },
+    "practiceIds": {}
+  },
+  {
+    "topicId": "os.process-tools",
+    "topic": "Linux 进程与作业管理",
+    "title": "Linux kill 终止进程信号",
+    "summary": "kill 命令发送一个信号，用于终止或杀死特定进程或组的进程。",
+    "source": "freeCodeCamp 教程（英文）",
+    "url": "https://www.freecodecamp.org/news/the-linux-commands-handbook/#the-linux-kill-command",
+    "questions": {
+      "FCC-LINUX-111": 1
+    },
+    "practiceIds": {}
+  },
+  {
+    "topicId": "os.shells",
+    "topic": "Unix Shell 与命令解释",
+    "title": "POSIX pwd 命令与常见 Unix Shell 区分",
+    "summary": "pwd 输出当前工作目录。bash、csh 和 ksh 都是 Shell。",
+    "source": "POSIX / Open Group 标准（英文）",
+    "url": "https://pubs.opengroup.org/onlinepubs/9799919799/utilities/pwd.html",
+    "questions": {
+      "FCC-LINUX-082": 1
+    },
+    "practiceIds": {}
+  },
+  {
+    "topicId": "os.system-identification",
+    "topic": "Linux 系统信息查询",
+    "title": "POSIX uname 查询系统与内核信息",
+    "summary": "uname 用于输出系统信息，例如 uname -r 输出内核发行版本。man 查阅帮助，find 搜索文件，echo 输出参数。",
+    "source": "POSIX / Open Group 标准（英文）",
+    "url": "https://pubs.opengroup.org/onlinepubs/9799919799/utilities/uname.html",
+    "questions": {
+      "FCC-LINUX-058": 1
+    },
+    "practiceIds": {}
+  },
+  {
+    "topicId": "os.system-setup",
+    "topic": "Linux 系统配置与服务",
+    "title": "Linux 权限配置、UID 0、PAM 与 cgroups",
+    "summary": "UID 0 用于超级用户（根用户），拥有系统访问权限。/etc/sudoers 定义了谁拥有 'sudo' 权限以及其权限范围等核心概念。",
+    "source": "freeCodeCamp 教程（英文）",
+    "url": "https://www.freecodecamp.org/news/introduction-to-linux-part-2/",
+    "questions": {
+      "FCC-LINUX-007": 1,
+      "FCC-LINUX-011": 1,
+      "FCC-LINUX-014": 2,
+      "FCC-LINUX-017": 2,
+      "FCC-LINUX-019": 2,
+      "FCC-LINUX-021": 2
+    },
+    "practiceIds": {
+      "FCC-LINUX-007": 1,
+      "FCC-LINUX-011": 1,
+      "FCC-LINUX-014": 2,
+      "FCC-LINUX-017": 2,
+      "FCC-LINUX-019": 2,
+      "FCC-LINUX-021": 2
+    }
+  },
+  {
+    "topicId": "os.system-setup",
+    "topic": "Linux 系统配置与服务",
+    "title": "Linux 守护进程（Daemon）概念",
+    "summary": "一种运行在后台的计算机程序，而不是由交互式用户直接控制的程序。",
+    "source": "freeCodeCamp 教程（英文）",
+    "url": "https://www.freecodecamp.org/news/learn-linux-for-beginners-book-basic-to-advanced/",
+    "questions": {
+      "FCC-LINUX-161": 1
+    },
+    "practiceIds": {}
+  },
+  {
+    "topicId": "os.system-setup",
+    "topic": "Linux 系统配置与服务",
+    "title": "Linux printenv 查看环境变量",
+    "summary": "printenv 可列出环境变量，例如由系统设置或由 shell 配置导出的变量。",
+    "source": "freeCodeCamp 教程（英文）",
+    "url": "https://www.freecodecamp.org/news/the-linux-commands-handbook/#the-linux-printenv-command",
+    "questions": {
+      "FCC-LINUX-041": 2
+    },
+    "practiceIds": {}
+  },
+  {
+    "topicId": "os.system-setup",
+    "topic": "Linux 系统配置与服务",
+    "title": "Linux sudo 提权命令含义与用法",
+    "summary": "这里将 sudo 展开为 superuser do。",
+    "source": "freeCodeCamp 教程（英文）",
+    "url": "https://www.freecodecamp.org/news/the-ultimate-guide-to-linux-creating-a-sudo-user/",
+    "questions": {
+      "FCC-LINUX-114": 2
+    },
+    "practiceIds": {}
+  },
+  {
+    "topicId": "os.system-setup",
+    "topic": "Linux 系统配置与服务",
+    "title": "GNU Bash Shell 简介",
+    "summary": "Bash 是 Bourne Again SHell 的名称缩写。它是一种 Shell；每个系统和账户所配置的默认 Shell 可以不同。",
+    "source": "GNU 官方文档（英文）",
+    "url": "https://www.gnu.org/software/bash/",
+    "questions": {
+      "FCC-LINUX-051": 1
+    },
+    "practiceIds": {}
+  },
+  {
+    "topicId": "programming.bitwise-operators",
+    "topic": "按位运算",
+    "title": "Python 按位与、按位异或与位运算符",
+    "summary": "^ 执行按位异或。& 执行按位与，两个对应位都为 1 时结果位才为 1。",
+    "source": "Python 3.13官方文档（英文）",
+    "url": "https://docs.python.org/3.13/reference/expressions.html#binary-bitwise-operations",
+    "questions": {
+      "FCC-PYTHON-007": 1,
+      "FCC-PYTHON-013": 1
+    },
+    "practiceIds": {
+      "FCC-PYTHON-007": 1,
+      "FCC-PYTHON-013": 1
+    }
+  },
+  {
+    "topicId": "programming.bitwise-operators",
+    "topic": "按位运算",
+    "title": "二进制数制基础",
+    "summary": "二进制是基于2的数值系统，其值为0和1。",
+    "source": "freeCodeCamp 教程（英文）",
+    "url": "https://www.freecodecamp.org/news/binary-definition/",
+    "questions": {
+      "FCC-GENERAL_CS-099": 1
+    },
+    "practiceIds": {}
+  },
+  {
+    "topicId": "programming.control-and-execution",
+    "topic": "控制流与程序执行",
+    "title": "JavaScript 客户端与服务端编程场景",
+    "summary": "JavaScript可以用于客户端和服务器端编程。",
+    "source": "MDN Web Docs（英文）",
+    "url": "https://developer.mozilla.org/en-US/docs/Learn/Server-side/First_steps/Introduction#are_server-side_and_client-side_programming_the_same",
+    "questions": {
+      "FCC-JAVASCRIPT-005": 2
+    },
+    "practiceIds": {}
+  },
+  {
+    "topicId": "programming.control-and-execution",
+    "topic": "控制流与程序执行",
+    "title": "Python 官方参考实现 CPython",
+    "summary": "CPython 是 Python 的主要参考实现，也是 python.org 通常分发的版本。",
+    "source": "Python 3官方文档（英文）",
+    "url": "https://docs.python.org/3/glossary.html",
+    "questions": {
+      "FCC-PYTHON-045": 2
+    },
+    "practiceIds": {}
+  },
+  {
+    "topicId": "programming.control-and-execution",
+    "topic": "控制流与程序执行",
+    "title": "Python 常见内置异常类型与触发条件",
+    "summary": "在Python中，当代码中引用的名称不存在时，就会引发NameError错误。在Python中，当对不兼容类型的对象应用某个操作或函数时，会引发TypeError等核心概念。",
+    "source": "freeCodeCamp 教程（英文）",
+    "url": "https://www.freecodecamp.org/news/exception-handling-python/",
+    "questions": {
+      "FCC-PYTHON-061": 1,
+      "FCC-PYTHON-066": 1,
+      "FCC-PYTHON-077": 1,
+      "FCC-PYTHON-112": 1
+    },
+    "practiceIds": {
+      "FCC-PYTHON-061": 1,
+      "FCC-PYTHON-066": 1,
+      "FCC-PYTHON-077": 1,
+      "FCC-PYTHON-112": 1
+    }
+  },
+  {
+    "topicId": "programming.control-and-execution",
+    "topic": "控制流与程序执行",
+    "title": "循环控制流基础",
+    "summary": "循环根据指定的条件或次数重复执行一组指令。",
+    "source": "freeCodeCamp 教程（英文）",
+    "url": "https://www.freecodecamp.org/news/introduction-to-computer-programming-and-computer-science-course/",
+    "questions": {
+      "FCC-GENERAL_CS-130": 2
+    },
+    "practiceIds": {}
+  },
+  {
+    "topicId": "programming.control-and-execution",
+    "topic": "控制流与程序执行",
+    "title": "JavaScript const 常量声明",
+    "summary": "const 是 JavaScript 中用于定义常量的关键词。常量的值不能通过重新赋值改变。",
+    "source": "freeCodeCamp 教程（英文）",
+    "url": "https://www.freecodecamp.org/news/javascript-variables-beginners-guide/",
+    "questions": {
+      "FCC-JAVASCRIPT-078": 1
+    },
+    "practiceIds": {}
+  },
+  {
+    "topicId": "programming.control-and-execution",
+    "topic": "控制流与程序执行",
+    "title": "函数调用与实参传递",
+    "summary": "调用函数或方法时传入的值称为实参。",
+    "source": "freeCodeCamp 教程（英文）",
+    "url": "https://www.freecodecamp.org/news/python-function-examples-how-to-declare-and-invoke-with-parameters-2/",
+    "questions": {
+      "FCC-GENERAL_CS-118": 2
+    },
+    "practiceIds": {}
+  },
+  {
+    "topicId": "programming.control-and-execution",
+    "topic": "控制流与程序执行",
+    "title": "递归基线条件与终止机制",
+    "summary": "终止条件规定了哪些情况下函数可以直接得到结果，无需继续递归。这能避免递归调用不断深入。",
+    "source": "freeCodeCamp 教程（英文）",
+    "url": "https://www.freecodecamp.org/news/recursion-in-javascript/",
+    "questions": {
+      "FCC-GENERAL_CS-003": 2
+    },
+    "practiceIds": {}
+  },
+  {
+    "topicId": "programming.control-and-execution",
+    "topic": "控制流与程序执行",
+    "title": "按值传递与按引用传递辨析",
+    "summary": "按值传递会把实参的值复制给形参。给局部形参重新赋值，不会改变调用方的实参变量。",
+    "source": "freeCodeCamp 教程（英文）",
+    "url": "https://www.freecodecamp.org/news/understanding-by-reference-vs-by-value-d49139beb1c4/",
+    "questions": {
+      "FCC-GENERAL_CS-012": 2
+    },
+    "practiceIds": {}
+  },
+  {
+    "topicId": "programming.control-and-execution",
+    "topic": "控制流与程序执行",
+    "title": "递归调用的基本定义",
+    "summary": "函数直接或通过其他调用间接调用自身，称为递归。递归常用于把问题化为规模更小的同类问题。",
+    "source": "freeCodeCamp 教程（英文）",
+    "url": "https://www.freecodecamp.org/news/understanding-recursion-in-programming/",
+    "questions": {
+      "FCC-GENERAL_CS-100": 2
+    },
+    "practiceIds": {}
+  },
+  {
+    "topicId": "programming.control-and-execution",
+    "topic": "控制流与程序执行",
+    "title": "编译器的核心作用与代码翻译",
+    "summary": "一个编译器是一个用于将你的代码转换为可执行机器码文件的实用程序。",
+    "source": "freeCodeCamp 教程（英文）",
+    "url": "https://www.freecodecamp.org/news/what-is-a-compiler-in-c/",
+    "questions": {
+      "FCC-GENERAL_CS-184": 1
+    },
+    "practiceIds": {}
+  },
+  {
+    "topicId": "programming.data-model",
+    "topic": "基础数据结构与程序语义",
+    "title": "编程语言中的算术与逻辑运算符",
+    "summary": "用来表示算术或逻辑运算的符号称为运算符。",
+    "source": "Wikipedia（英文）",
+    "url": "https://en.wikipedia.org/wiki/Operator_(computer_programming)",
+    "questions": {
+      "FCC-GENERAL_CS-087": 2
+    },
+    "practiceIds": {}
+  },
+  {
+    "topicId": "programming.data-model",
+    "topic": "基础数据结构与程序语义",
+    "title": "HTML script 标签引入与执行脚本",
+    "summary": "<script> 标签用于客户端的 JavaScript 代码。",
+    "source": "freeCodeCamp 教程（英文）",
+    "url": "https://www.freecodecamp.org/news/basic-html5-template-boilerplate-code-example/",
+    "questions": {
+      "FCC-JAVASCRIPT-085": 2
+    },
+    "practiceIds": {}
+  },
+  {
+    "topicId": "programming.data-model",
+    "topic": "基础数据结构与程序语义",
+    "title": "布尔数据类型与真假值语义",
+    "summary": "在计算机科学中，布尔型是一个仅包含真或假两个可能值的数据类型。",
+    "source": "freeCodeCamp 教程（英文）",
+    "url": "https://www.freecodecamp.org/news/boolean-definition/",
+    "questions": {
+      "FCC-GENERAL_CS-084": 1
+    },
+    "practiceIds": {}
+  },
+  {
+    "topicId": "programming.encoding-numbers",
+    "topic": "数值表示与字符编码",
+    "title": "浮点数表示与精度基础",
+    "summary": "浮点数是一个包含小数点的数。",
+    "source": "freeCodeCamp 教程（英文）",
+    "url": "https://www.freecodecamp.org/news/floating-point-definition/",
+    "questions": {
+      "FCC-GENERAL_CS-061": 1
+    },
+    "practiceIds": {}
+  },
+  {
+    "topicId": "programming.encoding-numbers",
+    "topic": "数值表示与字符编码",
+    "title": "字符串字符序列基础",
+    "summary": "字符串表示一个字符序列。某些编程语言用单引号或双引号围住字符序列，写成字符串字面量。",
+    "source": "freeCodeCamp 教程（英文）",
+    "url": "https://www.freecodecamp.org/news/how-to-lowercase-a-string-in-javascript-tolowercase-in-js/",
+    "questions": {
+      "FCC-GENERAL_CS-145": 2
+    },
+    "practiceIds": {}
+  },
+  {
+    "topicId": "programming.javascript-substring",
+    "topic": "JavaScript 字符串截取",
+    "title": "JavaScript String.prototype.substring 索引截取",
+    "summary": "substring 使用从 0 开始的索引，包含起点 2，排除终点 5，因此返回索引 2、3、4 的字符 a、k、h。",
+    "source": "ECMAScript 规范（英文）",
+    "url": "https://tc39.es/ecma262/#sec-string.prototype.substring",
+    "questions": {
+      "FCC-JAVASCRIPT-001": 1
+    },
+    "practiceIds": {}
+  },
+  {
+    "topicId": "programming.js-api",
+    "topic": "JavaScript 标准接口",
+    "title": "JavaScript Date.prototype.getDay 星期获取",
+    "summary": "getDay() 方法返回指定日期的本地时间下的星期几，其中 0 表示星期日。",
+    "source": "MDN Web Docs（英文）",
+    "url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Date/getDay",
+    "questions": {
+      "FCC-JAVASCRIPT-041": 1
+    },
+    "practiceIds": {}
+  },
+  {
+    "topicId": "programming.js-api",
+    "topic": "JavaScript 标准接口",
+    "title": "JavaScript Date.prototype.getFullYear 年份获取",
+    "summary": "getFullYear() 方法返回根据本地时间计算的指定日期的年份。",
+    "source": "MDN Web Docs（英文）",
+    "url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Date/getFullYear",
+    "questions": {
+      "FCC-JAVASCRIPT-042": 1
+    },
+    "practiceIds": {}
+  },
+  {
+    "topicId": "programming.js-api",
+    "topic": "JavaScript 标准接口",
+    "title": "JavaScript Date.prototype.getHours 小时获取",
+    "summary": "getHours() 方法返回指定日期的小时，根据本地时间。",
+    "source": "MDN Web Docs（英文）",
+    "url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Date/getHours",
+    "questions": {
+      "FCC-JAVASCRIPT-043": 1
+    },
+    "practiceIds": {}
+  },
+  {
+    "topicId": "programming.js-api",
+    "topic": "JavaScript 标准接口",
+    "title": "JavaScript 运算符优先级与结合性",
+    "summary": "JavaScript 会首先计算 3 < 2，返回 false。然后 JavaScript 会计算 false < 1，因为 false 转换为数字 0，返回 true。",
+    "source": "MDN Web Docs（英文）",
+    "url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Operators/Operator_Precedence#table",
+    "questions": {
+      "FCC-JAVASCRIPT-152": 1
+    },
+    "practiceIds": {}
+  },
+  {
+    "topicId": "programming.js-api",
+    "topic": "JavaScript 标准接口",
+    "title": "JavaScript 语言概况与 .js 扩展名",
+    "summary": "JavaScript文件具有 .js 文件扩展名。",
+    "source": "Wikipedia（英文）",
+    "url": "https://en.wikipedia.org/wiki/JavaScript",
+    "questions": {
+      "FCC-JAVASCRIPT-102": 1
+    },
+    "practiceIds": {}
+  },
+  {
+    "topicId": "programming.js-api",
+    "topic": "JavaScript 标准接口",
+    "title": "JavaScript parseInt 字符串转整数",
+    "summary": "parseInt() 函数将传入的值转换为整数。",
+    "source": "freeCodeCamp 教程（英文）",
+    "url": "https://www.freecodecamp.org/news/convert-string-to-number-javascript/",
+    "questions": {
+      "FCC-JAVASCRIPT-071": 1
+    },
+    "practiceIds": {}
+  },
+  {
+    "topicId": "programming.js-api",
+    "topic": "JavaScript 标准接口",
+    "title": "Web Workers 后台线程与主线程响应性",
+    "summary": "Web Workers 可把耗时任务交给独立的执行线程，从而保持网页主线程的响应性。",
+    "source": "freeCodeCamp 教程（英文）",
+    "url": "https://www.freecodecamp.org/news/how-webworkers-work-in-javascript-with-example/",
+    "questions": {
+      "FCC-JAVASCRIPT-186": 2
+    },
+    "practiceIds": {}
+  },
+  {
+    "topicId": "programming.js-api",
+    "topic": "JavaScript 标准接口",
+    "title": "Math.random() 随机数范围 [0, 1)",
+    "summary": "Math.random() 返回一个浮点数（小数）值，小于 1 且大于等于 0。",
+    "source": "freeCodeCamp 教程（英文）",
+    "url": "https://www.freecodecamp.org/news/javascript-math-random-method-explained/",
+    "questions": {
+      "FCC-JAVASCRIPT-002": 1
+    },
+    "practiceIds": {}
+  },
+  {
+    "topicId": "programming.js-api",
+    "topic": "JavaScript 标准接口",
+    "title": "JavaScript Math.floor 向下取整",
+    "summary": "Math.floor() 返回不大于给定数值的最大整数。",
+    "source": "freeCodeCamp 教程（英文）",
+    "url": "https://www.freecodecamp.org/news/math-in-javascript/",
+    "questions": {
+      "FCC-JAVASCRIPT-159": 2
+    },
+    "practiceIds": {}
+  },
+  {
+    "topicId": "programming.js-api",
+    "topic": "JavaScript 标准接口",
+    "title": "JSON 数据交换格式基础",
+    "summary": "JSON 是 JavaScript Object Notation 的缩写，中文为“JavaScript 对象表示法”。它是用于存储和交换数据的文本格式。",
+    "source": "freeCodeCamp 教程（英文）",
+    "url": "https://www.freecodecamp.org/news/what-is-json-a-json-file-example/",
+    "questions": {
+      "FCC-JAVASCRIPT-067": 2
+    },
+    "practiceIds": {}
+  },
+  {
+    "topicId": "programming.js-arrays",
+    "topic": "JavaScript 数组与集合",
+    "title": "JavaScript 数组零基索引特性",
+    "summary": "JavaScript 数组是零索引的。数组的第一个元素位于索引 0。",
+    "source": "MDN Web Docs（英文）",
+    "url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array",
+    "questions": {
+      "FCC-JAVASCRIPT-029": 1
+    },
+    "practiceIds": {}
+  },
+  {
+    "topicId": "programming.js-arrays",
+    "topic": "JavaScript 数组与集合",
+    "title": "JavaScript Array.prototype.concat 拼接数组",
+    "summary": "数组concat()组合两个或多个数组并返回新数组。",
+    "source": "MDN Web Docs（英文）",
+    "url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array/concat",
+    "questions": {
+      "FCC-JAVASCRIPT-139": 2
+    },
+    "practiceIds": {}
+  },
+  {
+    "topicId": "programming.js-arrays",
+    "topic": "JavaScript 数组与集合",
+    "title": "JavaScript Array.prototype.every 全量条件校验",
+    "summary": "every() 方法返回 true，当且仅当数组中的所有值都满足条件，false 当且仅当数组中的任意一个值不满足条件。",
+    "source": "MDN Web Docs（英文）",
+    "url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array/every",
+    "questions": {
+      "FCC-JAVASCRIPT-181": 1
+    },
+    "practiceIds": {}
+  },
+  {
+    "topicId": "programming.js-arrays",
+    "topic": "JavaScript 数组与集合",
+    "title": "JavaScript Array.isArray 数组类型检测",
+    "summary": "Array.isArray([]) 返回 true，因为 isArray 方法检查是否传入的参数是数组。",
+    "source": "MDN Web Docs（英文）",
+    "url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array/isArray",
+    "questions": {
+      "FCC-JAVASCRIPT-196": 1
+    },
+    "practiceIds": {}
+  },
+  {
+    "topicId": "programming.js-arrays",
+    "topic": "JavaScript 数组与集合",
+    "title": "JavaScript Array.prototype.lastIndexOf 反向查找",
+    "summary": "`lastIndexOf()`方法返回在数组中找到指定元素的最后一个索引位置，如果不存在该元素，则返回-1。",
+    "source": "MDN Web Docs（英文）",
+    "url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array/lastIndexOf",
+    "questions": {
+      "FCC-JAVASCRIPT-173": 2
+    },
+    "practiceIds": {}
+  },
+  {
+    "topicId": "programming.js-arrays",
+    "topic": "JavaScript 数组与集合",
+    "title": "JavaScript Array.prototype.sort 数组排序",
+    "summary": "sort() 在原数组上排序，并返回该数组。默认先将元素转换成字符串，再按升序比较。",
+    "source": "MDN Web Docs（英文）",
+    "url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array/sort",
+    "questions": {
+      "FCC-JAVASCRIPT-052": 2
+    },
+    "practiceIds": {}
+  },
+  {
+    "topicId": "programming.js-arrays",
+    "topic": "JavaScript 数组与集合",
+    "title": "区分字符串 search 与数组常用方法",
+    "summary": "search() 方法搜索字符串以找到一个正则表达式匹配的项。如果找不到匹配，返回值将为 -1。",
+    "source": "MDN Web Docs（英文）",
+    "url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/String/search",
+    "questions": {
+      "FCC-JAVASCRIPT-147": 1
+    },
+    "practiceIds": {}
+  },
+  {
+    "topicId": "programming.js-arrays",
+    "topic": "JavaScript 数组与集合",
+    "title": "JavaScript Array.push 返回新数组长度",
+    "summary": ".push() 追加元素后返回数组的新长度。",
+    "source": "freeCodeCamp 教程（英文）",
+    "url": "https://www.freecodecamp.org/news/how-to-insert-an-element-into-an-array-in-javascript/",
+    "questions": {
+      "FCC-JAVASCRIPT-125": 2
+    },
+    "practiceIds": {}
+  },
+  {
+    "topicId": "programming.js-arrays",
+    "topic": "JavaScript 数组与集合",
+    "title": "JavaScript 数组 slice 与 splice 区别",
+    "summary": ".splice() 会原地修改数组，可添加或删除数组元素。slice()方法提取数组一部分并返回新数组。",
+    "source": "freeCodeCamp 教程（英文）",
+    "url": "https://www.freecodecamp.org/news/javascript-array-slice-vs-splice-whats-the-difference/",
+    "questions": {
+      "FCC-JAVASCRIPT-069": 2,
+      "FCC-JAVASCRIPT-083": 1
+    },
+    "practiceIds": {
+      "FCC-JAVASCRIPT-069": 2,
+      "FCC-JAVASCRIPT-083": 1
+    }
+  },
+  {
+    "topicId": "programming.js-arrays",
+    "topic": "JavaScript 数组与集合",
+    "title": "JavaScript 数组头尾增删（push/unshift/shift）",
+    "summary": ".shift() 方法从数组中移除第一个元素并返回它。.push() 将指定的元素追加到数组末尾等核心概念。",
+    "source": "freeCodeCamp 教程（英文）",
+    "url": "https://www.freecodecamp.org/news/the-javascript-array-handbook/",
+    "questions": {
+      "FCC-JAVASCRIPT-062": 1,
+      "FCC-JAVASCRIPT-066": 2,
+      "FCC-JAVASCRIPT-114": 2
+    },
+    "practiceIds": {
+      "FCC-JAVASCRIPT-062": 1,
+      "FCC-JAVASCRIPT-066": 2,
+      "FCC-JAVASCRIPT-114": 2
+    }
+  },
+  {
+    "topicId": "programming.js-arrays",
+    "topic": "JavaScript 数组与集合",
+    "title": "JavaScript Array.reduce 归约聚合",
+    "summary": "reduce() 调用归约回调，逐步更新累积值，最后返回累积结果。",
+    "source": "freeCodeCamp 教程（英文）",
+    "url": "https://www.freecodecamp.org/news/the-ultimate-guide-to-javascript-array-methods-reduce/",
+    "questions": {
+      "FCC-JAVASCRIPT-056": 2
+    },
+    "practiceIds": {}
+  },
+  {
+    "topicId": "programming.js-async",
+    "topic": "JavaScript 异步与事件循环",
+    "title": "JavaScript 事件循环运行时模型",
+    "summary": "事件循环负责执行代码、处理事件以及监控回调队列和栈。",
+    "source": "MDN Web Docs（英文）",
+    "url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/EventLoop",
+    "questions": {
+      "FCC-JAVASCRIPT-143": 1
+    },
+    "practiceIds": {}
+  },
+  {
+    "topicId": "programming.js-async",
+    "topic": "JavaScript 异步与事件循环",
+    "title": "微任务队列（Promise）与宏任务（setTimeout）执行顺序",
+    "summary": "已兑现 Promise 的反应 g 进入微任务队列，当前任务结束会先清空可运行的微任务。计时器 fn 作为后续任务运行。",
+    "source": "WHATWG HTML 标准（英文）",
+    "url": "https://html.spec.whatwg.org/multipage/webappapis.html#event-loops",
+    "questions": {
+      "FCC-JAVASCRIPT-162": 1
+    },
+    "practiceIds": {}
+  },
+  {
+    "topicId": "programming.js-async",
+    "topic": "JavaScript 异步与事件循环",
+    "title": "JavaScript Array.filter 按条件过滤数组",
+    "summary": "filter() 方法创建一个新的数组并返回所有满足指定回调条件的元素。",
+    "source": "freeCodeCamp 教程（英文）",
+    "url": "https://www.freecodecamp.org/news/javascript-array-filter-tutorial-how-to-iterate-through-elements-in-an-array/",
+    "questions": {
+      "FCC-JAVASCRIPT-057": 1
+    },
+    "practiceIds": {}
+  },
+  {
+    "topicId": "programming.js-dom",
+    "topic": "JavaScript DOM 与事件",
+    "title": "DOM Event.preventDefault 阻止默认事件行为",
+    "summary": "preventDefault() 方法取消事件并阻止浏览器执行默认动作。",
+    "source": "MDN Web Docs（英文）",
+    "url": "https://developer.mozilla.org/en-US/docs/Web/API/Event/preventDefault",
+    "questions": {
+      "FCC-JAVASCRIPT-014": 1
+    },
+    "practiceIds": {}
+  },
+  {
+    "topicId": "programming.js-dom",
+    "topic": "JavaScript DOM 与事件",
+    "title": "JavaScript 事件委托与事件冒泡机制",
+    "summary": "事件委托是 JavaScript 中处理多个元素事件的强大且高效的技巧，通过将一个事件监听器附加到这些元素的共同祖先来实现。",
+    "source": "freeCodeCamp 教程（英文）",
+    "url": "https://www.freecodecamp.org/news/event-delegation-javascript/",
+    "questions": {
+      "FCC-JAVASCRIPT-187": 2
+    },
+    "practiceIds": {}
+  },
+  {
+    "topicId": "programming.js-dom",
+    "topic": "JavaScript DOM 与事件",
+    "title": "浏览器 Web Storage（localStorage/sessionStorage）",
+    "summary": "localStorage 是一个 JavaScript 对象，用于在浏览器中存储数据，以键值对形式存储，没有过期日期。",
+    "source": "freeCodeCamp 教程（英文）",
+    "url": "https://www.freecodecamp.org/news/how-to-store-data-in-web-browser-storage-localstorage-and-session-storage-explained/",
+    "questions": {
+      "FCC-JAVASCRIPT-157": 2
+    },
+    "practiceIds": {}
+  },
+  {
+    "topicId": "programming.js-dom",
+    "topic": "JavaScript DOM 与事件",
+    "title": "DOM 元素查询与事件监听注册",
+    "summary": ".getElementById() 方法用于通过 id 名称选择 HTML 文档中的元素。.addEventListener() 用于为按钮等 HTML 元素注册事件监听器等核心概念。",
+    "source": "freeCodeCamp 教程（英文）",
+    "url": "https://www.freecodecamp.org/news/what-is-the-dom-document-object-model-meaning-in-javascript/",
+    "questions": {
+      "FCC-JAVASCRIPT-084": 1,
+      "FCC-JAVASCRIPT-097": 2,
+      "FCC-JAVASCRIPT-103": 1
+    },
+    "practiceIds": {
+      "FCC-JAVASCRIPT-084": 1,
+      "FCC-JAVASCRIPT-097": 2,
+      "FCC-JAVASCRIPT-103": 1
+    }
+  },
+  {
+    "topicId": "programming.js-functions",
+    "topic": "JavaScript 函数与模块",
+    "title": "JavaScript Array.map 映射变换数组",
+    "summary": "map() 对数组元素调用传入的回调函数，并将返回值组成一个新数组。",
+    "source": "freeCodeCamp 教程（英文）",
+    "url": "https://www.freecodecamp.org/news/array-map-tutorial/",
+    "questions": {
+      "FCC-JAVASCRIPT-058": 2
+    },
+    "practiceIds": {}
+  },
+  {
+    "topicId": "programming.js-functions",
+    "topic": "JavaScript 函数与模块",
+    "title": "JavaScript Array.some 存在性判断",
+    "summary": ".some() 在至少一个数组元素通过回调函数的测试时返回 true。",
+    "source": "freeCodeCamp 教程（英文）",
+    "url": "https://www.freecodecamp.org/news/javascript-array-some-tutorial-how-to-iterate-through-elements-in-an-array/",
+    "questions": {
+      "FCC-JAVASCRIPT-107": 2
+    },
+    "practiceIds": {}
+  },
+  {
+    "topicId": "programming.js-functions",
+    "topic": "JavaScript 函数与模块",
+    "title": "JavaScript 模块 export 导出机制",
+    "summary": "该 export 关键字用于使代码的某些部分可访问其他模块。",
+    "source": "freeCodeCamp 教程（英文）",
+    "url": "https://www.freecodecamp.org/news/javascript-modules-explained-with-examples/",
+    "questions": {
+      "FCC-JAVASCRIPT-169": 1
+    },
+    "practiceIds": {}
+  },
+  {
+    "topicId": "programming.js-functions",
+    "topic": "JavaScript 函数与模块",
+    "title": "JavaScript 匿名函数基础",
+    "summary": "无名函数是匿名函数。这是当你需要将一个函数作为另一个函数的参数传递时的有用之处。",
+    "source": "freeCodeCamp 教程（英文）",
+    "url": "https://www.freecodecamp.org/news/what-are-functions-in-javascript-a-beginners-guide/",
+    "questions": {
+      "FCC-JAVASCRIPT-133": 1
+    },
+    "practiceIds": {}
+  },
+  {
+    "topicId": "programming.js-functions",
+    "topic": "JavaScript 函数与模块",
+    "title": "JavaScript function 函数定义关键字",
+    "summary": "function 是 JavaScript 中定义普通函数时可使用的关键字。",
+    "source": "freeCodeCamp 教程（英文）",
+    "url": "https://www.freecodecamp.org/news/what-is-a-function-javascript-function-examples/",
+    "questions": {
+      "FCC-JAVASCRIPT-082": 2
+    },
+    "practiceIds": {}
+  },
+  {
+    "topicId": "programming.js-functions",
+    "topic": "JavaScript 函数与模块",
+    "title": "网页中 JavaScript 的动态交互作用",
+    "summary": "JavaScript用于创建交互式和动态的网站。",
+    "source": "freeCodeCamp 教程（英文）",
+    "url": "https://www.freecodecamp.org/news/what-is-javascript-javascript-code-explained-in-plain-english/",
+    "questions": {
+      "FCC-JAVASCRIPT-088": 2
+    },
+    "practiceIds": {}
+  },
+  {
+    "topicId": "programming.js-functions",
+    "topic": "JavaScript 函数与模块",
+    "title": "JavaScript 形参（Parameters）与实参（Arguments）",
+    "summary": "形参是在函数定义中声明的参数。实参是调用函数时传入的实际值。",
+    "source": "freeCodeCamp 教程（英文）",
+    "url": "https://www.freecodecamp.org/news/what-is-the-difference-between-parameters-and-arguments-in-javascript/",
+    "questions": {
+      "FCC-JAVASCRIPT-136": 2
+    },
+    "practiceIds": {}
+  },
+  {
+    "topicId": "programming.js-object",
+    "topic": "JavaScript 对象与原型",
+    "title": "DOM getBoundingClientRect 获取元素尺寸与位置",
+    "summary": "Element.getBoundingClientRect() 返回一个 DOMRect 对象，其中包含元素的尺寸及相对于视口的位置。",
+    "source": "MDN Web Docs（英文）",
+    "url": "https://developer.mozilla.org/en-US/docs/Web/API/Element/getBoundingClientRect",
+    "questions": {
+      "FCC-JAVASCRIPT-020": 2
+    },
+    "practiceIds": {}
+  },
+  {
+    "topicId": "programming.js-object",
+    "topic": "JavaScript 对象与原型",
+    "title": "浏览器端全局对象 Window",
+    "summary": "Window 对象提供了访问浏览器窗口及相关 Web API 的入口。",
+    "source": "MDN Web Docs（英文）",
+    "url": "https://developer.mozilla.org/en-US/docs/Web/API/Window",
+    "questions": {
+      "FCC-JAVASCRIPT-165": 2
+    },
+    "practiceIds": {}
+  },
+  {
+    "topicId": "programming.js-object",
+    "topic": "JavaScript 对象与原型",
+    "title": "JavaScript console.table 表格化输出调试",
+    "summary": "console.table() 方法会显示一个数组或对象的行和列。",
+    "source": "MDN Web Docs（英文）",
+    "url": "https://developer.mozilla.org/en-US/docs/Web/API/console/table",
+    "questions": {
+      "FCC-JAVASCRIPT-149": 1
+    },
+    "practiceIds": {}
+  },
+  {
+    "topicId": "programming.js-object",
+    "topic": "JavaScript 对象与原型",
+    "title": "JavaScript 对象解构赋值语法",
+    "summary": "对象解构用于提取对象的值并赋值给新变量。",
+    "source": "freeCodeCamp 教程（英文）",
+    "url": "https://www.freecodecamp.org/news/array-vs-object-destructuring-in-javascript/",
+    "questions": {
+      "FCC-JAVASCRIPT-068": 2
+    },
+    "practiceIds": {}
+  },
+  {
+    "topicId": "programming.js-object",
+    "topic": "JavaScript 对象与原型",
+    "title": "JavaScript 类的 constructor 构造方法",
+    "summary": "为数组的长度属性赋值 0 将清空数组的内容。",
+    "source": "freeCodeCamp 教程（英文）",
+    "url": "https://www.freecodecamp.org/news/how-javascript-implements-oop/",
+    "questions": {
+      "FCC-JAVASCRIPT-024": 1
+    },
+    "practiceIds": {}
+  },
+  {
+    "topicId": "programming.js-object",
+    "topic": "JavaScript 对象与原型",
+    "title": "JavaScript Set 集合去重特性",
+    "summary": "Set 对象可以存储任何类型（包括基本类型或对象引用）的唯一值。Set 删除重复项。",
+    "source": "freeCodeCamp 教程（英文）",
+    "url": "https://www.freecodecamp.org/news/lets-learn-about-set-and-its-unique-functionality-in-javascript-5654c5c03de2/",
+    "questions": {
+      "FCC-JAVASCRIPT-022": 1
+    },
+    "practiceIds": {}
+  },
+  {
+    "topicId": "programming.js-object",
+    "topic": "JavaScript 对象与原型",
+    "title": "DOM 节点 textContent 文本属性",
+    "summary": "可以通过节点的 textContent 属性获取它的文本内容。",
+    "source": "freeCodeCamp 教程（英文）",
+    "url": "https://www.freecodecamp.org/news/what-is-the-dom-document-object-model-meaning-in-javascript/",
+    "questions": {
+      "FCC-JAVASCRIPT-077": 2
+    },
+    "practiceIds": {}
+  },
+  {
+    "topicId": "programming.js-scope",
+    "topic": "JavaScript 变量作用域与提升",
+    "title": "JavaScript var、let、const 变量声明方式",
+    "summary": "JavaScript 有三种变量声明类型：var、let 和 const。",
+    "source": "MDN Web Docs（英文）",
+    "url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide/Grammar_and_Types#declarations",
+    "questions": {
+      "FCC-JAVASCRIPT-127": 2
+    },
+    "practiceIds": {}
+  },
+  {
+    "topicId": "programming.js-scope",
+    "topic": "JavaScript 变量作用域与提升",
+    "title": "JavaScript typeof 类型检测运算符",
+    "summary": "typeof 返回表示操作数类型的字符串。",
+    "source": "freeCodeCamp 教程（英文）",
+    "url": "https://www.freecodecamp.org/news/javascript-data-types-typeof-explained/",
+    "questions": {
+      "FCC-JAVASCRIPT-124": 2
+    },
+    "practiceIds": {}
+  },
+  {
+    "topicId": "programming.js-scope",
+    "topic": "JavaScript 变量作用域与提升",
+    "title": "JavaScript 作用域类型与变量重复声明规则",
+    "summary": "当使用 var声明变量时，它们可以在其作用域内被重新声明。JavaScript 中的三种作用域类型是 global, function 和 block等核心概念。",
+    "source": "freeCodeCamp 教程（英文）",
+    "url": "https://www.freecodecamp.org/news/javascript-interview-prep-cheatsheet/",
+    "questions": {
+      "FCC-JAVASCRIPT-093": 2,
+      "FCC-JAVASCRIPT-096": 1,
+      "FCC-JAVASCRIPT-111": 1
+    },
+    "practiceIds": {
+      "FCC-JAVASCRIPT-093": 2,
+      "FCC-JAVASCRIPT-096": 1,
+      "FCC-JAVASCRIPT-111": 1
+    }
+  },
+  {
+    "topicId": "programming.js-scope",
+    "topic": "JavaScript 变量作用域与提升",
+    "title": "JavaScript 块级作用域与 let/const",
+    "summary": "在 JavaScript 中，可以使用 let 来声明只能在声明作用域中使用的变量。",
+    "source": "freeCodeCamp 教程（英文）",
+    "url": "https://www.freecodecamp.org/news/javascript-variables-beginners-guide/",
+    "questions": {
+      "FCC-JAVASCRIPT-112": 2
+    },
+    "practiceIds": {}
+  },
+  {
+    "topicId": "programming.js-scope",
+    "topic": "JavaScript 变量作用域与提升",
+    "title": "JavaScript 变量与函数提升（Hoisting）",
+    "summary": "这种现象称为提升（hoisting）。",
+    "source": "freeCodeCamp 教程（英文）",
+    "url": "https://www.freecodecamp.org/news/what-is-hoisting-in-javascript/",
+    "questions": {
+      "FCC-JAVASCRIPT-110": 2
+    },
+    "practiceIds": {}
+  },
+  {
+    "topicId": "programming.js-string",
+    "topic": "JavaScript 字符串方法",
+    "title": "JavaScript Array.join 将数组拼接为字符串",
+    "summary": ".join() 方法将数组中的所有元素合并成字符串。",
+    "source": "DevDocs 文档（英文）",
+    "url": "https://devdocs.io/javascript/global_objects/array/join",
+    "questions": {
+      "FCC-JAVASCRIPT-113": 1
+    },
+    "practiceIds": {}
+  },
+  {
+    "topicId": "programming.js-string",
+    "topic": "JavaScript 字符串方法",
+    "title": "JavaScript String.charAt 按索引获取字符",
+    "summary": ".charAt() 方法返回 JavaScript 中指定索引位置的字符。",
+    "source": "DevDocs 文档（英文）",
+    "url": "https://devdocs.io/javascript/global_objects/string/charat",
+    "questions": {
+      "FCC-JAVASCRIPT-087": 1
+    },
+    "practiceIds": {}
+  },
+  {
+    "topicId": "programming.js-string",
+    "topic": "JavaScript 字符串方法",
+    "title": "JavaScript String.length 获取字符串长度",
+    "summary": "字符串具有 .length 属性，该属性包含它们的长度（字符数）。",
+    "source": "DevDocs 文档（英文）",
+    "url": "https://devdocs.io/javascript/global_objects/string/length",
+    "questions": {
+      "FCC-JAVASCRIPT-094": 1
+    },
+    "practiceIds": {}
+  },
+  {
+    "topicId": "programming.js-string",
+    "topic": "JavaScript 字符串方法",
+    "title": "JavaScript String.indexOf 查找子串首次位置",
+    "summary": "indexOf() 返回指定子串首次出现的索引。如果找不到，则返回 -1。",
+    "source": "MDN Web Docs（英文）",
+    "url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/String/indexOf",
+    "questions": {
+      "FCC-JAVASCRIPT-054": 2
+    },
+    "practiceIds": {}
+  },
+  {
+    "topicId": "programming.js-string",
+    "topic": "JavaScript 字符串方法",
+    "title": "JavaScript String.split 按分隔符拆分为数组",
+    "summary": "split() 方法将字符串分割成一个有序的子字符串列表，将这些子字符串放入数组中，并返回数组。",
+    "source": "MDN Web Docs（英文）",
+    "url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/String/split",
+    "questions": {
+      "FCC-JAVASCRIPT-061": 1
+    },
+    "practiceIds": {}
+  },
+  {
+    "topicId": "programming.js-string",
+    "topic": "JavaScript 字符串方法",
+    "title": "JavaScript String.trim 去除首尾空白",
+    "summary": ".trim() 方法用于从字符串的两端删除空白字符，并返回一个不修改原始字符串的新字符串。",
+    "source": "MDN Web Docs（英文）",
+    "url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/String/trim",
+    "questions": {
+      "FCC-JAVASCRIPT-021": 1
+    },
+    "practiceIds": {}
+  },
+  {
+    "topicId": "programming.js-string",
+    "topic": "JavaScript 字符串方法",
+    "title": "JavaScript 加号字符串拼接与隐式类型转换",
+    "summary": "12 + 'A' 将导致 '12A'，因为整个表达式将被视为字符串拼接而非加法。",
+    "source": "freeCodeCamp 教程（英文）",
+    "url": "https://www.freecodecamp.org/news/javascript-string-concatenation/",
+    "questions": {
+      "FCC-JAVASCRIPT-192": 1
+    },
+    "practiceIds": {}
+  },
+  {
+    "topicId": "programming.js-string",
+    "topic": "JavaScript 字符串方法",
+    "title": "JavaScript String.includes 子串包含检测",
+    "summary": ".includes() 方法用于检查一个字符串是否存在于另一个字符串中。",
+    "source": "freeCodeCamp 教程（英文）",
+    "url": "https://www.freecodecamp.org/news/javascript-string-contains-how-to-use-js-includes/",
+    "questions": {
+      "FCC-JAVASCRIPT-080": 1
+    },
+    "practiceIds": {}
+  },
+  {
+    "topicId": "programming.js-string",
+    "topic": "JavaScript 字符串方法",
+    "title": "JavaScript 字符串大小写转换（toUpperCase/toLowerCase）",
+    "summary": "toLowerCase 方法用于将字符串中的所有字母转换为小写。toUpperCase 方法用于将字符串中的所有字母转换为大写。",
+    "source": "freeCodeCamp 教程（英文）",
+    "url": "https://www.freecodecamp.org/news/javascript-tolowercase-how-to-convert-a-string-to-lowercase-and-uppercase-in-js/",
+    "questions": {
+      "FCC-JAVASCRIPT-095": 2,
+      "FCC-JAVASCRIPT-115": 2
+    },
+    "practiceIds": {
+      "FCC-JAVASCRIPT-095": 2,
+      "FCC-JAVASCRIPT-115": 2
+    }
+  },
+  {
+    "topicId": "programming.object-orientation",
+    "topic": "面向对象与封装",
+    "title": "DOM getElementsByClassName 类名查询",
+    "summary": "getElementsByClassName 方法返回一个对象，包含所有具有该给定类名的子元素。",
+    "source": "MDN Web Docs（英文）",
+    "url": "https://developer.mozilla.org/en-US/docs/Web/API/Document/getElementsByClassName",
+    "questions": {
+      "FCC-JAVASCRIPT-049": 1
+    },
+    "practiceIds": {}
+  },
+  {
+    "topicId": "programming.object-orientation",
+    "topic": "面向对象与封装",
+    "title": "Python 对象属性（Attribute）点语法访问",
+    "summary": "可以通过对象名、点号和属性名来访问对象的属性。",
+    "source": "Python 3官方文档（英文）",
+    "url": "https://docs.python.org/3/glossary.html",
+    "questions": {
+      "FCC-PYTHON-051": 2
+    },
+    "practiceIds": {}
+  },
+  {
+    "topicId": "programming.object-orientation",
+    "topic": "面向对象与封装",
+    "title": "面向对象封装与多态原则",
+    "summary": "封装是面向对象编程的一个原则，将数据（属性）和方法（函数）捆绑在一起，限制直接访问对象的某些组件。多态是面向对象编程的一个原则，它允许将不同类的对象作为同一个父类的对象进行处理。",
+    "source": "freeCodeCamp 教程（英文）",
+    "url": "https://www.freecodecamp.org/news/a-guide-to-object-oriented-programming-principles/",
+    "questions": {
+      "FCC-GENERAL_CS-182": 2,
+      "FCC-GENERAL_CS-183": 1
+    },
+    "practiceIds": {
+      "FCC-GENERAL_CS-182": 2,
+      "FCC-GENERAL_CS-183": 1
+    }
+  },
+  {
+    "topicId": "programming.object-orientation",
+    "topic": "面向对象与封装",
+    "title": "面向对象编程四大支柱",
+    "summary": "抽象、封装、继承和多态是面向对象设计中常见的四项原则。",
+    "source": "freeCodeCamp 教程（英文）",
+    "url": "https://www.freecodecamp.org/news/four-pillars-of-object-oriented-programming/",
+    "questions": {
+      "FCC-GENERAL_CS-127": 2
+    },
+    "practiceIds": {}
+  },
+  {
+    "topicId": "programming.object-orientation",
+    "topic": "面向对象与封装",
+    "title": "Python sys.getsizeof 查看对象内存占用",
+    "summary": "当你导入sys模块并使用getsizeof()方法时，Python将计算该对象所消耗的内存大小。",
+    "source": "freeCodeCamp 教程（英文）",
+    "url": "https://www.freecodecamp.org/news/python-programming-tips/",
+    "questions": {
+      "FCC-PYTHON-141": 1
+    },
+    "practiceIds": {}
+  },
+  {
+    "topicId": "programming.object-orientation",
+    "topic": "面向对象与封装",
+    "title": "DOM 文档对象模型全称与定义",
+    "summary": "DOM 是 Document Object Model 的缩写，中文为“文档对象模型”。",
+    "source": "freeCodeCamp 教程（英文）",
+    "url": "https://www.freecodecamp.org/news/what-is-the-dom-document-object-model-meaning-in-javascript/#:~:text=DOM%20stands%20for%20Document%20Object,remove%20elements%20from%20the%20document.",
+    "questions": {
+      "FCC-GENERAL_CS-093": 2
+    },
+    "practiceIds": {}
+  },
+  {
+    "topicId": "programming.python-classes",
+    "topic": "Python 类与面向对象",
+    "title": "Python math.trunc 截断取整",
+    "summary": "math.trunc() 向零截断，去掉小数部分。对正数，它与 math.floor() 的结果相同。对负数，它与 math.ceil() 的结果相同。",
+    "source": "Python 3官方文档（英文）",
+    "url": "https://docs.python.org/3/library/math.html",
+    "questions": {
+      "FCC-PYTHON-148": 2
+    },
+    "practiceIds": {}
+  },
+  {
+    "topicId": "programming.python-classes",
+    "topic": "Python 类与面向对象",
+    "title": "Python int() 将字符串转为整数",
+    "summary": "int()函数接受字符串作为参数，返回整数。",
+    "source": "freeCodeCamp 教程（英文）",
+    "url": "https://www.freecodecamp.org/news/how-to-convert-strings-into-integers-in-python/",
+    "questions": {
+      "FCC-PYTHON-086": 1
+    },
+    "practiceIds": {}
+  },
+  {
+    "topicId": "programming.python-classes",
+    "topic": "Python 类与面向对象",
+    "title": "Python str() 转为字符串类型",
+    "summary": "str()函数将任意数据类型转换为字符串。",
+    "source": "freeCodeCamp 教程（英文）",
+    "url": "https://www.freecodecamp.org/news/learn-typecasting-in-python-in-five-minutes-90d42c439743/",
+    "questions": {
+      "FCC-PYTHON-113": 1
+    },
+    "practiceIds": {}
+  },
+  {
+    "topicId": "programming.python-classes",
+    "topic": "Python 类与面向对象",
+    "title": "Python 显式类型转换与隐式转换",
+    "summary": "在显式类型转换中，用户将对象的数据类型转换为所需的类型。",
+    "source": "freeCodeCamp 教程（英文）",
+    "url": "https://www.freecodecamp.org/news/learn-typecasting-in-python-in-five-minutes-90d42c439743/#explicit-type-conversion",
+    "questions": {
+      "FCC-PYTHON-032": 2
+    },
+    "practiceIds": {}
+  },
+  {
+    "topicId": "programming.python-classes",
+    "topic": "Python 类与面向对象",
+    "title": "Python 类 __init__ 实例初始化方法",
+    "summary": "__init__()是一个特殊方法，每当从类创建新对象时自动调用。它用于初始化类的属性。",
+    "source": "freeCodeCamp 教程（英文）",
+    "url": "https://www.freecodecamp.org/news/object-oriented-programming-in-python/",
+    "questions": {
+      "FCC-PYTHON-026": 1
+    },
+    "practiceIds": {}
+  },
+  {
+    "topicId": "programming.python-classes",
+    "topic": "Python 类与面向对象",
+    "title": "Python input() 返回字符串类型",
+    "summary": "函数input()始终返回字符串。如果需要将其作为其他数据类型使用，请转换。",
+    "source": "freeCodeCamp 教程（英文）",
+    "url": "https://www.freecodecamp.org/news/python-function-guide-with-examples/",
+    "questions": {
+      "FCC-PYTHON-093": 1
+    },
+    "practiceIds": {}
+  },
+  {
+    "topicId": "programming.python-default-arguments",
+    "topic": "Python 默认实参",
+    "title": "Python 可变默认实参陷阱",
+    "summary": "默认实参在定义函数时求值一次，前两次调用共用同一个默认列表。第三次调用使用显式传入的新列表，所以不会改变默认列表。",
+    "source": "Python 3.13官方文档（英文）",
+    "url": "https://docs.python.org/3.13/tutorial/controlflow.html#default-argument-values",
+    "questions": {
+      "SP64-PRG-001": 1
+    },
+    "practiceIds": {}
+  },
+  {
+    "topicId": "programming.python-dictionary",
+    "topic": "Python 字典键值对",
+    "title": "Python 字典字面量与键值对语法",
+    "summary": "字典字面量用冒号分隔键和值。其余都是单独的复数或字符串字面量。",
+    "source": "Python 3.13官方文档（英文）",
+    "url": "https://docs.python.org/3.13/tutorial/datastructures.html#dictionaries",
+    "questions": {
+      "FCC-PYTHON-004": 1
+    },
+    "practiceIds": {
+      "FCC-PYTHON-004": 1,
+      "FCC-PYTHON-055": 1,
+      "FCC-PYTHON-056": 1
+    }
+  },
+  {
+    "topicId": "programming.python-dictionary",
+    "topic": "Python 字典键值对",
+    "title": "Python 字典结构与 pop 删除取值",
+    "summary": "字典可以存储键值对，这些键值对是关联值的对。.pop() 方法用于从字典中删除键值对并返回其值。",
+    "source": "freeCodeCamp 教程（英文）",
+    "url": "https://www.freecodecamp.org/news/python-dictionaries-detailed-visual-introduction/",
+    "questions": {
+      "FCC-PYTHON-055": 1,
+      "FCC-PYTHON-056": 1
+    },
+    "practiceIds": {
+      "FCC-PYTHON-055": 1,
+      "FCC-PYTHON-056": 1,
+      "FCC-PYTHON-004": 1
+    }
+  },
+  {
+    "topicId": "programming.python-errors",
+    "topic": "Python 异常与资源管理",
+    "title": "Python 源码文件 .py 扩展名",
+    "summary": "Python文件具有.py文件扩展名。",
+    "source": "Wikipedia（英文）",
+    "url": "https://en.wikipedia.org/wiki/Python_(programming_language)",
+    "questions": {
+      "FCC-PYTHON-098": 1
+    },
+    "practiceIds": {}
+  },
+  {
+    "topicId": "programming.python-errors",
+    "topic": "Python 异常与资源管理",
+    "title": "Python raise 主动抛出异常",
+    "summary": "raise关键字在Python中用于抛出异常。",
+    "source": "freeCodeCamp 教程（英文）",
+    "url": "https://www.freecodecamp.org/news/exception-handling-python/",
+    "questions": {
+      "FCC-PYTHON-016": 1
+    },
+    "practiceIds": {}
+  },
+  {
+    "topicId": "programming.python-errors",
+    "topic": "Python 异常与资源管理",
+    "title": "Python 文件 write 文本写入方法",
+    "summary": "在Python中，write()方法用于将文本写入文件。",
+    "source": "freeCodeCamp 教程（英文）",
+    "url": "https://www.freecodecamp.org/news/python-create-file-how-to-append-and-write-to-a-text-file/",
+    "questions": {
+      "FCC-PYTHON-003": 1
+    },
+    "practiceIds": {}
+  },
+  {
+    "topicId": "programming.python-errors",
+    "topic": "Python 异常与资源管理",
+    "title": "Python 内置 open() 打开文件函数",
+    "summary": "open() 函数打开一个Python程序中的文件。",
+    "source": "freeCodeCamp 教程（英文）",
+    "url": "https://www.freecodecamp.org/news/python-write-to-file-open-read-append-and-other-file-handling-functions-explained/",
+    "questions": {
+      "FCC-PYTHON-079": 1
+    },
+    "practiceIds": {}
+  },
+  {
+    "topicId": "programming.python-functions",
+    "topic": "Python 函数与作用域",
+    "title": "Python 装饰器语法与求值时机",
+    "summary": "装饰器在执行相应定义语句时求值并应用。一个定义可以有多个装饰器，类和函数都可以被装饰。",
+    "source": "Python 3.13官方文档（英文）",
+    "url": "https://docs.python.org/3.13/reference/compound_stmts.html#function-definitions",
+    "questions": {
+      "FCC-PYTHON-161": 1
+    },
+    "practiceIds": {}
+  },
+  {
+    "topicId": "programming.python-functions",
+    "topic": "Python 函数与作用域",
+    "title": "Python in 成员运算与表达式求值",
+    "summary": "字符串相加按原样拼接两个操作数，中间不会补空格。phrase 之内 code 和 camp 之间的空格会保留。",
+    "source": "Python 3.13官方文档（英文）",
+    "url": "https://docs.python.org/3.13/reference/expressions.html",
+    "questions": {
+      "FCC-PYTHON-010": 1
+    },
+    "practiceIds": {}
+  },
+  {
+    "topicId": "programming.python-functions",
+    "topic": "Python 函数与作用域",
+    "title": "Python 内置函数（如 print）基础",
+    "summary": "Python的内置print()函数用于向屏幕打印信息。",
+    "source": "Python 3官方文档（英文）",
+    "url": "https://docs.python.org/3/library/functions.html#print",
+    "questions": {
+      "FCC-PYTHON-152": 1
+    },
+    "practiceIds": {}
+  },
+  {
+    "topicId": "programming.python-functions",
+    "topic": "Python 函数与作用域",
+    "title": "Python sys.argv 读取命令行参数",
+    "summary": "可以使用sys.argv获取命令行参数的列表。",
+    "source": "Python 3官方文档（英文）",
+    "url": "https://docs.python.org/3/library/sys.html#sys.argv",
+    "questions": {
+      "FCC-PYTHON-023": 2
+    },
+    "practiceIds": {}
+  },
+  {
+    "topicId": "programming.python-functions",
+    "topic": "Python 函数与作用域",
+    "title": "Python eval() 动态求值的安全风险",
+    "summary": "使用eval()函数获取外部来源的输入，您无法确定该代码是否执行恶意代码，这可能对您的代码库造成安全风险，因此建议避免使用eval()函数。",
+    "source": "Wikipedia（英文）",
+    "url": "https://en.wikipedia.org/wiki/Eval#Python",
+    "questions": {
+      "FCC-PYTHON-158": 1
+    },
+    "practiceIds": {}
+  },
+  {
+    "topicId": "programming.python-functions",
+    "topic": "Python 函数与作用域",
+    "title": "Python %.2f 浮点数格式化输出",
+    "summary": "print('%.3f'%x) 会将 297.4887 保留三位小数。",
+    "source": "freeCodeCamp 教程（英文）",
+    "url": "https://www.freecodecamp.org/news/2f-in-python-what-does-it-mean/",
+    "questions": {
+      "FCC-PYTHON-147": 1
+    },
+    "practiceIds": {}
+  },
+  {
+    "topicId": "programming.python-functions",
+    "topic": "Python 函数与作用域",
+    "title": "Python 文件对象 readline() 按行读取",
+    "summary": "readline() 读取文件中的一行。",
+    "source": "freeCodeCamp 教程（英文）",
+    "url": "https://www.freecodecamp.org/news/file-handling-in-python/",
+    "questions": {
+      "FCC-PYTHON-122": 2
+    },
+    "practiceIds": {}
+  },
+  {
+    "topicId": "programming.python-functions",
+    "topic": "Python 函数与作用域",
+    "title": "Python 标准图形界面库 Tkinter",
+    "summary": "tkinter 是 Python 的 Tk 图形界面工具包接口。",
+    "source": "freeCodeCamp 教程（英文）",
+    "url": "https://www.freecodecamp.org/news/learn-how-to-use-tkinter-to-create-guis-in-python/",
+    "questions": {
+      "FCC-PYTHON-144": 2
+    },
+    "practiceIds": {}
+  },
+  {
+    "topicId": "programming.python-functions",
+    "topic": "Python 函数与作用域",
+    "title": "Python 列表推导式求值",
+    "summary": "这是一个列表推导式，打印从0到9的平方数。我们使用列表推导式来简化循环中的单行操作。",
+    "source": "freeCodeCamp 教程（英文）",
+    "url": "https://www.freecodecamp.org/news/list-comprehension-in-python-with-code-examples/",
+    "questions": {
+      "FCC-PYTHON-159": 2
+    },
+    "practiceIds": {}
+  },
+  {
+    "topicId": "programming.python-functions",
+    "topic": "Python 函数与作用域",
+    "title": "Python any() 与 all() 真值聚合判断",
+    "summary": "any() 对可迭代对象中的元素做真值判断。如果至少有一个元素为真，就返回 True，否则返回 False。",
+    "source": "freeCodeCamp 教程（英文）",
+    "url": "https://www.freecodecamp.org/news/python-any-and-all-functions-explained-with-examples/",
+    "questions": {
+      "FCC-PYTHON-067": 2
+    },
+    "practiceIds": {}
+  },
+  {
+    "topicId": "programming.python-functions",
+    "topic": "Python 函数与作用域",
+    "title": "Python 函数 return 返回值与递归深度限制",
+    "summary": "Python 函数返回 None 值，如果它们没有显式返回语句。return 结束函数执行，并把给定值返回给调用方等核心概念。",
+    "source": "freeCodeCamp 教程（英文）",
+    "url": "https://www.freecodecamp.org/news/python-code-examples-sample-script-coding-tutorial-for-beginners/#-functions-in-python",
+    "questions": {
+      "FCC-PYTHON-058": 2,
+      "FCC-PYTHON-074": 2,
+      "FCC-PYTHON-103": 2
+    },
+    "practiceIds": {
+      "FCC-PYTHON-058": 2,
+      "FCC-PYTHON-074": 2,
+      "FCC-PYTHON-103": 2
+    }
+  },
+  {
+    "topicId": "programming.python-functions",
+    "topic": "Python 函数与作用域",
+    "title": "Python chr() 按 Unicode 码点生成字符",
+    "summary": "chr()函数返回一个字符串，其Unicode码点等于传入的整数。",
+    "source": "freeCodeCamp 教程（英文）",
+    "url": "https://www.freecodecamp.org/news/python-function-guide-with-examples/",
+    "questions": {
+      "FCC-PYTHON-115": 1
+    },
+    "practiceIds": {}
+  },
+  {
+    "topicId": "programming.python-functions",
+    "topic": "Python 函数与作用域",
+    "title": "Python 列表 append 与 extend 区别",
+    "summary": ".extend()方法接受一个可迭代对象作为参数，并将该可迭代对象的元素添加到列表中作为单独的元素。",
+    "source": "freeCodeCamp 教程（英文）",
+    "url": "https://www.freecodecamp.org/news/python-list-append-vs-python-list-extend/",
+    "questions": {
+      "FCC-PYTHON-083": 1
+    },
+    "practiceIds": {}
+  },
+  {
+    "topicId": "programming.python-functions",
+    "topic": "Python 函数与作用域",
+    "title": "Python map() 批量转换输入数据",
+    "summary": "input().split() 将输入拆为多个字符串，map(int, ...) 对每个字符串调用 int，list(...) 将结果收集为列表。",
+    "source": "freeCodeCamp 教程（英文）",
+    "url": "https://www.freecodecamp.org/news/python-map-explained-with-examples/",
+    "questions": {
+      "FCC-PYTHON-142": 2
+    },
+    "practiceIds": {}
+  },
+  {
+    "topicId": "programming.python-functions",
+    "topic": "Python 函数与作用域",
+    "title": "Python sorted() 常用参数（key/reverse）",
+    "summary": "sorted() 接受 iterable、key 和 reverse 三个参数。其中 key 和 reverse 是可选的关键字参数。",
+    "source": "freeCodeCamp 教程（英文）",
+    "url": "https://www.freecodecamp.org/news/sort-dictionary-by-value-in-python/",
+    "questions": {
+      "FCC-PYTHON-027": 2
+    },
+    "practiceIds": {}
+  },
+  {
+    "topicId": "programming.python-range",
+    "topic": "Python range 与序列构造",
+    "title": "Python range 左闭右开区间构造",
+    "summary": "range(3, 6) 默认步长为 1，从 3 开始，结束值 6 不计入。list 将 3、4、5 收集成列表。",
+    "source": "Python 3.13官方文档（英文）",
+    "url": "https://docs.python.org/3.13/library/stdtypes.html#ranges",
+    "questions": {
+      "FCC-PYTHON-001": 1
+    },
+    "practiceIds": {}
+  },
+  {
+    "topicId": "programming.python-runtime",
+    "topic": "Python 模块、类型与执行",
+    "title": "Python 特殊双下划线方法（Dunder）命名规则",
+    "summary": "Dunder方法是前缀和后缀由双下划线组成的，因此__func方法不是Dunder方法。",
+    "source": "Python 3官方文档（英文）",
+    "url": "https://docs.python.org/3/reference/lexical_analysis.html?highlight=dunder#reserved-classes-of-identifiers",
+    "questions": {
+      "FCC-PYTHON-033": 1
+    },
+    "practiceIds": {}
+  },
+  {
+    "topicId": "programming.python-runtime",
+    "topic": "Python 模块、类型与执行",
+    "title": "Python pass 空操作占位语句",
+    "summary": "pass 是空操作语句。当语法需要一条语句而此处无需执行任何操作时，可以使用它。",
+    "source": "Python 3官方文档（英文）",
+    "url": "https://docs.python.org/3/reference/simple_stmts.html#the-pass-statement",
+    "questions": {
+      "FCC-PYTHON-120": 2
+    },
+    "practiceIds": {}
+  },
+  {
+    "topicId": "programming.python-runtime",
+    "topic": "Python 模块、类型与执行",
+    "title": "Python 逻辑、成员与基础运算符",
+    "summary": "在Python中，in操作符是用于检查一个值是否存在于序列中的成员操作符。+= 将右操作数加到左侧变量的当前值上，并更新左侧变量等核心概念。",
+    "source": "freeCodeCamp 教程（英文）",
+    "url": "https://www.freecodecamp.org/news/basic-operators-in-python-with-examples/",
+    "questions": {
+      "FCC-PYTHON-041": 1,
+      "FCC-PYTHON-047": 2,
+      "FCC-PYTHON-057": 2,
+      "FCC-PYTHON-073": 1
+    },
+    "practiceIds": {
+      "FCC-PYTHON-041": 1,
+      "FCC-PYTHON-047": 2,
+      "FCC-PYTHON-057": 2,
+      "FCC-PYTHON-073": 1
+    }
+  },
+  {
+    "topicId": "programming.python-runtime",
+    "topic": "Python 模块、类型与执行",
+    "title": "Python pip 包管理工具",
+    "summary": "Pip 是一个标准包管理器，用于安装和管理 Python 包。",
+    "source": "freeCodeCamp 教程（英文）",
+    "url": "https://www.freecodecamp.org/news/how-to-use-pip-install-in-python/",
+    "questions": {
+      "FCC-PYTHON-128": 2
+    },
+    "practiceIds": {}
+  },
+  {
+    "topicId": "programming.python-runtime",
+    "topic": "Python 模块、类型与执行",
+    "title": "Python 比较运算符（==、>=、<、<=）",
+    "summary": "“小于等于”运算符在Python中是<=，它返回True，当左边的值小于等于右边的值时。“小于”运算符在Python中是<，它返回True，当左边的值小于右边的值时等核心概念。",
+    "source": "freeCodeCamp 教程（英文）",
+    "url": "https://www.freecodecamp.org/news/python-code-examples-sample-script-coding-tutorial-for-beginners/#-python-operators",
+    "questions": {
+      "FCC-PYTHON-052": 1,
+      "FCC-PYTHON-076": 1,
+      "FCC-PYTHON-087": 1,
+      "FCC-PYTHON-104": 1
+    },
+    "practiceIds": {
+      "FCC-PYTHON-052": 1,
+      "FCC-PYTHON-076": 1,
+      "FCC-PYTHON-087": 1,
+      "FCC-PYTHON-104": 1
+    }
+  },
+  {
+    "topicId": "programming.python-runtime",
+    "topic": "Python 模块、类型与执行",
+    "title": "Python % 取模运算符",
+    "summary": "在Python中，模运算符是 %. 它返回左操作数除以右操作数的余数。",
+    "source": "freeCodeCamp 教程（英文）",
+    "url": "https://www.freecodecamp.org/news/the-python-modulo-operator-what-does-the-symbol-mean-in-python-solved/",
+    "questions": {
+      "FCC-PYTHON-071": 1
+    },
+    "practiceIds": {}
+  },
+  {
+    "topicId": "programming.python-runtime",
+    "topic": "Python 模块、类型与执行",
+    "title": "Python PEP 改进提案制度",
+    "summary": "在Python语境中，PEP意味着Python增强提案。一个PEP是为Python社区提供信息的文档，或者描述Python的新功能、其过程或环境。",
+    "source": "Python PEP 文档（英文）",
+    "url": "https://www.python.org/dev/peps/pep-0001/#what-is-a-pep",
+    "questions": {
+      "FCC-PYTHON-048": 1
+    },
+    "practiceIds": {}
+  },
+  {
+    "topicId": "programming.python-runtime",
+    "topic": "Python 模块、类型与执行",
+    "title": "PEP 8 变量下划线命名规范",
+    "summary": "PEP 8，Python代码风格指南，建议使用小写变量名，单词之间用下划线分隔以提高可读性。",
+    "source": "Python PEP 文档（英文）",
+    "url": "https://www.python.org/dev/peps/pep-0008/#function-and-variable-names",
+    "questions": {
+      "FCC-PYTHON-096": 2
+    },
+    "practiceIds": {}
+  },
+  {
+    "topicId": "programming.python-sequences",
+    "topic": "Python 序列与集合",
+    "title": "Python 列表 clear() 清空元素",
+    "summary": "在Python中，列表的clear()方法用于删除列表的所有元素。",
+    "source": "Python 3官方文档（英文）",
+    "url": "https://docs.python.org/3/tutorial/datastructures.html",
+    "questions": {
+      "FCC-PYTHON-150": 2
+    },
+    "practiceIds": {}
+  },
+  {
+    "topicId": "programming.python-sequences",
+    "topic": "Python 序列与集合",
+    "title": "Python 序列越界与 IndexError 异常",
+    "summary": "在Python中，当试图对列表、元组或字符串进行超出其允许范围的索引操作时，就会引发IndexError错误。",
+    "source": "freeCodeCamp 教程（英文）",
+    "url": "https://www.freecodecamp.org/news/exception-handling-python/",
+    "questions": {
+      "FCC-PYTHON-109": 1
+    },
+    "practiceIds": {}
+  },
+  {
+    "topicId": "programming.python-sequences",
+    "topic": "Python 序列与集合",
+    "title": "Python 元组不可变性与内部可变元素",
+    "summary": "元组中的列表是可变对象。extend() 会原地把 4、5、6 添加到这个列表中。",
+    "source": "freeCodeCamp 教程（英文）",
+    "url": "https://www.freecodecamp.org/news/mutable-vs-immutable-objects-python/",
+    "questions": {
+      "FCC-PYTHON-124": 2
+    },
+    "practiceIds": {}
+  },
+  {
+    "topicId": "programming.python-sequences",
+    "topic": "Python 序列与集合",
+    "title": "Python 序列索引与零基下标",
+    "summary": "字符串、列表、元组和其他序列在Python中都有索引，这些索引是用于引用其元素的整数。在Python中，序列的第一个索引是0.。",
+    "source": "freeCodeCamp 教程（英文）",
+    "url": "https://www.freecodecamp.org/news/python-code-examples-sample-script-coding-tutorial-for-beginners/#-data-types-and-built-in-data-structures-in-python",
+    "questions": {
+      "FCC-PYTHON-081": 2,
+      "FCC-PYTHON-088": 1
+    },
+    "practiceIds": {
+      "FCC-PYTHON-081": 2,
+      "FCC-PYTHON-088": 1
+    }
+  },
+  {
+    "topicId": "programming.python-sequences",
+    "topic": "Python 序列与集合",
+    "title": "Python 列表 append() 末尾追加元素",
+    "summary": ".append()方法在Python中添加元素到列表的末尾。",
+    "source": "freeCodeCamp 教程（英文）",
+    "url": "https://www.freecodecamp.org/news/python-list-append-how-to-add-an-element-to-an-array-explained-with-examples/",
+    "questions": {
+      "FCC-PYTHON-108": 1
+    },
+    "practiceIds": {}
+  },
+  {
+    "topicId": "programming.python-sequences",
+    "topic": "Python 序列与集合",
+    "title": "Python 列表反转方式与切片语法",
+    "summary": ".reverse()方法不接受任何参数，并且没有返回值，仅更新现有列表。",
+    "source": "freeCodeCamp 教程（英文）",
+    "url": "https://www.freecodecamp.org/news/python-reverse-list-reversing-an-array-in-python/",
+    "questions": {
+      "FCC-PYTHON-143": 1
+    },
+    "practiceIds": {}
+  },
+  {
+    "topicId": "programming.python-strings",
+    "topic": "Python 字符串与格式化",
+    "title": "Python f-string 格式化字符串字面量",
+    "summary": "f 字符串是在引号前加 f 或 F 的格式化字符串字面量。",
+    "source": "freeCodeCamp 教程（英文）",
+    "url": "https://www.freecodecamp.org/news/python-f-strings-tutorial-how-to-use-f-strings-for-string-formatting/",
+    "questions": {
+      "FCC-PYTHON-070": 2
+    },
+    "practiceIds": {}
+  },
+  {
+    "topicId": "programming.python-strings",
+    "topic": "Python 字符串与格式化",
+    "title": "Python str.join() 按分隔符拼接列表",
+    "summary": "可以使用.join字符串方法将列表转换为字符串。",
+    "source": "freeCodeCamp 教程（英文）",
+    "url": "https://www.freecodecamp.org/news/python-list-to-string-join-example/",
+    "questions": {
+      "FCC-PYTHON-123": 1
+    },
+    "practiceIds": {}
+  },
+  {
+    "topicId": "programming.python-strings",
+    "topic": "Python 字符串与格式化",
+    "title": "Python str.replace() 替换子串",
+    "summary": "如果需要搜索字符串以查找模式并替换为另一个模式，可以使用replace()方法。",
+    "source": "freeCodeCamp 教程（英文）",
+    "url": "https://www.freecodecamp.org/news/python-string-methods-tutorial-how-to-use-find-and-replace-on-python-strings/",
+    "questions": {
+      "FCC-PYTHON-035": 1
+    },
+    "practiceIds": {}
+  },
+  {
+    "topicId": "programming.regex",
+    "topic": "正则表达式",
+    "title": "正则表达式字符类 [A-Za-z] 匹配规则",
+    "summary": "此字符类匹配任何单个字母，无论大小写。",
+    "source": "freeCodeCamp 教程（英文）",
+    "url": "https://www.freecodecamp.org/news/practical-regex-guide-with-real-life-examples/",
+    "questions": {
+      "FCC-REGEX-002": 1
+    },
+    "practiceIds": {}
+  },
+  {
+    "topicId": "programming.regex",
+    "topic": "正则表达式",
+    "title": "JavaScript 正则基础与常用修饰标志（g/i/u）",
+    "summary": "正则表达式是允许你描述、匹配或解析文本的模式。g标志用于全局搜索，意味着搜索不会在第一次匹配后返回等核心概念。",
+    "source": "freeCodeCamp 教程（英文）",
+    "url": "https://www.freecodecamp.org/news/regular-expressions-for-beginners/",
+    "questions": {
+      "FCC-REGEX-005": 1,
+      "FCC-REGEX-006": 1,
+      "FCC-REGEX-007": 1,
+      "FCC-REGEX-009": 1
+    },
+    "practiceIds": {
+      "FCC-REGEX-005": 1,
+      "FCC-REGEX-006": 1,
+      "FCC-REGEX-007": 1,
+      "FCC-REGEX-009": 1
+    }
+  },
+  {
+    "topicId": "programming.regex",
+    "topic": "正则表达式",
+    "title": "正则表达式先行与后行环视断言",
+    "summary": "先行断言（lookahead）检查当前位置之后的模式，后行断言（lookbehind）检查之前的模式。负向先行断言以 (?! 开头等核心概念。",
+    "source": "freeCodeCamp 教程（英文）",
+    "url": "https://www.freecodecamp.org/news/regular-expressions-for-javascript-developers/",
+    "questions": {
+      "FCC-REGEX-015": 2,
+      "FCC-REGEX-017": 2,
+      "FCC-REGEX-018": 2
+    },
+    "practiceIds": {
+      "FCC-REGEX-015": 2,
+      "FCC-REGEX-017": 2,
+      "FCC-REGEX-018": 2
+    }
+  },
+  {
+    "topicId": "software.agile-methods",
+    "topic": "Scrum、看板与敏捷方法",
+    "title": "敏捷开发时间盒（Timeboxing）机制",
+    "summary": "时间盒是在事前给一项活动设定的固定时长上限。",
+    "source": "Wikipedia（英文）",
+    "url": "https://en.wikipedia.org/wiki/Timeboxing",
+    "questions": {
+      "FCC-AGILE-037": 2
+    },
+    "practiceIds": {}
+  },
+  {
+    "topicId": "software.agile-methods",
+    "topic": "Scrum、看板与敏捷方法",
+    "title": "Scrum 冲刺评审会议（Sprint Review）",
+    "summary": "冲刺评审包括寻求利益相关者反馈并将其纳入软件产品。",
+    "source": "Scrum Guide（英文）",
+    "url": "https://scrumguides.org/scrum-guide.html#sprint-review",
+    "questions": {
+      "FCC-AGILE-023": 1
+    },
+    "practiceIds": {}
+  },
+  {
+    "topicId": "software.agile-methods",
+    "topic": "Scrum、看板与敏捷方法",
+    "title": "敏捷宣言核心价值观与常见敏捷框架",
+    "summary": "《敏捷宣言》将可工作的软件置于详尽文档之上，D 把这一顺序颠倒了。瀑布模型采用顺序推进的开发方式，主要阶段依次完成，迭代和反馈的空间相对有限。",
+    "source": "freeCodeCamp 教程（英文）",
+    "url": "https://www.freecodecamp.org/news/agile-methods-and-methodology-for-beginners/",
+    "questions": {
+      "FCC-AGILE-030": 2,
+      "FCC-AGILE-031": 2
+    },
+    "practiceIds": {
+      "FCC-AGILE-030": 2,
+      "FCC-AGILE-031": 2
+    }
+  },
+  {
+    "topicId": "software.agile-methods",
+    "topic": "Scrum、看板与敏捷方法",
+    "title": "Scrum 产品负责人与看板工作流展示",
+    "summary": "Scrum 的产品负责人负责管理产品待办列表，包括明确待办事项并对其排序。看板将工作流程及正在进行的工作可视化等核心概念。",
+    "source": "freeCodeCamp 教程（英文）",
+    "url": "https://www.freecodecamp.org/news/agile-software-development-handbook/",
+    "questions": {
+      "FCC-AGILE-001": 2,
+      "FCC-AGILE-003": 2,
+      "FCC-AGILE-004": 1
+    },
+    "practiceIds": {
+      "FCC-AGILE-001": 2,
+      "FCC-AGILE-003": 2,
+      "FCC-AGILE-004": 1
+    }
+  },
+  {
+    "topicId": "software.agile-methods",
+    "topic": "Scrum、看板与敏捷方法",
+    "title": "敏捷原则适用的变化与协作环境",
+    "summary": "敏捷倡导通过快速行动、讨论、评估和调整来应对需求变化。",
+    "source": "freeCodeCamp 教程（英文）",
+    "url": "https://www.freecodecamp.org/news/applying-agile-methodology-to-data-science-projects/",
+    "questions": {
+      "FCC-AGILE-035": 2
+    },
+    "practiceIds": {}
+  },
+  {
+    "topicId": "software.agile-methods",
+    "topic": "Scrum、看板与敏捷方法",
+    "title": "精益变更响应与敏捷回顾会议",
+    "summary": "在精益软件开发原则中，关注减少“变更请求”带来的延迟，并快速交付价值。在敏捷回顾中，其目的是回顾上一次迭代并找出做得好的和需要改进的地方。",
+    "source": "freeCodeCamp 教程（英文）",
+    "url": "https://www.freecodecamp.org/news/complete-guide-to-agile-methodology/",
+    "questions": {
+      "FCC-AGILE-011": 2,
+      "FCC-AGILE-014": 1
+    },
+    "practiceIds": {
+      "FCC-AGILE-011": 2,
+      "FCC-AGILE-014": 1
+    }
+  },
+  {
+    "topicId": "software.agile-methods",
+    "topic": "Scrum、看板与敏捷方法",
+    "title": "Scrum 产品待办列表优先级管理",
+    "summary": "根据Scrum指南，产品负责人在优先级排序时拥有最终决定权。",
+    "source": "freeCodeCamp 教程（英文）",
+    "url": "https://www.freecodecamp.org/news/scrum-the-hard-parts/",
+    "questions": {
+      "FCC-AGILE-028": 2
+    },
+    "practiceIds": {}
+  },
+  {
+    "topicId": "software.agile-methods",
+    "topic": "Scrum、看板与敏捷方法",
+    "title": "Scrum Master 角色与团队赋能职责",
+    "summary": "Scrum Master 以服务型领导方式帮助团队实践 Scrum，并为团队和组织提供支持。",
+    "source": "freeCodeCamp 教程（英文）",
+    "url": "https://www.freecodecamp.org/news/what-is-a-scrum-master-the-agile-role-and-responsibilities-explained/",
+    "questions": {
+      "FCC-AGILE-026": 2
+    },
+    "practiceIds": {}
+  },
+  {
+    "topicId": "software.agile-methods",
+    "topic": "Scrum、看板与敏捷方法",
+    "title": "敏捷开发中的史诗（Epic）拆分",
+    "summary": "用户故事描述可独立处理的小块工作。史诗项可将相关的故事归在一起，描述一个更大的功能项。",
+    "source": "freeCodeCamp 教程（英文）",
+    "url": "https://www.freecodecamp.org/news/what-is-agile-and-how-youcan-become-an-epic-storyteller/#sprints",
+    "questions": {
+      "FCC-AGILE-017": 2
+    },
+    "practiceIds": {}
+  },
+  {
+    "topicId": "software.agile-planning",
+    "topic": "敏捷需求、估算与跟踪",
+    "title": "用户故事、团队速度与燃尽/燃起图跟踪",
+    "summary": "燃尽图显示剩余工作量如何随时间变化，帮助团队跟踪冲刺进度。用户故事是表达软件需求的一种常见方式，便于开发者和非技术人员理解等核心概念。",
+    "source": "freeCodeCamp 教程（英文）",
+    "url": "https://www.freecodecamp.org/news/complete-guide-to-agile-methodology/",
+    "questions": {
+      "FCC-AGILE-049": 2,
+      "FCC-AGILE-054": 1,
+      "FCC-AGILE-055": 1,
+      "FCC-AGILE-057": 1
+    },
+    "practiceIds": {
+      "FCC-AGILE-049": 2,
+      "FCC-AGILE-054": 1,
+      "FCC-AGILE-055": 1,
+      "FCC-AGILE-057": 1
+    }
+  },
+  {
+    "topicId": "software.agile-planning",
+    "topic": "敏捷需求、估算与跟踪",
+    "title": "敏捷开发故事点（Story Points）估算",
+    "summary": "故事点用于相对估算交付用户故事所需的工作量。",
+    "source": "freeCodeCamp 教程（英文）",
+    "url": "https://www.freecodecamp.org/news/complete-guide-to-agile-methodology/#story-points-and-complexity-points",
+    "questions": {
+      "FCC-AGILE-038": 2
+    },
+    "practiceIds": {}
+  },
+  {
+    "topicId": "software.cloud-platforms",
+    "topic": "云服务、资源与虚拟化",
+    "title": "虚拟专用服务器（VPS）概念",
+    "summary": "VPS 是 Virtual Private Server 的缩写，中文称为虚拟专用服务器，通常作为一种虚拟机托管服务提供。",
+    "source": "Wikipedia（英文）",
+    "url": "https://en.wikipedia.org/wiki/Virtual_private_server",
+    "questions": {
+      "FCC-CLOUD_COMPUTING-041": 2
+    },
+    "practiceIds": {}
+  },
+  {
+    "topicId": "software.cloud-platforms",
+    "topic": "云服务、资源与虚拟化",
+    "title": "云计算核心优势与特征辨析",
+    "summary": "云计算依赖于互联网连接，如果网络出现断开或延迟，会影响访问云资源和服务的能力。",
+    "source": "freeCodeCamp 教程（英文）",
+    "url": "https://www.freecodecamp.org/news/advantages-of-cloud-computing/",
+    "questions": {
+      "FCC-CLOUD_COMPUTING-028": 1
+    },
+    "practiceIds": {}
+  },
+  {
+    "topicId": "software.cloud-platforms",
+    "topic": "云服务、资源与虚拟化",
+    "title": "云计算按需弹性扩缩容特性",
+    "summary": "弹性指云资源可随工作负载变化快速增加或减少。",
+    "source": "freeCodeCamp 教程（英文）",
+    "url": "https://www.freecodecamp.org/news/aws-and-elasticity-keeping-ahead-of-user-demand/",
+    "questions": {
+      "FCC-CLOUD_COMPUTING-029": 2
+    },
+    "practiceIds": {}
+  },
+  {
+    "topicId": "software.cloud-platforms",
+    "topic": "云服务、资源与虚拟化",
+    "title": "CNCF 云原生标准与避免厂商锁定",
+    "summary": "云原生应用程序通过CNCF标准构建使用最佳实践，降低供应商锁定风险，并促进与多种云服务和工具的兼容性。CNCF（云原生计算基金会）是云原生服务标准制定者，遵循这些标准有助于减少供应商锁定并确保跨服务兼容性。",
+    "source": "freeCodeCamp 教程（英文）",
+    "url": "https://www.freecodecamp.org/news/get-started-with-cloud-native/",
+    "questions": {
+      "FCC-CLOUD_COMPUTING-001": 2,
+      "FCC-CLOUD_COMPUTING-002": 1
+    },
+    "practiceIds": {
+      "FCC-CLOUD_COMPUTING-001": 2,
+      "FCC-CLOUD_COMPUTING-002": 1
+    }
+  },
+  {
+    "topicId": "software.cloud-platforms",
+    "topic": "云服务、资源与虚拟化",
+    "title": "SaaS 软件即服务模型与常见应用",
+    "summary": "SaaS 市场提供会计、计算机辅助设计（CAD）和图形设计等软件的在线版本，让用户可以通过云环境访问这些应用。它们是软件即服务（SaaS）办公工具，提供文字处理、电子表格和电子邮件等在线服务。",
+    "source": "freeCodeCamp 教程（英文）",
+    "url": "https://www.freecodecamp.org/news/modern-compute-platforms/",
+    "questions": {
+      "FCC-CLOUD_COMPUTING-014": 2,
+      "FCC-CLOUD_COMPUTING-015": 2
+    },
+    "practiceIds": {
+      "FCC-CLOUD_COMPUTING-014": 2,
+      "FCC-CLOUD_COMPUTING-015": 2
+    }
+  },
+  {
+    "topicId": "software.cloud-platforms",
+    "topic": "云服务、资源与虚拟化",
+    "title": "Docker 容器化与 Dockerfile 构建说明",
+    "summary": "Dockerfile用于指定构建Docker容器镜像的指令，包括依赖和配置。",
+    "source": "freeCodeCamp 教程（英文）",
+    "url": "https://www.freecodecamp.org/news/the-docker-handbook/",
+    "questions": {
+      "FCC-DEVOPS-005": 2
+    },
+    "practiceIds": {}
+  },
+  {
+    "topicId": "software.deployment",
+    "topic": "持续交付与部署策略",
+    "title": "混合云部署模型特点",
+    "summary": "混合云计算是指一种计算环境，它结合了公共云和本地基础设施，允许数据和应用程序在两者之间共享。",
+    "source": "freeCodeCamp 教程（英文）",
+    "url": "https://www.freecodecamp.org/news/advantages-of-cloud-computing/",
+    "questions": {
+      "FCC-CLOUD_COMPUTING-037": 1
+    },
+    "practiceIds": {}
+  },
+  {
+    "topicId": "software.deployment",
+    "topic": "持续交付与部署策略",
+    "title": "持续集成与规避集成困境",
+    "summary": "当团队成员开发的不同部分难以顺利整合时，出现的集中集成困难常被称为“集成地狱”。敏捷开发强调迭代构建和测试，并持续利用反馈改进软件产品。",
+    "source": "freeCodeCamp 教程（英文）",
+    "url": "https://www.freecodecamp.org/news/complete-guide-to-agile-methodology/",
+    "questions": {
+      "FCC-AGILE-013": 2,
+      "FCC-AGILE-039": 2
+    },
+    "practiceIds": {
+      "FCC-AGILE-013": 2,
+      "FCC-AGILE-039": 2
+    }
+  },
+  {
+    "topicId": "software.deployment",
+    "topic": "持续交付与部署策略",
+    "title": "持续集成（CI）基本流程",
+    "summary": "持续集成要求开发人员频繁向共享仓库集成改动，由自动化流程构建并运行测试来验证。",
+    "source": "freeCodeCamp 教程（英文）",
+    "url": "https://www.freecodecamp.org/news/devops-engineering-course-for-beginners/",
+    "questions": {
+      "FCC-DEVOPS-007": 2
+    },
+    "practiceIds": {}
+  },
+  {
+    "topicId": "software.deployment",
+    "topic": "持续交付与部署策略",
+    "title": "微服务独立性与持续部署更新模型",
+    "summary": "云原生应用通常遵循持续交付模型，允许软件更新立即部署，从而缩短开发和部署周期。微服务架构使组件可以独立开发、管理与部署，促进独立性，减少单个组件变更对其他组件的影响。",
+    "source": "freeCodeCamp 教程（英文）",
+    "url": "https://www.freecodecamp.org/news/get-started-with-cloud-native/",
+    "questions": {
+      "FCC-CLOUD_COMPUTING-005": 2,
+      "FCC-CLOUD_COMPUTING-007": 1
+    },
+    "practiceIds": {
+      "FCC-CLOUD_COMPUTING-005": 2,
+      "FCC-CLOUD_COMPUTING-007": 1
+    }
+  },
+  {
+    "topicId": "software.deployment",
+    "topic": "持续交付与部署策略",
+    "title": "CI/CD 自动化构建、测试与交付目标",
+    "summary": "CI/CD 工具可用于自动化软件构建、测试和部署，并且它们通常与构建自动化工具协同工作，以更频繁地交付软件并减少风险。",
+    "source": "freeCodeCamp 教程（英文）",
+    "url": "https://www.freecodecamp.org/news/how-devops-works/",
+    "questions": {
+      "FCC-AGILE-006": 2
+    },
+    "practiceIds": {}
+  },
+  {
+    "topicId": "software.deployment",
+    "topic": "持续交付与部署策略",
+    "title": "DevOps 不可变基础设施原则",
+    "summary": "不可变基础设施是涉及在需要修改时完全替换服务器和基础设施组件的方法。这种方法与DevOps原则相一致，强调自动化以确保可靠和统一的操作。",
+    "source": "freeCodeCamp 教程（英文）",
+    "url": "https://www.freecodecamp.org/news/learn-instructure-as-a-code-by-building-custom-machine-image-in-aws/",
+    "questions": {
+      "FCC-DEVOPS-002": 1
+    },
+    "practiceIds": {}
+  },
+  {
+    "topicId": "software.deployment",
+    "topic": "持续交付与部署策略",
+    "title": "集成开发环境（IDE）基本概念",
+    "summary": "IDE 代表集成开发环境。",
+    "source": "freeCodeCamp 教程（英文）",
+    "url": "https://www.freecodecamp.org/news/what-is-an-ide-in-programming-an-ide-definition-for-developers/",
+    "questions": {
+      "FCC-GENERAL_CS-102": 1
+    },
+    "practiceIds": {}
+  },
+  {
+    "topicId": "software.deployment",
+    "topic": "持续交付与部署策略",
+    "title": "CI/CD 英文全称与核心含义",
+    "summary": "持续集成与持续交付（CI/CD）是一种软件开发方法，旨在提高软件交付的速度、效率和可靠性。",
+    "source": "freeCodeCamp 教程（英文）",
+    "url": "https://www.freecodecamp.org/news/what-is-ci-cd/",
+    "questions": {
+      "FCC-QUALITY_ASSURANCE-040": 2
+    },
+    "practiceIds": {}
+  },
+  {
+    "topicId": "software.deployment",
+    "topic": "持续交付与部署策略",
+    "title": "基础设施即代码（IaC）目标与优势",
+    "summary": "IaC 使用代码描述和管理基础设施，让资源配置与部署过程可以自动执行、一致且可重复。",
+    "source": "freeCodeCamp 教程（英文）",
+    "url": "https://www.freecodecamp.org/news/what-is-infrastructure-as-code/",
+    "questions": {
+      "FCC-DEVOPS-017": 2
+    },
+    "practiceIds": {}
+  },
+  {
+    "topicId": "software.git-branching",
+    "topic": "Git 分支创建与切换",
+    "title": "Git git branch 分支查看与管理",
+    "summary": "git branch用于管理Git仓库中的分支，包括列出现有分支、创建新分支和删除分支。",
+    "source": "Git 官方文档（英文）",
+    "url": "https://git-scm.com/docs/git-branch",
+    "questions": {
+      "FCC-GIT-058": 1
+    },
+    "practiceIds": {
+      "FCC-GIT-015": 1,
+      "FCC-GIT-018": 1,
+      "FCC-GIT-058": 1
+    }
+  },
+  {
+    "topicId": "software.git-branching",
+    "topic": "Git 分支创建与切换",
+    "title": "Git 创建并切换新分支命令",
+    "summary": "git checkout -b 创建并检出新分支。题设排除了从远端跟踪分支自动建立本地分支的情况，因此没有 -c 的 git switch 无法完成操作。",
+    "source": "Git 官方文档（英文）",
+    "url": "https://git-scm.com/docs/git-checkout",
+    "questions": {
+      "FCC-GIT-015": 1
+    },
+    "practiceIds": {
+      "FCC-GIT-015": 1,
+      "FCC-GIT-018": 1,
+      "FCC-GIT-058": 1
+    }
+  },
+  {
+    "topicId": "software.git-branching",
+    "topic": "Git 分支创建与切换",
+    "title": "Git git fetch 拉取远程引用但不合并",
+    "summary": "git fetch <remote> <branch> 从远程仓库下载对象和引用，不把抓取到的改动整合进当前分支。",
+    "source": "Git 官方文档（英文）",
+    "url": "https://git-scm.com/docs/git-fetch",
+    "questions": {
+      "FCC-GIT-057": 2
+    },
+    "practiceIds": {}
+  },
+  {
+    "topicId": "software.git-branching",
+    "topic": "Git 分支创建与切换",
+    "title": "Git 推送本地分支与删除分支命令",
+    "summary": "在命令行中，可以使用 git push -u <remote> <branch-name> 来从本地 Git 仓库推送分支到远程仓库。可以使用 git branch -d <branch-name> 删除仓库中的分支。",
+    "source": "freeCodeCamp 教程（英文）",
+    "url": "https://www.freecodecamp.org/news/10-important-git-commands-that-every-developer-should-know/",
+    "questions": {
+      "FCC-GIT-009": 1,
+      "FCC-GIT-018": 1
+    },
+    "practiceIds": {
+      "FCC-GIT-009": 1,
+      "FCC-GIT-018": 1,
+      "FCC-GIT-015": 1,
+      "FCC-GIT-058": 1
+    }
+  },
+  {
+    "topicId": "software.git-diff-staging",
+    "topic": "Git 暂存区差异检查",
+    "title": "Git git diff --staged 检查暂存区差异",
+    "summary": "git diff --cached 对比 HEAD 与暂存区，显示第 3 行改动。git diff 默认对比工作区与暂存区，显示第 5 行的未暂存改动。这些查询不会写入暂存区。",
+    "source": "Git 官方文档（英文）",
+    "url": "https://git-scm.com/docs/git-diff",
+    "questions": {
+      "SP64-SWE-001": 1
+    },
+    "practiceIds": {}
+  },
+  {
+    "topicId": "software.git-history",
+    "topic": "Git 提交与版本历史",
+    "title": "Git git add 将文件加入暂存区",
+    "summary": "git add filename 暂存指定路径。百分号或通配符形式并不是题设文件名，输入重定向也不是传递路径参数的方式。",
+    "source": "Git 官方文档（英文）",
+    "url": "https://git-scm.com/docs/git-add",
+    "questions": {
+      "FCC-GIT-012": 1
+    },
+    "practiceIds": {}
+  },
+  {
+    "topicId": "software.git-history",
+    "topic": "Git 提交与版本历史",
+    "title": "Git git bisect 二分查找引入缺陷的提交",
+    "summary": "git bisect 命令使用二分查找算法找到你的项目历史中引入bug的提交。",
+    "source": "Git 官方文档（英文）",
+    "url": "https://git-scm.com/docs/git-bisect",
+    "questions": {
+      "FCC-GIT-059": 2
+    },
+    "practiceIds": {}
+  },
+  {
+    "topicId": "software.git-history",
+    "topic": "Git 提交与版本历史",
+    "title": "Git git commit -m 提交并附说明",
+    "summary": "git commit -m 以暂存内容创建提交，并直接使用给定的说明。git add 用于暂存，另外两种写法不会完成题设操作。",
+    "source": "Git 官方文档（英文）",
+    "url": "https://git-scm.com/docs/git-commit",
+    "questions": {
+      "FCC-GIT-016": 1
+    },
+    "practiceIds": {}
+  },
+  {
+    "topicId": "software.git-history",
+    "topic": "Git 提交与版本历史",
+    "title": "Git 编辑器与彩色输出配置",
+    "summary": "可以使用 git config --global color.ui true 来添加颜色到 Git 输出。可以使用 git config --global core.editor <editor> 来设置用于撰写提交信息的文本编辑器以及在 Git 中工作的文本编辑器。",
+    "source": "freeCodeCamp 教程（英文）",
+    "url": "https://www.freecodecamp.org/news/best-git-tutorial/",
+    "questions": {
+      "FCC-GIT-026": 1,
+      "FCC-GIT-030": 1
+    },
+    "practiceIds": {
+      "FCC-GIT-026": 1,
+      "FCC-GIT-030": 1
+    }
+  },
+  {
+    "topicId": "software.git-history",
+    "topic": "Git 提交与版本历史",
+    "title": "Git 暂存区（Staged）状态说明",
+    "summary": "staged 状态是指文件已准备好提交。",
+    "source": "freeCodeCamp 教程（英文）",
+    "url": "https://www.freecodecamp.org/news/git-and-github-for-beginners/",
+    "questions": {
+      "FCC-GIT-020": 1
+    },
+    "practiceIds": {}
+  },
+  {
+    "topicId": "software.git-history",
+    "topic": "Git 提交与版本历史",
+    "title": "Git diff 对比工作区与暂存区差异",
+    "summary": "默认情况下，git diff 比较工作区中已跟踪的文件与暂存区的内容。",
+    "source": "freeCodeCamp 教程（英文）",
+    "url": "https://www.freecodecamp.org/news/git-diff-command/",
+    "questions": {
+      "FCC-GIT-034": 2
+    },
+    "practiceIds": {}
+  },
+  {
+    "topicId": "software.git-history",
+    "topic": "Git 提交与版本历史",
+    "title": "Git git tag 标签创建与管理",
+    "summary": "git tags 指向 Git 历史中某个特定部分，并常用于标记代码中特定版本的发布。",
+    "source": "freeCodeCamp 教程（英文）",
+    "url": "https://www.freecodecamp.org/news/git-tag-explained-how-to-add-remove/",
+    "questions": {
+      "FCC-GIT-041": 1
+    },
+    "practiceIds": {}
+  },
+  {
+    "topicId": "software.git-history",
+    "topic": "Git 提交与版本历史",
+    "title": "规范 Git 提交信息撰写原则",
+    "summary": "好的提交说明应简短、具体，并使用现在时。",
+    "source": "freeCodeCamp 教程（英文）",
+    "url": "https://www.freecodecamp.org/news/how-to-write-better-git-commit-messages/",
+    "questions": {
+      "FCC-GIT-055": 2
+    },
+    "practiceIds": {}
+  },
+  {
+    "topicId": "software.git-history",
+    "topic": "Git 提交与版本历史",
+    "title": "Git git reset 分支回退与 revert 辨析",
+    "summary": "git reset 命令用于将当前 HEAD 重置到指定的状态。",
+    "source": "freeCodeCamp 教程（英文）",
+    "url": "https://www.freecodecamp.org/news/the-ultimate-guide-to-git-reset-and-git-revert/",
+    "questions": {
+      "FCC-GIT-037": 2
+    },
+    "practiceIds": {}
+  },
+  {
+    "topicId": "software.git-remotes",
+    "topic": "Git 远程仓库与协作",
+    "title": "Git git pull 拉取远程更新",
+    "summary": "可以使用 git pull <remote> 来从远程仓库拉取修改。",
+    "source": "freeCodeCamp 教程（英文）",
+    "url": "https://www.freecodecamp.org/news/10-important-git-commands-that-every-developer-should-know/",
+    "questions": {
+      "FCC-GIT-023": 1
+    },
+    "practiceIds": {}
+  },
+  {
+    "topicId": "software.git-remotes",
+    "topic": "Git 远程仓库与协作",
+    "title": "DevOps 开发与运维协作理念",
+    "summary": "DevOps 将软件开发与 IT 运维结合，以缩短开发周期并支持持续交付软件。",
+    "source": "freeCodeCamp 教程（英文）",
+    "url": "https://www.freecodecamp.org/news/devops-engineering-course-for-beginners/",
+    "questions": {
+      "FCC-DEVOPS-006": 2
+    },
+    "practiceIds": {}
+  },
+  {
+    "topicId": "software.git-remotes",
+    "topic": "Git 远程仓库与协作",
+    "title": "Git 仓库初始化、远程关联与 GitHub 协作",
+    "summary": "在命令行中，你可以使用 git init 来初始化一个新的 Git 存储库。在命令行中，可以使用 git remote add origin git-url 连接本地仓库与远程仓库等核心概念。",
+    "source": "freeCodeCamp 教程（英文）",
+    "url": "https://www.freecodecamp.org/news/git-and-github-for-beginners/",
+    "questions": {
+      "FCC-GIT-011": 1,
+      "FCC-GIT-014": 1,
+      "FCC-GIT-021": 1
+    },
+    "practiceIds": {
+      "FCC-GIT-011": 1,
+      "FCC-GIT-014": 1,
+      "FCC-GIT-021": 1
+    }
+  },
+  {
+    "topicId": "software.git-stash",
+    "topic": "Git 暂存修改与恢复",
+    "title": "Git git stash 暂存与恢复工作区改动",
+    "summary": "git stash 保存索引和工作区中受跟踪文件的修改，并恢复干净的索引和工作区。",
+    "source": "Git 官方文档（英文）",
+    "url": "https://git-scm.com/docs/git-stash",
+    "questions": {
+      "FCC-GIT-002": 1
+    },
+    "practiceIds": {}
+  },
+  {
+    "topicId": "software.git-working-tree",
+    "topic": "Git 工作区与配置",
+    "title": "Git stash 列表查看与清空操作",
+    "summary": "为了列出你创建的多个 stash，你运行 git stash list。使用 git stash clear 删除所有 stash。",
+    "source": "Git 官方文档（英文）",
+    "url": "https://git-scm.com/docs/git-stash",
+    "questions": {
+      "FCC-GIT-043": 1,
+      "FCC-GIT-049": 1
+    },
+    "practiceIds": {
+      "FCC-GIT-043": 1,
+      "FCC-GIT-049": 1
+    }
+  },
+  {
+    "topicId": "software.git-working-tree",
+    "topic": "Git 工作区与配置",
+    "title": "Git git help 查看命令帮助",
+    "summary": "'git help' 命令会显示关于常见Git命令的帮助信息。'git help git' 命令会提供系统全面的概述。",
+    "source": "freeCodeCamp 教程（英文）",
+    "url": "https://www.freecodecamp.org/news/best-git-tutorial/",
+    "questions": {
+      "FCC-GIT-060": 1
+    },
+    "practiceIds": {}
+  },
+  {
+    "topicId": "software.git-working-tree",
+    "topic": "Git 工作区与配置",
+    "title": "持续集成中代码仓库的作用",
+    "summary": "一个仓库，通常使用如 Git 等版本控制系统，用于在 CI/CD 流程中存储和跟踪源代码的变更。",
+    "source": "freeCodeCamp 教程（英文）",
+    "url": "https://www.freecodecamp.org/news/git-and-github-crash-course/",
+    "questions": {
+      "FCC-DEVOPS-004": 2
+    },
+    "practiceIds": {}
+  },
+  {
+    "topicId": "software.git-working-tree",
+    "topic": "Git 工作区与配置",
+    "title": "Git 版本查看、邮箱配置与工作区状态",
+    "summary": "已修改意味着 Git 检测到工作区中的文件内容已变化，而改动尚未写入暂存区。Git 是一种开源版本控制系统，用于跟踪您文件的更改等核心概念。",
+    "source": "freeCodeCamp 教程（英文）",
+    "url": "https://www.freecodecamp.org/news/git-and-github-for-beginners/",
+    "questions": {
+      "FCC-GIT-005": 2,
+      "FCC-GIT-013": 1,
+      "FCC-GIT-022": 1,
+      "FCC-GIT-029": 1,
+      "FCC-GIT-031": 2
+    },
+    "practiceIds": {
+      "FCC-GIT-005": 2,
+      "FCC-GIT-013": 1,
+      "FCC-GIT-022": 1,
+      "FCC-GIT-029": 1,
+      "FCC-GIT-031": 2
+    }
+  },
+  {
+    "topicId": "software.git-working-tree",
+    "topic": "Git 工作区与配置",
+    "title": "Git git config --list 查看当前配置",
+    "summary": "git config -l 返回一个关于你的 Git 配置信息的列表，包括用户名和邮箱。",
+    "source": "freeCodeCamp 教程（英文）",
+    "url": "https://www.freecodecamp.org/news/git-cheat-sheet/",
+    "questions": {
+      "FCC-GIT-003": 1
+    },
+    "practiceIds": {}
+  },
+  {
+    "topicId": "software.git-working-tree",
+    "topic": "Git 工作区与配置",
+    "title": "版本控制系统在 DevOps 中的协作价值",
+    "summary": "Git 和类似版本控制系统提供一个集中化的代码仓库，用于存储和管理代码。开发者可以协作编写代码，跟踪变更，并维护代码版本的历史。这在 DevOps 过程中至关重要，因为它有助于持续集成、自动化测试以及在出现问题时实现回滚机制。",
+    "source": "freeCodeCamp 教程（英文）",
+    "url": "https://www.freecodecamp.org/news/how-to-use-git-best-practices-for-beginners/#what-is-version-control",
+    "questions": {
+      "FCC-DEVOPS-018": 2
+    },
+    "practiceIds": {}
+  },
+  {
+    "topicId": "software.git-working-tree",
+    "topic": "Git 工作区与配置",
+    "title": "Git stash 使用注意事项与局限性",
+    "summary": "在使用git stash命令时，可能会遇到许多在大型项目中保存的草稿，这可能会让开发人员感到困惑。",
+    "source": "freeCodeCamp 教程（英文）",
+    "url": "https://www.freecodecamp.org/news/how-to-use-git-stash-to-manage-code/",
+    "questions": {
+      "FCC-GIT-061": 1
+    },
+    "practiceIds": {}
+  },
+  {
+    "topicId": "software.git-working-tree",
+    "topic": "Git 工作区与配置",
+    "title": "Git git log 按时间倒序查看提交历史",
+    "summary": "git log 可按时间倒序显示提交历史。",
+    "source": "freeCodeCamp 教程（英文）",
+    "url": "https://www.freecodecamp.org/news/what-is-git-learn-git-version-control/",
+    "questions": {
+      "FCC-GIT-006": 2
+    },
+    "practiceIds": {}
+  },
+  {
+    "topicId": "software.rolling-deployment",
+    "topic": "滚动部署",
+    "title": "Kubernetes Deployment 滚动部署策略",
+    "summary": "滚动部署分批替换运行中的实例，更新期间新旧版本可能同时存在。反复测试、回滚和复制镜像没有描述这一替换过程。",
+    "source": "Kubernetes 官方文档（英文）",
+    "url": "https://kubernetes.io/docs/concepts/workloads/controllers/deployment/",
+    "questions": {
+      "FCC-DEVOPS-012": 1
+    },
+    "practiceIds": {}
+  },
+  {
+    "topicId": "software.smoke-testing",
+    "topic": "冒烟测试",
+    "title": "冒烟测试核心目的与主流程快速验证",
+    "summary": "冒烟测试用一组快速检查发现阻碍后续测试的关键故障。全面缺陷排查、兼容性和逐项需求验收需要另外的测试。",
+    "source": "freeCodeCamp 教程（英文）",
+    "url": "https://www.freecodecamp.org/news/smoke-testing/#what-is-smoke-testing",
+    "questions": {
+      "FCC-QUALITY_ASSURANCE-010": 1
+    },
+    "practiceIds": {}
+  },
+  {
+    "topicId": "software.software-architecture",
+    "topic": "软件架构与设计",
+    "title": "云原生应用架构核心收益",
+    "summary": "可扩展性是由于它可以在网络上灵活地部署，从而更容易开发、部署和迭代应用程序。",
+    "source": "freeCodeCamp 教程（英文）",
+    "url": "https://www.freecodecamp.org/news/get-started-with-cloud-native/",
+    "questions": {
+      "FCC-CLOUD_COMPUTING-003": 2
+    },
+    "practiceIds": {}
+  },
+  {
+    "topicId": "software.software-architecture",
+    "topic": "软件架构与设计",
+    "title": "微服务架构拆分与独立部署特征",
+    "summary": "微服务是一种架构风格，其中应用程序由独立的小服务组成，这些服务可以独立部署和扩展，以促进软件开发和部署的灵活性与可扩展性。",
+    "source": "freeCodeCamp 教程（英文）",
+    "url": "https://www.freecodecamp.org/news/microservices-and-software-system-design-course/",
+    "questions": {
+      "FCC-DEVOPS-003": 1
+    },
+    "practiceIds": {}
+  },
+  {
+    "topicId": "software.software-architecture",
+    "topic": "软件架构与设计",
+    "title": "面向对象 SOLID 五大设计原则",
+    "summary": "SOLID是一组在创建面向对象设计时应该遵循的规则和最佳实践。",
+    "source": "freeCodeCamp 教程（英文）",
+    "url": "https://www.freecodecamp.org/news/solid-principles-explained-in-plain-english/",
+    "questions": {
+      "FCC-GENERAL_CS-028": 1
+    },
+    "practiceIds": {}
+  },
+  {
+    "topicId": "software.software-architecture",
+    "topic": "软件架构与设计",
+    "title": "以用户为中心的设计思维流程",
+    "summary": "设计思维是一种以用户为中心的解决问题方法，用来探索复杂问题的可行方案。",
+    "source": "freeCodeCamp 教程（英文）",
+    "url": "https://www.freecodecamp.org/news/the-design-thinking-process-explained/",
+    "questions": {
+      "FCC-GENERAL_CS-052": 2
+    },
+    "practiceIds": {}
+  },
+  {
+    "topicId": "software.software-architecture",
+    "topic": "软件架构与设计",
+    "title": "API 应用程序编程接口定义",
+    "summary": "API 代表应用程序编程接口。",
+    "source": "freeCodeCamp 教程（英文）",
+    "url": "https://www.freecodecamp.org/news/what-does-api-stand-for-a-definition-of-the-coding-acronym-in-plain-english/",
+    "questions": {
+      "FCC-GENERAL_CS-071": 2
+    },
+    "practiceIds": {}
+  },
+  {
+    "topicId": "software.software-life-cycle",
+    "topic": "软件过程与工程实践",
+    "title": "文件存储与块存储的层次化管理差异",
+    "summary": "文件存储通过将相关数据块组织成文件并组织文件到目录中，提供更直观和结构化的数据访问和管理方式。",
+    "source": "freeCodeCamp 教程（英文）",
+    "url": "https://www.freecodecamp.org/news/cloud-storage-options/",
+    "questions": {
+      "FCC-CLOUD_COMPUTING-011": 1
+    },
+    "practiceIds": {}
+  },
+  {
+    "topicId": "software.software-life-cycle",
+    "topic": "软件过程与工程实践",
+    "title": "密码与身份认证基础概念",
+    "summary": "密码是用于身份验证的秘密字符序列，例如登录应用程序时输入的一串字符。",
+    "source": "freeCodeCamp 教程（英文）",
+    "url": "https://www.freecodecamp.org/news/password-definition/",
+    "questions": {
+      "FCC-GENERAL_CS-086": 2
+    },
+    "practiceIds": {}
+  },
+  {
+    "topicId": "software.software-life-cycle",
+    "topic": "软件过程与工程实践",
+    "title": "软件质量保证（QA）的核心目标",
+    "summary": "软件开发中的质量保证的主要目标是确保软件满足所需的质量标准并避免重大缺陷。",
+    "source": "freeCodeCamp 教程（英文）",
+    "url": "https://www.freecodecamp.org/news/software-quality-assurance-guide/",
+    "questions": {
+      "FCC-QUALITY_ASSURANCE-015": 2
+    },
+    "practiceIds": {}
+  },
+  {
+    "topicId": "software.software-life-cycle",
+    "topic": "软件过程与工程实践",
+    "title": "哈希摘要与数据完整性校验",
+    "summary": "哈希运算将输入映射为固定长度的摘要。比较计算出的摘要与可信的原始摘要，可以检查数据是否发生变化。",
+    "source": "freeCodeCamp 教程（英文）",
+    "url": "https://www.freecodecamp.org/news/what-is-hashing/",
+    "questions": {
+      "FCC-INFORMATION_TECHNOLOGY-007": 2
+    },
+    "practiceIds": {}
+  },
+  {
+    "topicId": "software.software-life-cycle",
+    "topic": "软件过程与工程实践",
+    "title": "开源软件定义与许可证协作模式",
+    "summary": "开源软件是公开可访问的代码，供人们查看、修改和分享。一个例子是freeCodeCamp。",
+    "source": "freeCodeCamp 教程（英文）",
+    "url": "https://www.freecodecamp.org/news/what-is-open-source-software-explained-in-plain-english/",
+    "questions": {
+      "FCC-GENERAL_CS-142": 2
+    },
+    "practiceIds": {}
+  },
+  {
+    "topicId": "software.test-design",
+    "topic": "软件测试方法与分层",
+    "title": "软件缺陷（Bug）定义与成因",
+    "summary": "缺陷可能使计算机程序产生错误或意外的结果。查找和修复缺陷的过程称为调试。",
+    "source": "Wikipedia（英文）",
+    "url": "https://en.wikipedia.org/wiki/Software_bug",
+    "questions": {
+      "FCC-GENERAL_CS-060": 2
+    },
+    "practiceIds": {}
+  },
+  {
+    "topicId": "software.test-design",
+    "topic": "软件测试方法与分层",
+    "title": "静态应用安全测试（SAST）概念",
+    "summary": "SAST 是 Static Application Security Testing 的缩写，中文为静态应用程序安全测试。它通过静态分析识别代码中的潜在安全问题。",
+    "source": "freeCodeCamp 教程（英文）",
+    "url": "https://www.freecodecamp.org/news/4-testing-methods-which-are-mandatory-for-any-software-7731ad194fb3/",
+    "questions": {
+      "FCC-QUALITY_ASSURANCE-029": 2
+    },
+    "practiceIds": {}
+  },
+  {
+    "topicId": "software.test-design",
+    "topic": "软件测试方法与分层",
+    "title": "测试驱动开发（TDD）定义与红绿重构",
+    "summary": "测试驱动开发是先确定你希望你的程序做什么（需求），然后设计失败的测试，最后编写代码让这个测试通过。",
+    "source": "freeCodeCamp 教程（英文）",
+    "url": "https://www.freecodecamp.org/news/an-introduction-to-test-driven-development-c4de6dce5c/",
+    "questions": {
+      "FCC-QUALITY_ASSURANCE-026": 2
+    },
+    "practiceIds": {}
+  },
+  {
+    "topicId": "software.test-design",
+    "topic": "软件测试方法与分层",
+    "title": "跨浏览器兼容性测试与常见差异",
+    "summary": "跨浏览器兼容性测试是确保网站在不同浏览器上提供一致用户体验，确保网站正确运行并外观一致的关键。跨浏览器兼容性测试对于多种原因至关重要，包括用户体验、市场覆盖、信誉、移动适应性、SEO以及减少持续支持和维护成本等核心概念。",
+    "source": "freeCodeCamp 教程（英文）",
+    "url": "https://www.freecodecamp.org/news/cross-browser-compatibility-testing-best-practices-for-web-developers/",
+    "questions": {
+      "FCC-QUALITY_ASSURANCE-011": 1,
+      "FCC-QUALITY_ASSURANCE-012": 1,
+      "FCC-QUALITY_ASSURANCE-013": 1,
+      "FCC-QUALITY_ASSURANCE-035": 2
+    },
+    "practiceIds": {
+      "FCC-QUALITY_ASSURANCE-011": 1,
+      "FCC-QUALITY_ASSURANCE-012": 1,
+      "FCC-QUALITY_ASSURANCE-013": 1,
+      "FCC-QUALITY_ASSURANCE-035": 2
+    }
+  },
+  {
+    "topicId": "software.test-design",
+    "topic": "软件测试方法与分层",
+    "title": "质量保证（QA）与质量控制（QC）职责差异",
+    "summary": "QA 更关注预防问题和遵循过程要求。QC 更关注检查、测试以及针对已发现问题的纠正措施。",
+    "source": "freeCodeCamp 教程（英文）",
+    "url": "https://www.freecodecamp.org/news/how-to-become-a-quality-assurance-engineer-qa-engineer-career-guide/",
+    "questions": {
+      "FCC-QUALITY_ASSURANCE-032": 2
+    },
+    "practiceIds": {}
+  },
+  {
+    "topicId": "software.test-design",
+    "topic": "软件测试方法与分层",
+    "title": "负向测试、QA/QC 区分与测试执行报告",
+    "summary": "测试用例执行报告用于跟踪测试用例执行的进度，包括已执行的测试用例及其结果，以及发现的任何缺陷。质量保证（通常称为QA）和质量控制（通常称为QC）等核心概念。",
+    "source": "freeCodeCamp 教程（英文）",
+    "url": "https://www.freecodecamp.org/news/software-quality-assurance-guide/",
+    "questions": {
+      "FCC-QUALITY_ASSURANCE-014": 1,
+      "FCC-QUALITY_ASSURANCE-018": 2,
+      "FCC-QUALITY_ASSURANCE-041": 2
+    },
+    "practiceIds": {
+      "FCC-QUALITY_ASSURANCE-014": 1,
+      "FCC-QUALITY_ASSURANCE-018": 2,
+      "FCC-QUALITY_ASSURANCE-041": 2
+    }
+  },
+  {
+    "topicId": "software.test-design",
+    "topic": "软件测试方法与分层",
+    "title": "集成测试与非功能性软件测试类型",
+    "summary": "集成测试用于验证多个组件在组合后能否正确协作。非功能性测试用于评估软件的质量属性，例如一定负载下的性能和可靠性。",
+    "source": "freeCodeCamp 教程（英文）",
+    "url": "https://www.freecodecamp.org/news/software-testing-beginners-guide/#types-of-software-testing",
+    "questions": {
+      "FCC-QUALITY_ASSURANCE-021": 2,
+      "FCC-QUALITY_ASSURANCE-042": 2
+    },
+    "practiceIds": {
+      "FCC-QUALITY_ASSURANCE-021": 2,
+      "FCC-QUALITY_ASSURANCE-042": 2
+    }
+  },
+  {
+    "topicId": "software.test-design",
+    "topic": "软件测试方法与分层",
+    "title": "自动化测试运行器（Test Runner）职责",
+    "summary": "测试运行器用于执行测试并报告结果。Jest 是 JavaScript 生态中的一个例子。",
+    "source": "freeCodeCamp 教程（英文）",
+    "url": "https://www.freecodecamp.org/news/test-a-react-app-with-jest-testing-library-and-cypress/",
+    "questions": {
+      "FCC-QUALITY_ASSURANCE-038": 2
+    },
+    "practiceIds": {}
+  },
+  {
+    "topicId": "software.test-design",
+    "topic": "软件测试方法与分层",
+    "title": "单元测试价值、断言库与 TDD 流程",
+    "summary": "单元测试作为活的文档，描述了代码应该如何工作。测试驱动开发（TDD）包括在编写代码之前编写单元测试，使单元测试成为基本实践等核心概念。",
+    "source": "freeCodeCamp 教程（英文）",
+    "url": "https://www.freecodecamp.org/news/unit-tests-explained/",
+    "questions": {
+      "FCC-QUALITY_ASSURANCE-002": 2,
+      "FCC-QUALITY_ASSURANCE-003": 2,
+      "FCC-QUALITY_ASSURANCE-004": 2,
+      "FCC-QUALITY_ASSURANCE-005": 1,
+      "FCC-QUALITY_ASSURANCE-006": 1,
+      "FCC-QUALITY_ASSURANCE-007": 2,
+      "FCC-QUALITY_ASSURANCE-008": 1
+    },
+    "practiceIds": {
+      "FCC-QUALITY_ASSURANCE-002": 2,
+      "FCC-QUALITY_ASSURANCE-003": 2,
+      "FCC-QUALITY_ASSURANCE-004": 2,
+      "FCC-QUALITY_ASSURANCE-005": 1,
+      "FCC-QUALITY_ASSURANCE-006": 1,
+      "FCC-QUALITY_ASSURANCE-007": 2,
+      "FCC-QUALITY_ASSURANCE-008": 1
+    }
   }
 ]
