@@ -408,4 +408,65 @@ describe('API integration', () => {
     const expectedWrong = review.questions.filter((q) => !q.isCorrect).length
     expect(wrongList.total).toBe(expectedWrong)
   })
+
+  it('persists uncertain marks across logins and devices, guards conflicts, isolates accounts/attempts, and exposes them in review', async () => {
+    const base = requireApiBase()
+    installLiveBrowserFetch(base)
+    const password = 'IntegrationPass123!'
+    const emailA = `uncertain-a-${crypto.randomUUID().slice(0, 8)}@example.invalid`
+    const emailB = `uncertain-b-${crypto.randomUUID().slice(0, 8)}@example.invalid`
+
+    const authA = await registerUser(emailA, '不确定标记用户A', password)
+    setCsrfToken(authA.csrfToken)
+    const attemptA = await createAttempt('backend')
+    expect(attemptA.uncertainMarks).toEqual([])
+
+    const q1 = attemptA.questions[0].id
+    const q2 = attemptA.questions[1].id
+    const q3 = attemptA.questions[2].id
+
+    const marked = await saveAnswers(attemptA.id, { [q1]: [attemptA.questions[0].options[0].id] }, attemptA.answersVersion, undefined, [q1, q2, q3])
+    expect(marked.uncertainMarks).toEqual([q1, q2, q3])
+
+    // Unmark q3 and verify stale version cannot overwrite.
+    const unmarked = await saveAnswers(attemptA.id, {}, marked.answersVersion, undefined, [q1, q2])
+    expect(unmarked.uncertainMarks).toEqual([q1, q2])
+    await expect(saveAnswers(attemptA.id, {}, marked.answersVersion, undefined, [q3])).rejects.toMatchObject({ status: 409 })
+
+    // Logout and re-login (and simulate a fresh device cookie jar) to verify server restoration.
+    await logoutUser()
+    installLiveBrowserFetch(base)
+    const relogin = await loginUser(emailA, password)
+    setCsrfToken(relogin.csrfToken)
+    const restored = await getAttempt(attemptA.id)
+    expect(restored.uncertainMarks).toEqual([q1, q2])
+
+    // Fill all answers and submit.
+    const allAnswers: Answers = Object.fromEntries(
+      restored.questions.map((question) => [question.id, [question.options[0].id]]),
+    )
+    const finalSaved = await saveAnswers(restored.id, allAnswers, restored.answersVersion, undefined, [q1, q2])
+    expect(finalSaved.uncertainMarks).toEqual([q1, q2])
+    await submitAttempt(restored.id, finalSaved.answersVersion)
+
+    const review = await fetchAttemptReview(restored.id)
+    const byId = new Map(review.questions.map((q) => [q.id, q]))
+    expect(byId.get(q1)?.isUncertain).toBe(true)
+    expect(byId.get(q2)?.isUncertain).toBe(true)
+    expect(byId.get(q3)?.isUncertain).toBe(false)
+
+    // Second attempt for account A starts with clean uncertain marks and leaves first attempt review intact.
+    const secondAttempt = await createAttempt('backend')
+    expect(secondAttempt.uncertainMarks).toEqual([])
+    expect((await fetchAttemptReview(restored.id)).questions.filter((q) => q.isUncertain).map((q) => q.id)).toEqual([q1, q2])
+
+    // Account B cannot access Account A's attempt or review, and has isolated marks.
+    installLiveBrowserFetch(base)
+    const authB = await registerUser(emailB, '不确定标记用户B', password)
+    setCsrfToken(authB.csrfToken)
+    await expect(getAttempt(restored.id)).rejects.toMatchObject({ status: 404 })
+    await expect(fetchAttemptReview(restored.id)).rejects.toMatchObject({ status: 404 })
+    const attemptB = await createAttempt('backend')
+    expect(attemptB.uncertainMarks).toEqual([])
+  })
 })

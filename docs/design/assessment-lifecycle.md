@@ -7,8 +7,8 @@
 | 接口 | 行为 |
 | --- | --- |
 | `POST /api/attempts` | 接收 `roleId`；开放岗位创建新测评，相同岗位已有进行中记录则恢复该记录 |
-| `GET /api/attempts/{id}` | 获取所属测评的状态、公开题目和用户已保存选择 |
-| `PUT /api/attempts/{id}/answers` | 携带 `expectedVersion`，事务内校验并递增 `answersVersion`；合并答案，未传题目保留，空数组清除；版本冲突或已提交返回 409 |
+| `GET /api/attempts/{id}` | 获取所属测评的状态、公开题目、用户已保存选择及不确定标记 |
+| `PUT /api/attempts/{id}/answers` | 携带 `expectedVersion`（可选 `uncertainMarks`），事务内校验并递增 `answersVersion`；合并答案，未传题目保留，空数组清除；传入 `uncertainMarks` 时校验题目归属并更新不确定标记；版本冲突或已提交返回 409 |
 | `POST /api/attempts/{id}/submit` | 可选携带 `expectedVersion` 校验交卷版本一致（兼容无请求体旧调用方），不一致返回 409；全部作答后评分，原子保存状态、时间、评分模型版本、结果与错题快照；重试返回原结果 |
 
 测评 ID 为 UUID。当前沿用每用户全局最多一个进行中测评；切换到其他开放岗位返回 409。已提交记录保留，之后可以创建新测评。
@@ -46,7 +46,7 @@ Alpha 采用 `alpha-18-easy12-medium6-v1`，每维 2 道 easy、1 道 medium，�
 
 ## 评分接入
 
-提交向 T07 传入服务端保存的 `id / role / createdAt / questions / answers` 及本次提交时间。题目包含 T07 所需的 `difficulty / correct / options`。评分计算不在 T06 内重复实现。
+提交向 T07 传入服务端保存的 `id / role / createdAt / questions / answers` 及本次提交时间。题目包含 T07 所需的 `difficulty / correct / options`。不确定标记保存在 `attempts.uncertain_marks_json`，交卷后冻结保留用于复盘筛选，不参与也不改变评分计算与历史报告。评分计算不在 T06 内重复实现。
 
 评分调用 T07 的 `build_report`。未答完或评分抛出 `ScoringError` 时返回 422，提交事务回滚，已保存的答案保留。状态、时间、评分版本和报告在同一事务中保存。
 

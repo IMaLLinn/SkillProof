@@ -90,9 +90,11 @@ class AssessmentTests(unittest.TestCase):
         self.assertEqual(response.status_code, 200, response.text)
         return response.json()
 
-    def save(self, attempt, answers):
-        response = self.client.put(f"/api/attempts/{attempt['id']}/answers",
-                                   json={"answers": answers, "expectedVersion": attempt["answersVersion"]}, headers=self.headers)
+    def save(self, attempt, answers, uncertain_marks=None):
+        body = {"answers": answers, "expectedVersion": attempt["answersVersion"]}
+        if uncertain_marks is not None:
+            body["uncertainMarks"] = uncertain_marks
+        response = self.client.put(f"/api/attempts/{attempt['id']}/answers", json=body, headers=self.headers)
         if response.status_code == 200:
             attempt["answersVersion"] = response.json()["answersVersion"]
         return response
@@ -130,6 +132,7 @@ class AssessmentTests(unittest.TestCase):
         self.assertEqual(attempt["answeredCount"], 0)
         self.assertEqual(attempt["status"], "in_progress")
         self.assertEqual(attempt["answers"], {})
+        self.assertEqual(attempt["uncertainMarks"], [])
         for question in attempt["questions"]:
             self.assertEqual(set(question), {"id", "dimension", "type", "stem", "options"})
             for option in question["options"]:
@@ -378,6 +381,106 @@ class AssessmentTests(unittest.TestCase):
             with self.subTest(answers=answers):
                 self.assertEqual(self.save(attempt, answers).status_code, 422)
                 self.assertEqual(json.loads(self.row(attempt)["answers_json"]), {qid: ["A"]})
+
+    def test_uncertain_marks_persist_isolate_and_validate_ownership(self):
+        first = self.create()
+        q1, q2, q3 = (first["questions"][0]["id"], first["questions"][1]["id"], first["questions"][2]["id"])
+
+        marked = self.save(first, {q1: ["A"]}, uncertain_marks=[q3, q1])
+        self.assertEqual(marked.status_code, 200, marked.text)
+        # Stored and returned in canonical question order.
+        self.assertEqual(marked.json()["uncertainMarks"], [q1, q3])
+
+        # Omitting uncertainMarks keeps existing persisted marks unchanged.
+        answers_only = self.save(first, {q2: ["A"]})
+        self.assertEqual(answers_only.status_code, 200, answers_only.text)
+        self.assertEqual(answers_only.json()["uncertainMarks"], [q1, q3])
+
+        # Unmarking one question removes only that mark.
+        unmarked = self.save(first, {}, uncertain_marks=[q3])
+        self.assertEqual(unmarked.status_code, 200, unmarked.text)
+        self.assertEqual(unmarked.json()["uncertainMarks"], [q3])
+        self.assertEqual(unmarked.json()["answers"], {q1: ["A"], q2: ["A"]})
+
+        # Fresh client (new device / refresh) restores marks via GET and POST resume.
+        with TestClient(self.app) as second_device:
+            second_device.cookies.set("skillproof_session", "alice-session")
+            restored = second_device.get(f"/api/attempts/{first['id']}").json()
+            resumed = second_device.post("/api/attempts", json={"roleId": "backend"}, headers=self.headers).json()
+        self.assertEqual(restored["uncertainMarks"], [q3])
+        self.assertEqual(resumed["uncertainMarks"], [q3])
+
+        # Reject foreign, duplicate, blank, non-string, or oversized mark lists atomically.
+        version_before = first["answersVersion"]
+        for invalid in (
+            ["not-in-attempt"], [q1, q1], [""], [" "], [123], [None],
+            [f"q-{i}" for i in range(19)],
+        ):
+            with self.subTest(invalid=invalid):
+                response = self.save(first, {q1: ["B"]}, uncertain_marks=invalid)
+                self.assertEqual(response.status_code, 422, response.text)
+                self.assertEqual(json.loads(self.row(first)["uncertain_marks_json"]), [q3])
+                self.assertEqual(json.loads(self.row(first)["answers_json"]), {q1: ["A"], q2: ["A"]})
+                self.assertEqual(self.row(first)["answers_version"], version_before)
+
+        # Isolate marks across accounts: bob cannot access or modify alice's attempt and vice versa.
+        with TestClient(self.app) as bob:
+            bob.cookies.set("skillproof_session", "bob-session")
+            bob_headers = {"X-CSRF-Token": "bob-csrf"}
+            self.assertEqual(bob.get(f"/api/attempts/{first['id']}").status_code, 404)
+            self.assertEqual(
+                bob.put(
+                    f"/api/attempts/{first['id']}/answers",
+                    json={"answers": {}, "expectedVersion": first["answersVersion"], "uncertainMarks": [q1]},
+                    headers=bob_headers,
+                ).status_code,
+                404,
+            )
+            bob_attempt = bob.post("/api/attempts", json={"roleId": "backend"}, headers=bob_headers).json()
+            self.assertEqual(bob_attempt["uncertainMarks"], [])
+            bob_q = bob_attempt["questions"][0]["id"]
+            bob_saved = bob.put(
+                f"/api/attempts/{bob_attempt['id']}/answers",
+                json={"answers": {}, "expectedVersion": bob_attempt["answersVersion"], "uncertainMarks": [bob_q]},
+                headers=bob_headers,
+            )
+            self.assertEqual(bob_saved.status_code, 200, bob_saved.text)
+            self.assertEqual(bob_saved.json()["uncertainMarks"], [bob_q])
+        self.assertEqual(self.client.get(f"/api/attempts/{first['id']}").json()["uncertainMarks"], [q3])
+
+        # Submit first attempt, verify marks freeze and second attempt starts clean.
+        self.complete(first)
+        self.assertEqual(self.submit(first).status_code, 200)
+        self.assertEqual(self.save(first, {}, uncertain_marks=[]).status_code, 409)
+        self.assertEqual(self.client.get(f"/api/attempts/{first['id']}").json()["uncertainMarks"], [q3])
+
+        second = self.create()
+        self.assertNotEqual(second["id"], first["id"])
+        self.assertEqual(second["uncertainMarks"], [])
+        self.assertEqual(self.save(second, {}, uncertain_marks=[second["questions"][1]["id"]]).status_code, 200)
+        self.assertEqual(self.client.get(f"/api/attempts/{first['id']}").json()["uncertainMarks"], [q3])
+
+    def test_uncertain_marks_do_not_alter_scoring_or_weights(self):
+        del self.app.dependency_overrides[get_report_builder]
+        first = self.create()
+        snapshot = json.loads(self.row(first)["questions_json"])
+        answers = {
+            q["id"]: q["correct"] if q["dimension"] in {"programming", "database"} else ["D"]
+            for q in snapshot
+        }
+        self.assertEqual(self.save(first, answers, uncertain_marks=[q["id"] for q in snapshot[:5]]).status_code, 200)
+        marked_report = self.submit(first).json()
+
+        second = self.create()
+        self.con.execute(
+            "UPDATE attempts SET questions_json=?,role_json=? WHERE id=?",
+            (dump(snapshot), self.row(first)["role_json"], second["id"]),
+        )
+        self.assertEqual(self.save(second, answers, uncertain_marks=[]).status_code, 200)
+        unmarked_report = self.submit(second).json()
+
+        for field in ("score", "correctCount", "questionCount", "modelVersion", "dimensions", "weakDimensions"):
+            self.assertEqual(marked_report[field], unmarked_report[field])
 
     def test_other_user_cannot_read_save_or_submit(self):
         attempt = self.create()

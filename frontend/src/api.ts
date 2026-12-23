@@ -163,15 +163,22 @@ function checkAttempt(data: Attempt, id?: string) {
       && choices.every((choice) => typeof choice === 'string' && question.options.some((option) => option.id === choice))
       && new Set(choices).size === choices.length
   })
-  if (!validAnswers || data.questionCount !== data.questions.length
+  const questionIds = new Set(data.questions.map((question) => question.id))
+  const rawMarks = data.uncertainMarks === undefined ? [] : data.uncertainMarks
+  const validMarks = Array.isArray(rawMarks)
+    && rawMarks.every((questionId) => typeof questionId === 'string' && questionIds.has(questionId))
+    && new Set(rawMarks).size === rawMarks.length
+  if (!validAnswers || !validMarks || data.questionCount !== data.questions.length
     || data.answeredCount !== Object.values(data.answers).filter((choices) => choices.length > 0).length) {
     throw new ApiError(200, message)
   }
+  const markSet = new Set(rawMarks)
   return {
     ...data,
     answers: Object.fromEntries(data.questions.map((question) => [
       question.id, Object.hasOwn(data.answers, question.id) ? data.answers[question.id] : [],
     ])),
+    uncertainMarks: data.questions.filter((question) => markSet.has(question.id)).map((question) => question.id),
   }
 }
 
@@ -193,11 +200,20 @@ export async function getAttempt(id: string, signal?: AbortSignal) {
   }), id)
 }
 
-export async function saveAnswers(id: string, answers: Answers, expectedVersion: number, signal?: AbortSignal) {
+export async function saveAnswers(
+  id: string,
+  answers: Answers,
+  expectedVersion: number,
+  signal?: AbortSignal,
+  uncertainMarks?: string[],
+) {
+  const payload = uncertainMarks === undefined
+    ? { answers, expectedVersion }
+    : { answers, expectedVersion, uncertainMarks }
   return checkAttempt(await apiRequest<Attempt>(`/attempts/${encodeURIComponent(id)}/answers`, {
     method: 'PUT',
     authenticated: true,
-    body: JSON.stringify({ answers, expectedVersion }),
+    body: JSON.stringify(payload),
     signal,
   }), id)
 }

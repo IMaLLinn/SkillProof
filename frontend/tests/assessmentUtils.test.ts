@@ -10,7 +10,7 @@ import {
   hasLocalEdits,
   mergeConflictSummary,
   mergeDisplayAnswers,
-  readMarks,
+  mergeUncertainMarks,
   reconcileRemoteAttempt,
   resolveConflictEdits,
   resumeIndex,
@@ -69,19 +69,13 @@ const baseAttempt: Attempt = {
 }
 
 describe('assessment logic helpers', () => {
-  test('computes resume index and reads session marks safely', () => {
+  test('computes resume index and reconciles concurrent mark edits', () => {
     expect(resumeIndex({ ...baseAttempt, answers: { q1: ['A'], q2: [], q3: [] } })).toBe(1)
     expect(resumeIndex({ ...baseAttempt, answers: { q1: ['A'], q2: ['A'], q3: ['B'] } })).toBe(2)
     expect(resumeIndex({ ...baseAttempt, questions: [], answers: {} })).toBe(0)
 
-    sessionStorage.clear()
-    expect(readMarks('marks:test')).toEqual([])
-    sessionStorage.setItem('marks:test', JSON.stringify(['q1']))
-    expect(readMarks('marks:test')).toEqual(['q1'])
-    sessionStorage.setItem('marks:test', JSON.stringify([123]))
-    expect(readMarks('marks:test')).toEqual([])
-    sessionStorage.setItem('marks:test', '{bad-json')
-    expect(readMarks('marks:test')).toEqual([])
+    expect(mergeUncertainMarks(questions, ['q2'], [], ['q1', 'q2'])).toEqual(['q1'])
+    expect(mergeUncertainMarks(questions, [], ['q1'], ['q2'])).toEqual(['q1', 'q2'])
   })
 
   test('compares choices and full answers regardless of option ordering', () => {

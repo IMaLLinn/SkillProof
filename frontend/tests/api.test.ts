@@ -27,6 +27,7 @@ const attempt: Attempt = {
   questions: [singleQuestion, multipleQuestion],
   answers: { q1: ['a'] },
   answersVersion: 2,
+  uncertainMarks: [],
 }
 const result: AssessmentResult = {
   id: attempt.id,
@@ -199,6 +200,30 @@ describe('assessment requests', () => {
     }
   })
 
+  test('normalizes valid uncertainMarks and rejects malformed or foreign marks', async () => {
+    const fetchMock = stubFetch()
+    fetchMock.mockResolvedValueOnce(Response.json({ ...attempt, uncertainMarks: ['q2', 'q1'] }))
+    await expect(getAttempt(attemptId)).resolves.toEqual({
+      ...attempt,
+      answers: { q1: ['a'], q2: [] },
+      uncertainMarks: ['q1', 'q2'],
+    })
+
+    const legacyAttempt = { ...attempt }
+    delete legacyAttempt.uncertainMarks
+    fetchMock.mockResolvedValueOnce(Response.json(legacyAttempt))
+    await expect(getAttempt(attemptId)).resolves.toEqual({
+      ...attempt,
+      answers: { q1: ['a'], q2: [] },
+      uncertainMarks: [],
+    })
+
+    for (const uncertainMarks of [null, 'q1', [1], ['missing'], ['q1', 'q1']]) {
+      fetchMock.mockResolvedValueOnce(Response.json({ ...attempt, uncertainMarks }))
+      await expect(getAttempt(attemptId), JSON.stringify(uncertainMarks)).rejects.toMatchObject(invalidAttempt)
+    }
+  })
+
   test('rejects inconsistent question and answer counts', async () => {
     const fetchMock = stubFetch()
     for (const overrides of [{ questionCount: 3 }, { answers: { q1: ['a'], q2: [] }, answeredCount: 2 }]) {
@@ -220,11 +245,20 @@ describe('assessment requests', () => {
     const saved = { ...attempt, answers, answersVersion: 3 }
     const fetchMock = stubFetch()
     fetchMock.mockResolvedValueOnce(Response.json(saved))
+    fetchMock.mockResolvedValueOnce(Response.json({ ...saved, uncertainMarks: ['q2'], answersVersion: 4 }))
     fetchMock.mockResolvedValueOnce(Response.json({ ...saved, id: 'wrong-attempt' }))
 
     await expect(saveAnswers(attemptId, answers, 2)).resolves.toEqual(saved)
     expect(fetchMock).toHaveBeenCalledWith(`${attemptPath}/answers`, expect.objectContaining({
       method: 'PUT', body: JSON.stringify({ answers, expectedVersion: 2 }),
+    }))
+    await expect(saveAnswers(attemptId, answers, 3, undefined, ['q2'])).resolves.toEqual({
+      ...saved,
+      uncertainMarks: ['q2'],
+      answersVersion: 4,
+    })
+    expect(fetchMock).toHaveBeenLastCalledWith(`${attemptPath}/answers`, expect.objectContaining({
+      method: 'PUT', body: JSON.stringify({ answers, expectedVersion: 3, uncertainMarks: ['q2'] }),
     }))
     await expect(saveAnswers(attemptId, answers, 2)).rejects.toMatchObject(invalidAttempt)
   })

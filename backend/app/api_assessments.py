@@ -47,14 +47,28 @@ def question_view(question: dict) -> dict:
     }
 
 
+def parse_uncertain_marks(row, valid_ids: list[str]) -> list[str]:
+    raw = row["uncertain_marks_json"]
+    if not raw:
+        return []
+    marks = json.loads(raw)
+    if not isinstance(marks, list):
+        return []
+    mark_set = {qid for qid in marks if isinstance(qid, str)}
+    return [qid for qid in valid_ids if qid in mark_set]
+
+
 def attempt_view(row) -> dict:
-    questions = [question_view(question) for question in json.loads(row["questions_json"])]
+    raw_questions = json.loads(row["questions_json"])
+    questions = [question_view(question) for question in raw_questions]
     answers = json.loads(row["answers_json"])
+    uncertain_marks = parse_uncertain_marks(row, [question["id"] for question in raw_questions])
     return {
         "id": row["id"], "roleId": row["role_id"], "roleName": row["role_name"],
         "status": row["status"], "createdAt": row["created_at"], "submittedAt": row["submitted_at"],
         "questionCount": len(questions), "answeredCount": sum(bool(value) for value in answers.values()),
         "questions": questions, "answers": answers, "answersVersion": row["answers_version"],
+        "uncertainMarks": uncertain_marks,
     }
 
 
@@ -204,14 +218,17 @@ def get_attempt_review(attempt_id: str, user_id: str = Depends(require_assessmen
     if row["status"] != "submitted":
         raise HTTPException(409, "请提交测评后再回看作答")
 
+    raw_questions = json.loads(row["questions_json"])
     answers = json.loads(row["answers_json"])
+    uncertain_marks = set(parse_uncertain_marks(row, [question["id"] for question in raw_questions]))
     questions = []
-    for question in json.loads(row["questions_json"]):
+    for question in raw_questions:
         selected = answers.get(question["id"], [])
         correct = question["correct"]
         questions.append({
             **question_view(question),
             "selected": selected, "correct": correct, "isCorrect": set(selected) == set(correct),
+            "isUncertain": question["id"] in uncertain_marks,
             "explanation": question.get("explanation"),
         })
     return {"id": row["id"], "questions": questions}
@@ -230,7 +247,8 @@ def save_answers(
             raise HTTPException(409, {
                 "code": "answers_version_conflict", "message": "答案版本已更新，请同步后重新保存",
             })
-        questions = {q["id"]: q for q in json.loads(row["questions_json"])}
+        raw_questions = json.loads(row["questions_json"])
+        questions = {q["id"]: q for q in raw_questions}
         answers = json.loads(row["answers_json"])
         for question_id, selected in payload.answers.items():
             if question_id not in questions:
@@ -246,9 +264,18 @@ def save_answers(
                 answers[question_id] = sorted(selected)
             else:
                 answers.pop(question_id, None)
+        if payload.uncertainMarks is None:
+            uncertain_marks_json = row["uncertain_marks_json"]
+        else:
+            if any(question_id not in questions for question_id in payload.uncertainMarks):
+                raise HTTPException(422, "不确定标记包含不属于本次测评的题目")
+            mark_set = set(payload.uncertainMarks)
+            ordered_marks = [q["id"] for q in raw_questions if q["id"] in mark_set]
+            uncertain_marks_json = dump(ordered_marks)
         con.execute(
-            "UPDATE attempts SET answers_json=?,answers_version=answers_version+1 WHERE id=? AND user_id=?",
-            (dump(answers), attempt_id, user_id),
+            "UPDATE attempts SET answers_json=?,uncertain_marks_json=?,answers_version=answers_version+1 "
+            "WHERE id=? AND user_id=?",
+            (dump(answers), uncertain_marks_json, attempt_id, user_id),
         )
         return attempt_view(owned_attempt(con, attempt_id, user_id))
 

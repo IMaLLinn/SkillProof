@@ -805,6 +805,17 @@ html:has(.assessment) {
   border: 1.5px solid #f59e0b;
 }
 
+.assessment-legend-swatch.is-uncertain {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: #ffffff;
+  border: 1.5px solid #c4b5fd;
+  color: #5b46d6;
+  font-size: 9px;
+  line-height: 1;
+}
+
 /* ---------- 4 级按钮层级 ---------- */
 
 .assessment-submit-area {

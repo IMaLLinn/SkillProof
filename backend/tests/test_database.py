@@ -116,11 +116,47 @@ class DatabaseTests(unittest.TestCase):
         initialize(settings)
         with closing(sqlite3.connect(settings.database_path)) as migrated:
             after = migrated.execute("SELECT * FROM attempts ORDER BY id").fetchall()
-            self.assertEqual([row[:-2] for row in after], before)
-            self.assertEqual([row[-2:] for row in after], [(0, None), (0, None)])
+            self.assertEqual([row[:-3] for row in after], before)
+            self.assertEqual([row[-3:] for row in after], [(0, None, "[]"), (0, None, "[]")])
             versions = migrated.execute("SELECT version FROM schema_migrations ORDER BY version").fetchall()
-            self.assertEqual(versions, [(1,), (2,), (3,), (4,), (5,), (6,), (7,)])
+            self.assertEqual(versions, [(1,), (2,), (3,), (4,), (5,), (6,), (7,), (8,)])
             self.assertEqual(migrated.execute("PRAGMA integrity_check").fetchone()[0], "ok")
+
+    def test_uncertain_marks_migration_from_v7_preserves_legacy_attempts(self):
+        uid = self.user()
+        submitted_id = self.attempt(uid, submitted=True)
+        draft_id = self.attempt(uid)
+        settings = Settings(database_path=self.settings.database_path.parent / "legacy-v7.db", environment="development")
+        with closing(sqlite3.connect(settings.database_path, isolation_level=None)) as legacy:
+            legacy.execute("CREATE TABLE schema_migrations(version INTEGER PRIMARY KEY, applied_at TEXT NOT NULL)")
+            for path in sorted((BACKEND / "app/migrations").glob("*.sql")):
+                version = int(path.name.split("_", 1)[0])
+                if version >= 8:
+                    continue
+                legacy.executescript(path.read_text(encoding="utf-8"))
+                legacy.execute("INSERT INTO schema_migrations VALUES(?,?)", (version, now_iso()))
+            for table in ("users", "attempts"):
+                columns = [row[1] for row in legacy.execute(f"PRAGMA table_info({table})")]
+                names = ",".join(columns)
+                rows = self.con.execute(f"SELECT {names} FROM {table}").fetchall()
+                legacy.executemany(f"INSERT INTO {table}({names}) VALUES({','.join('?' for _ in columns)})", rows)
+            before = legacy.execute("SELECT * FROM attempts ORDER BY id").fetchall()
+        initialize(settings)
+        initialize(settings)
+        with closing(connect(settings)) as migrated:
+            after = migrated.execute("SELECT * FROM attempts ORDER BY id").fetchall()
+            self.assertEqual([tuple(row)[:-1] for row in after], before)
+            self.assertEqual([row["uncertain_marks_json"] for row in after], ["[]", "[]"])
+            self.assertEqual(
+                migrated.execute("SELECT report_json FROM attempts WHERE id=?", (submitted_id,)).fetchone()[0],
+                self.con.execute("SELECT report_json FROM attempts WHERE id=?", (submitted_id,)).fetchone()[0],
+            )
+            self.assertEqual(
+                migrated.execute("SELECT status FROM attempts WHERE id=?", (draft_id,)).fetchone()[0],
+                "in_progress",
+            )
+            versions = [row[0] for row in migrated.execute("SELECT version FROM schema_migrations ORDER BY version")]
+            self.assertEqual(versions, [1, 2, 3, 4, 5, 6, 7, 8])
 
     def test_seed_does_not_overwrite_existing_question(self):
         row = self.con.execute("SELECT * FROM questions ORDER BY id LIMIT 1").fetchone()

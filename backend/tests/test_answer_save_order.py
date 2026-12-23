@@ -108,10 +108,16 @@ class AnswerSaveOrderTests(unittest.TestCase):
         self.assertEqual(response.status_code, 201, response.text)
         return {"X-CSRF-Token": response.json()["csrfToken"]}
 
-    def save(self, answers, version, *, client=None, headers=None, timeout=3):
-        return (client or self.client).put(self.url + "/answers", json={
-            "answers": answers, "expectedVersion": version,
-        }, headers=self.headers if headers is None else headers, timeout=timeout)
+    def save(self, answers, version, *, client=None, headers=None, timeout=3, uncertain_marks=None):
+        body = {"answers": answers, "expectedVersion": version}
+        if uncertain_marks is not None:
+            body["uncertainMarks"] = uncertain_marks
+        return (client or self.client).put(
+            self.url + "/answers",
+            json=body,
+            headers=self.headers if headers is None else headers,
+            timeout=timeout,
+        )
 
     def persisted(self, answers, version):
         latest = self.client.get(self.url).json()
@@ -185,6 +191,55 @@ class AnswerSaveOrderTests(unittest.TestCase):
         self.assertEqual(sorted(r.status_code for r in responses), [200, 409])
         winner = next(r.json() for r in responses if r.status_code == 200)
         self.persisted(winner["answers"], 1)
+
+    def test_uncertain_marks_cross_device_recovery_and_concurrent_conflict(self):
+        q1, q2 = self.attempt["questions"][0]["id"], self.attempt["questions"][1]["id"]
+        # Second independent device logs into the same account.
+        with httpx.Client(base_url=self.base_url, trust_env=False) as device_two:
+            login = device_two.post("/api/auth/login", json={
+                "email": "owner@example.com", "password": "ordering-acceptance-password",
+            })
+            self.assertEqual(login.status_code, 200, login.text)
+            headers_two = {"X-CSRF-Token": login.json()["csrfToken"]}
+
+            barrier = threading.Barrier(2)
+
+            def mark_from(client, req_headers, marks):
+                barrier.wait(2)
+                return self.save({}, 0, client=client, headers=req_headers, uncertain_marks=marks)
+
+            with ThreadPoolExecutor(max_workers=2) as pool:
+                first = pool.submit(mark_from, self.client, self.headers, [q1])
+                second = pool.submit(mark_from, device_two, headers_two, [q2])
+                responses = [first.result(), second.result()]
+
+            self.assertEqual(sorted(r.status_code for r in responses), [200, 409])
+            winner = next(r.json() for r in responses if r.status_code == 200)
+            conflict = next(r for r in responses if r.status_code == 409)
+            self.assertEqual(conflict.json()["detail"]["code"], "answers_version_conflict")
+            self.assertEqual(winner["answersVersion"], 1)
+
+            # Loser syncs latest version, then retries with merged marks without silent overwrite.
+            synced = device_two.get(self.url).json()
+            self.assertEqual(synced["uncertainMarks"], winner["uncertainMarks"])
+            merged = sorted({*synced["uncertainMarks"], q1, q2})
+            retried = self.save({}, synced["answersVersion"], client=device_two, headers=headers_two, uncertain_marks=merged)
+            self.assertEqual(retried.status_code, 200, retried.text)
+            self.assertEqual(set(retried.json()["uncertainMarks"]), {q1, q2})
+
+            # Delayed stale unmark attempt with old version cannot overwrite newer state.
+            stale = self.save({}, 1, client=self.client, headers=self.headers, uncertain_marks=[])
+            self.assertEqual(stale.status_code, 409)
+
+        # Fresh login on a third device recovers persisted marks.
+        with httpx.Client(base_url=self.base_url, trust_env=False) as device_three:
+            login = device_three.post("/api/auth/login", json={
+                "email": "owner@example.com", "password": "ordering-acceptance-password",
+            })
+            self.assertEqual(login.status_code, 200, login.text)
+            restored = device_three.get(self.url).json()
+            self.assertEqual(set(restored["uncertainMarks"]), {q1, q2})
+            self.assertEqual(restored["answersVersion"], 2)
 
     def test_status_errors_and_save_before_submit(self):
         for body in ({"answers": {}}, {"answers": {}, "expectedVersion": -1},
