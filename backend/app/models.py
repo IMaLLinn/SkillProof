@@ -4,7 +4,14 @@ import re
 import unicodedata
 from typing import Literal
 
-from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
+from pydantic import (
+    BaseModel,
+    ConfigDict,
+    Field,
+    StrictStr,
+    field_validator,
+    model_validator,
+)
 
 from .catalog import DIMENSION_IDS, ROLE_MAP
 from .url_validation import https_url
@@ -93,6 +100,7 @@ class AttemptInput(InputModel):
 class AnswersInput(InputModel):
     expectedVersion: int = Field(ge=0, strict=True)
     answers: dict[str, list[Literal["A", "B", "C", "D"]]] = Field(max_length=18)
+    uncertainMarks: list[StrictStr] | None = Field(default=None, max_length=18)
 
     @field_validator("answers")
     @classmethod
@@ -100,6 +108,17 @@ class AnswersInput(InputModel):
         for qid, selected in value.items():
             if len(qid) > 128 or len(selected) > 4 or len(selected) != len(set(selected)):
                 raise ValueError("答案不能重复，题目ID长度受限")
+        return value
+
+    @field_validator("uncertainMarks")
+    @classmethod
+    def valid_uncertain_marks(cls, value):
+        if value is None:
+            return None
+        if any(not qid.strip() or len(qid) > 128 for qid in value):
+            raise ValueError("不确定标记的题目ID无效")
+        if len(value) != len(set(value)):
+            raise ValueError("不确定标记不能包含重复题目")
         return value
 
 

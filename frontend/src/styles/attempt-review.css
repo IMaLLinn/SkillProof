@@ -64,7 +64,13 @@
 }
 
 .attempt-review__toolbar {
-  margin-bottom: 12px;
+  margin-bottom: 8px;
+}
+
+.attempt-review__summary {
+  margin: 0 0 12px;
+  color: var(--result-muted);
+  font-size: 13px;
 }
 
 .attempt-review__toolbar p,
@@ -103,6 +109,54 @@
   border: 1px solid var(--result-border);
   border-radius: 10px;
   overflow-wrap: anywhere;
+}
+
+.attempt-review__card[data-review-category='uncertain_correct'] {
+  border-left: 3px solid #d97706;
+}
+
+.attempt-review__card[data-review-category='uncertain_wrong'] {
+  border-left: 3px solid #be185d;
+}
+
+.attempt-review__card[data-review-category='plain_wrong'] {
+  border-left: 3px solid #a12633;
+}
+
+.attempt-review__status {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.attempt-review__badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 8px;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+.attempt-review__badge.is-uncertain-correct {
+  border-color: #f5d08a;
+  background: #fff7e6;
+  color: #9a5b00;
+}
+
+.attempt-review__badge.is-uncertain-wrong {
+  border-color: #f5b6d2;
+  background: #fdf2f8;
+  color: #9d174d;
+}
+
+.attempt-review__badge.is-plain-wrong {
+  border-color: #fecaca;
+  background: #fef2f2;
+  color: #a12633;
 }
 
 .attempt-review__verdict {

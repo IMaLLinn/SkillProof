@@ -14,6 +14,7 @@ const baseAttempt: Attempt = {
   answeredCount: 0,
   answersVersion: 1,
   answers: {},
+  uncertainMarks: [],
   questions: [
     {
       id: 'q1',
@@ -39,9 +40,13 @@ const baseAttempt: Attempt = {
   ],
 }
 
-function makeAttempt(answers: Record<string, string[]>, version: number): Attempt {
+function makeAttempt(
+  answers: Record<string, string[]>,
+  version: number,
+  uncertainMarks: string[] = [],
+): Attempt {
   const answeredCount = Object.values(answers).filter((items) => items.length > 0).length
-  return { ...baseAttempt, answers, answeredCount, answersVersion: version }
+  return { ...baseAttempt, answers, answeredCount, answersVersion: version, uncertainMarks }
 }
 
 describe('Assessment page', () => {
@@ -52,16 +57,18 @@ describe('Assessment page', () => {
 
   test('supports single/multiple choice, navigation, clearing, saving and answer-card states', async () => {
     let savedAnswers: Record<string, string[]> = {}
+    let savedMarks: string[] = []
     let version = 1
     stubFetch().mockImplementation(async (url, options) => {
       if (url === '/api/attempts/attempt-96' && (!options?.method || options.method === 'GET')) {
-        return Response.json(makeAttempt(savedAnswers, version))
+        return Response.json(makeAttempt(savedAnswers, version, savedMarks))
       }
       if (url === '/api/attempts/attempt-96/answers' && options?.method === 'PUT') {
         const body = JSON.parse(String(options.body))
         savedAnswers = { ...savedAnswers, ...body.answers }
+        savedMarks = body.uncertainMarks ?? savedMarks
         version += 1
-        return Response.json(makeAttempt(savedAnswers, version))
+        return Response.json(makeAttempt(savedAnswers, version, savedMarks))
       }
       throw new Error(`Unexpected request: ${url}`)
     })
@@ -78,6 +85,7 @@ describe('Assessment page', () => {
     expect(await screen.findByText('前端开发')).toBeTruthy()
     expect(screen.getByText('已答 0 题')).toBeTruthy()
     expect(screen.getByText('未答 2 题')).toBeTruthy()
+    expect(screen.getByText('不确定')).toBeTruthy()
     expect(screen.getByRole<HTMLButtonElement>('button', { name: '已保存' }).disabled).toBe(true)
     expect(screen.getByRole('button', { name: '第 1 题，未作答' }).getAttribute('aria-current')).toBe('step')
 
@@ -171,14 +179,14 @@ describe('Assessment page', () => {
   })
 
   test('debounces edits and serializes autosaves without blocking newer choices', async () => {
-    const requests: { expectedVersion: number; answers: Attempt['answers'] }[] = []
+    const requests: { expectedVersion: number; answers: Attempt['answers']; uncertainMarks?: string[] }[] = []
     let finish!: () => void
     stubFetch().mockImplementation(async (_, options) => {
       if (options?.method !== 'PUT') return Response.json(baseAttempt)
       const body = JSON.parse(String(options.body))
       requests.push(body)
       if (requests.length === 1) await new Promise<void>((resolve) => { finish = resolve })
-      return Response.json(makeAttempt(body.answers, body.expectedVersion + 1))
+      return Response.json(makeAttempt(body.answers, body.expectedVersion + 1, body.uncertainMarks ?? []))
     })
     const guard = vi.fn()
     render(<Assessment attemptId={baseAttempt.id} onResult={vi.fn()} onBack={vi.fn()} registerNavigationGuard={guard} />)
@@ -237,22 +245,124 @@ describe('Assessment page', () => {
     })
   })
 
-  test('resumes at the first blank or last question and keeps marks per attempt', async () => {
-    stubFetch()
-      .mockResolvedValueOnce(Response.json(makeAttempt({ q1: ['a'] }, 2)))
-      .mockResolvedValueOnce(Response.json(makeAttempt({ q1: ['a'], q2: ['b'] }, 3)))
-      .mockResolvedValueOnce(Response.json({ ...baseAttempt, id: 'other' }))
+  test('persists uncertain marks to server, restores across reloads, isolates attempts, and retries on conflict', async () => {
+    const store: Record<string, { answers: Record<string, string[]>; marks: string[]; version: number }> = {
+      'attempt-96': { answers: { q1: ['a'] }, marks: [], version: 2 },
+      other: { answers: {}, marks: ['q1'], version: 1 },
+    }
+    let conflictNext = false
+
+    stubFetch().mockImplementation(async (url, options) => {
+      const target = String(url)
+      const match = /^\/api\/attempts\/([^/]+)(\/answers)?$/.exec(target)
+      if (!match) throw new Error(`Unexpected request: ${target}`)
+      const [, id, suffix] = match
+      const entry = store[id]
+      if (!suffix && (!options?.method || options.method === 'GET')) {
+        return Response.json({
+          ...makeAttempt(entry.answers, entry.version, entry.marks),
+          id,
+        })
+      }
+      if (suffix === '/answers' && options?.method === 'PUT') {
+        if (conflictNext) {
+          conflictNext = false
+          entry.version += 1
+          entry.marks = ['q1', 'q2']
+          return Response.json(
+            { detail: { code: 'answers_version_conflict', message: '答案版本已更新，请同步后重新保存' } },
+            { status: 409 },
+          )
+        }
+        const body = JSON.parse(String(options.body))
+        expect(body.expectedVersion).toBe(entry.version)
+        entry.answers = { ...entry.answers, ...body.answers }
+        entry.marks = body.uncertainMarks ?? entry.marks
+        entry.version += 1
+        return Response.json({
+          ...makeAttempt(entry.answers, entry.version, entry.marks),
+          id,
+        })
+      }
+      throw new Error(`Unexpected request: ${target}`)
+    })
+
     const props = { onResult: vi.fn(), onBack: vi.fn(), registerNavigationGuard: vi.fn() }
-    const first = render(<Assessment {...props} attemptId={baseAttempt.id} />)
+    const first = render(<Assessment {...props} attemptId="attempt-96" />)
     await screen.findByLabelText('main')
+
+    // Toggle uncertain mark and save to server (never relies on sessionStorage).
     fireEvent.click(screen.getByText('标记不确定'))
     expect(screen.getByLabelText('第 2 题，未作答，标记不确定')).toBeTruthy()
+    expect(sessionStorage.length).toBe(0)
+    fireEvent.click(screen.getByRole('button', { name: '保存答案' }))
+    await waitFor(() => expect(screen.getByRole<HTMLButtonElement>('button', { name: '已保存' }).disabled).toBe(true))
+    expect(store['attempt-96'].marks).toEqual(['q2'])
+
+    // Simulate reload / another device: restore server marks and verify attempt isolation.
     first.unmount()
-    const second = render(<Assessment {...props} attemptId={baseAttempt.id} />)
+    const second = render(<Assessment {...props} attemptId="attempt-96" />)
     expect((await screen.findByText('取消标记')).getAttribute('aria-pressed')).toBe('true')
+    expect(screen.getByLabelText('第 2 题，未作答，标记不确定')).toBeTruthy()
+
+    // Unmark during a version conflict, keep local change, then manually retry with synced version.
+    conflictNext = true
+    fireEvent.click(screen.getByText('取消标记'))
+    fireEvent.click(screen.getByRole('button', { name: '保存答案' }))
+    expect((await screen.findByRole('alert')).textContent).toContain('检测到其他端已更新部分题目')
+    expect(screen.getByText('标记不确定').getAttribute('aria-pressed')).toBe('false')
+    fireEvent.click(screen.getByRole('button', { name: '保存本页修改' }))
+    await waitFor(() => expect(screen.getByRole<HTMLButtonElement>('button', { name: '已保存' }).disabled).toBe(true))
+    expect(store['attempt-96'].marks).toEqual(['q1'])
+
+    // Switching to another attempt shows that attempt's isolated server marks.
     second.rerender(<Assessment {...props} attemptId="other" />)
     await screen.findByLabelText('let')
-    expect(screen.getByText('标记不确定').getAttribute('aria-pressed')).toBe('false')
+    expect(screen.getByText('取消标记').getAttribute('aria-pressed')).toBe('true')
+    expect(screen.getByLabelText('第 1 题，未作答，标记不确定')).toBeTruthy()
+  })
+
+  test('retains a reverted uncertain mark after an unconfirmed autosave timeout', async () => {
+    const requests: { expectedVersion: number; answers: Attempt['answers']; uncertainMarks?: string[] }[] = []
+    let version = 2
+    let remoteMarks: string[] = []
+    const answers = { q1: ['a'], q2: ['a'] }
+
+    stubFetch().mockImplementation(async (url, options) => {
+      if (url === '/api/attempts/attempt-96' && (!options?.method || options.method === 'GET')) {
+        return Response.json(makeAttempt(answers, version, remoteMarks))
+      }
+      if (url === '/api/attempts/attempt-96/answers' && options?.method === 'PUT') {
+        const body = JSON.parse(String(options.body))
+        requests.push(body)
+        if (requests.length === 1) throw new Error('network timeout')
+        if (body.expectedVersion !== version) {
+          return Response.json({ detail: { code: 'answers_version_conflict', message: '答案版本已更新' } }, { status: 409 })
+        }
+        remoteMarks = body.uncertainMarks ?? remoteMarks
+        return Response.json(makeAttempt(answers, ++version, remoteMarks))
+      }
+      throw new Error(`Unexpected request: ${url}`)
+    })
+
+    render(<Assessment attemptId={baseAttempt.id} onResult={vi.fn()} onBack={vi.fn()} registerNavigationGuard={vi.fn()} />)
+    await screen.findByText('前端开发')
+    fireEvent.click(screen.getByRole('button', { name: '第 1 题，已作答' }))
+    fireEvent.click(screen.getByRole('button', { name: '标记不确定' }))
+    await screen.findByText('自动保存失败', {}, { timeout: 3000 })
+    expect(requests[0]).toEqual({ expectedVersion: 2, answers: {}, uncertainMarks: ['q1'] })
+
+    fireEvent.click(screen.getByRole('button', { name: '取消标记' }))
+    remoteMarks = ['q1']
+    version = 3
+    fireEvent.click(screen.getByRole('button', { name: '保存答案' }))
+    await screen.findByText('检测到其他端已更新部分题目')
+    expect(requests[1]).toEqual({ expectedVersion: 2, answers: {}, uncertainMarks: [] })
+    expect(screen.getByRole('button', { name: '标记不确定' })).toBeTruthy()
+    fireEvent.click(screen.getByRole('button', { name: '保存本页修改' }))
+    await screen.findByRole('button', { name: '已保存' })
+    expect(requests[2]).toEqual({ expectedVersion: 3, answers: {}, uncertainMarks: [] })
+    expect(remoteMarks).toEqual([])
   })
 
   test('syncs non-conflicting remote edits without overwriting another device answers', async () => {

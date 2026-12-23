@@ -34,7 +34,7 @@ class AttemptReviewTests(unittest.TestCase):
         self.assertEqual(response.status_code, 201, response.text)
         return {"X-CSRF-Token": response.json()["csrfToken"]}
 
-    def submit(self):
+    def submit(self, uncertain_marks=None):
         answers = {
             f"{dimension}-{suffix}": selected
             for dimension, _ in DIMENSIONS
@@ -45,10 +45,12 @@ class AttemptReviewTests(unittest.TestCase):
             "algorithms-medium": ["A", "B", "C"],
             "database-easy-1": ["D"],
         })
-        saved = self.client.put(f"{self.url}/answers", headers=self.headers, json={
-            "answers": answers, "expectedVersion": self.attempt["answersVersion"],
-        })
+        payload = {"answers": answers, "expectedVersion": self.attempt["answersVersion"]}
+        if uncertain_marks is not None:
+            payload["uncertainMarks"] = uncertain_marks
+        saved = self.client.put(f"{self.url}/answers", headers=self.headers, json=payload)
         self.assertEqual(saved.status_code, 200, saved.text)
+        self.attempt["answersVersion"] = saved.json()["answersVersion"]
         submitted = self.client.post(f"{self.url}/submit", headers=self.headers)
         self.assertEqual(submitted.status_code, 200, submitted.text)
         return submitted.json()
@@ -72,7 +74,8 @@ class AttemptReviewTests(unittest.TestCase):
         self.assertEqual([q["id"] for q in questions], [q["id"] for q in self.attempt["questions"]])
         for question, public in zip(questions, self.attempt["questions"], strict=True):
             self.assertEqual({key: question[key] for key in public}, public)
-            self.assertEqual(set(question), set(public) | {"selected", "correct", "isCorrect", "explanation"})
+            self.assertEqual(set(question), set(public) | {"selected", "correct", "isCorrect", "isUncertain", "explanation"})
+            self.assertFalse(question["isUncertain"])
         wrong = {q["id"]: q["selected"] for q in questions if not q["isCorrect"]}
         self.assertEqual(len(wrong), report["questionCount"] - report["correctCount"])
         self.assertEqual(wrong, {
@@ -128,3 +131,38 @@ class AttemptReviewTests(unittest.TestCase):
         review = self.read_review()["questions"]
         self.assertIsNone(review[0]["explanation"])
         self.assertTrue(review[1]["explanation"])
+        self.assertFalse(review[0]["isUncertain"])
+
+    def test_review_preserves_uncertain_marks_and_distinguishes_categories(self):
+        # First mark 3 questions, then unmark one before submitting.
+        initial = self.client.put(
+            f"{self.url}/answers",
+            headers=self.headers,
+            json={
+                "answers": {},
+                "expectedVersion": self.attempt["answersVersion"],
+                "uncertainMarks": ["programming-easy-1", "programming-medium", "algorithms-easy-1"],
+            },
+        )
+        self.assertEqual(initial.status_code, 200, initial.text)
+        self.attempt["answersVersion"] = initial.json()["answersVersion"]
+
+        report = self.submit(uncertain_marks=["programming-easy-1", "programming-medium"])
+        review = self.read_review()
+        by_id = {q["id"]: q for q in review["questions"]}
+
+        # Uncertain but correct
+        self.assertTrue(by_id["programming-easy-1"]["isUncertain"])
+        self.assertTrue(by_id["programming-easy-1"]["isCorrect"])
+        # Uncertain and wrong
+        self.assertTrue(by_id["programming-medium"]["isUncertain"])
+        self.assertFalse(by_id["programming-medium"]["isCorrect"])
+        # Plain wrong (not marked uncertain)
+        self.assertFalse(by_id["database-easy-1"]["isUncertain"])
+        self.assertFalse(by_id["database-easy-1"]["isCorrect"])
+        # Unmarked before submission stays False
+        self.assertFalse(by_id["algorithms-easy-1"]["isUncertain"])
+        self.assertTrue(by_id["algorithms-easy-1"]["isCorrect"])
+        # Report score reflects only exact correctness, unaffected by marks.
+        self.assertEqual(report["correctCount"], 15)
+        self.assertEqual(report["questionCount"], 18)

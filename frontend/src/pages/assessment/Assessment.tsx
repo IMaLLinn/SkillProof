@@ -11,7 +11,7 @@ import {
   hasLocalEdits,
   mergeConflictSummary,
   mergeDisplayAnswers,
-  readMarks,
+  mergeUncertainMarks,
   reconcileRemoteAttempt,
   resolveConflictEdits,
   resumeIndex,
@@ -106,8 +106,7 @@ function AssessmentContent({ attemptId, onResult, onBack, registerNavigationGuar
   const [failedSave, setFailedSave] = useState<'auto' | 'manual' | null>(null)
   const [conflict, setConflict] = useState<ConflictSummary | null>(null)
   const [showMissingPrompt, setShowMissingPrompt] = useState(false)
-  const markKey = `assessment-marks:${attemptId}`
-  const [marks, setMarks] = useState(() => readMarks(markKey))
+  const [marks, setMarkState] = useState<string[]>([])
   const [submitting, setSubmitting] = useState(false)
   const [saveUnconfirmed, setSaveUnconfirmed] = useState(false)
   const [error, setError] = useState('')
@@ -116,6 +115,13 @@ function AssessmentContent({ attemptId, onResult, onBack, registerNavigationGuar
   const request = useRef<AbortController | null>(null)
   const resultShown = useRef(false)
   const localEditsRef = useRef<Answers>({})
+  const marksRef = useRef<string[]>([])
+  const pendingMarkEdits = useRef(new Set<string>())
+
+  function setMarks(next: string[]) {
+    marksRef.current = next
+    setMarkState(next)
+  }
 
   function setEdits(next: Answers) {
     localEditsRef.current = next
@@ -131,12 +137,12 @@ function AssessmentContent({ attemptId, onResult, onBack, registerNavigationGuar
   const answered = questions.filter((item) => (answers[item.id]?.length ?? 0) > 0).length
   const missingNumbers = unansweredQuestionNumbers(questions, answers)
   const progress = total > 0 ? Math.round((answered / total) * 100) : 0
-  const hasEdits = attempt ? hasLocalEdits(questions, localEdits) : false
+  const hasEdits = Boolean(attempt && (hasLocalEdits(questions, localEdits) || !sameChoice(marks, attempt.uncertainMarks)))
   const changed = saveUnconfirmed || hasEdits
   const submitted = attempt?.status === 'submitted'
   const busy = saving !== null || submitting
   const locked = saving === 'manual' || submitting || submitted
-  const marked = question && marks.includes(question.id)
+  const marked = Boolean(question && marks.includes(question.id))
   const remaining = total - answered
   const hasSameQuestionConflict = (conflict?.conflicting.length ?? 0) > 0
   const conflictQuestionIds = new Set(conflict?.conflicting.map((item) => item.questionId) ?? [])
@@ -147,6 +153,8 @@ function AssessmentContent({ attemptId, onResult, onBack, registerNavigationGuar
     getAttempt(attemptId, controller.signal).then((data) => {
       if (controller.signal.aborted) return
       setAttempt(data)
+      setMarks(data.uncertainMarks ?? [])
+      pendingMarkEdits.current.clear()
       setEdits({})
       setConflict(null)
       setShowMissingPrompt(false)
@@ -184,7 +192,7 @@ function AssessmentContent({ attemptId, onResult, onBack, registerNavigationGuar
         return false
       }
       if (changed && !submitted) {
-        setError('有未保存的答案，请先保存后再离开。')
+        setError('有未保存的作答修改，请先保存后再离开。')
         return false
       }
       return true
@@ -197,15 +205,6 @@ function AssessmentContent({ attemptId, onResult, onBack, registerNavigationGuar
     resultShown.current = true
     onResult(attempt.id)
   }, [submitted, attempt, onResult])
-
-  useEffect(() => {
-    try {
-      if (submitted || !marks.length) sessionStorage.removeItem(markKey)
-      else sessionStorage.setItem(markKey, JSON.stringify(marks))
-    } catch {
-      // 浏览器禁用存储时，标记仍可在当前页面使用。
-    }
-  }, [markKey, marks, submitted])
 
   function reload() {
     setLoading(true)
@@ -243,18 +242,29 @@ function AssessmentContent({ attemptId, onResult, onBack, registerNavigationGuar
     applyAnswerChange(question.id, [])
   }
 
+  function toggleMark() {
+    if (!question || locked) return
+    setFailedSave(null)
+    setError('')
+    if (pending.current || saveUnconfirmed) pendingMarkEdits.current.add(question.id)
+    setMarks(marked ? marksRef.current.filter((id) => id !== question.id) : [...marksRef.current, question.id])
+  }
+
   async function storeAnswers(source: 'save' | 'submit', signal?: AbortSignal) {
     if (!attempt) return null
     const baseAttempt = attempt
     const sentEdits = buildSavePayload(questions, localEditsRef.current)
-    if (Object.keys(sentEdits).length === 0 && !saveUnconfirmed) {
+    const baseMarks = baseAttempt.uncertainMarks ?? []
+    const sentMarks = marksRef.current
+    const marksChanged = !sameChoice(baseMarks, sentMarks) || pendingMarkEdits.current.size > 0
+    if (Object.keys(sentEdits).length === 0 && !marksChanged && !saveUnconfirmed) {
       return baseAttempt
     }
 
     setSaveUnconfirmed(true)
     let data: Attempt
     try {
-      data = await saveAnswers(baseAttempt.id, sentEdits, baseAttempt.answersVersion, signal)
+      data = await saveAnswers(baseAttempt.id, sentEdits, baseAttempt.answersVersion, signal, marksChanged ? sentMarks : undefined)
     } catch (err) {
       if (signal?.aborted || (err instanceof ApiError && err.status === 401)) throw err
       const latest = await getAttempt(baseAttempt.id, signal).catch(() => null)
@@ -262,6 +272,8 @@ function AssessmentContent({ attemptId, onResult, onBack, registerNavigationGuar
       if (latest) {
         if (latest.status === 'submitted') {
           setAttempt(latest)
+          setMarks(latest.uncertainMarks ?? [])
+          pendingMarkEdits.current.clear()
           setEdits({})
           setConflict(null)
           setSaveUnconfirmed(false)
@@ -270,8 +282,11 @@ function AssessmentContent({ attemptId, onResult, onBack, registerNavigationGuar
         const isConflictError = err instanceof ApiError && err.status === 409
           && (err.code === 'answers_version_conflict' || latest.answersVersion > baseAttempt.answersVersion)
         if (!isConflictError && latest.answersVersion > baseAttempt.answersVersion
-          && confirmSentAnswers(questions, baseAttempt.answers, sentEdits, latest.answers)) {
+          && confirmSentAnswers(questions, baseAttempt.answers, sentEdits, latest.answers)
+          && sameChoice(sentMarks, latest.uncertainMarks)) {
           setAttempt(latest)
+          setMarks(mergeUncertainMarks(questions, sentMarks, marksRef.current, latest.uncertainMarks ?? []))
+          pendingMarkEdits.current.clear()
           setEdits(dropConfirmedEdits(localEditsRef.current, sentEdits, latest.answers))
           setSaveUnconfirmed(false)
           setConflict((current) => resolveConflictEdits(current, latest.answersVersion))
@@ -287,6 +302,8 @@ function AssessmentContent({ attemptId, onResult, onBack, registerNavigationGuar
             source,
           )
           setAttempt(latest)
+          setMarks(mergeUncertainMarks(questions, baseMarks, marksRef.current, latest.uncertainMarks ?? [], pendingMarkEdits.current))
+          pendingMarkEdits.current.clear()
           setEdits(nextLocalEdits)
           setConflict((current) => mergeConflictSummary(current, nextConflict))
           setSaveUnconfirmed(false)
@@ -308,10 +325,12 @@ function AssessmentContent({ attemptId, onResult, onBack, registerNavigationGuar
     if (data.status === 'submitted') throw new Error('测评已经提交，不能再保存答案')
     const allSentConfirmed = Object.entries(sentEdits)
       .every(([qid, choice]) => sameChoice(choice, data.answers[qid]))
-    if (!allSentConfirmed) {
+    if (!allSentConfirmed || (marksChanged && !sameChoice(sentMarks, data.uncertainMarks))) {
       throw new Error('服务器尚未确认全部答案，请重新保存')
     }
     setAttempt(data)
+    setMarks(mergeUncertainMarks(questions, sentMarks, marksRef.current, data.uncertainMarks ?? []))
+    pendingMarkEdits.current.clear()
     setEdits(dropConfirmedEdits(localEditsRef.current, sentEdits, data.answers))
     setSaveUnconfirmed(false)
     setConflict((current) => resolveConflictEdits(current, data.answersVersion))
@@ -347,7 +366,7 @@ function AssessmentContent({ attemptId, onResult, onBack, registerNavigationGuar
     if (!changed || busy || submitted || failedSave || conflict) return
     const timer = window.setTimeout(() => void autoSave(), 800)
     return () => window.clearTimeout(timer)
-  }, [localEdits, changed, busy, submitted, failedSave, conflict])
+  }, [localEdits, marks, changed, busy, submitted, failedSave, conflict])
 
   async function submit(confirmedAfterConflict = false) {
     if (!attempt || !question || submitted || pending.current) return
@@ -379,7 +398,7 @@ function AssessmentContent({ attemptId, onResult, onBack, registerNavigationGuar
     setError('')
     let confirmedAttempt: Attempt | null = attempt
     try {
-      if (hasLocalEdits(questions, localEditsRef.current) || saveUnconfirmed) {
+      if (hasLocalEdits(questions, localEditsRef.current) || !sameChoice(marksRef.current, attempt.uncertainMarks) || saveUnconfirmed) {
         confirmedAttempt = await storeAnswers('submit', signal)
         if (!confirmedAttempt || signal?.aborted) return
       }
@@ -395,6 +414,8 @@ function AssessmentContent({ attemptId, onResult, onBack, registerNavigationGuar
       if (signal?.aborted) return
       if (latest?.status === 'submitted') {
         setAttempt(latest)
+        setMarks(latest.uncertainMarks ?? [])
+        pendingMarkEdits.current.clear()
         setEdits({})
         setConflict(null)
         return
@@ -412,6 +433,8 @@ function AssessmentContent({ attemptId, onResult, onBack, registerNavigationGuar
           'submit',
         )
         setAttempt(latest)
+        setMarks(mergeUncertainMarks(questions, base.uncertainMarks ?? [], marksRef.current, latest.uncertainMarks ?? [], pendingMarkEdits.current))
+        pendingMarkEdits.current.clear()
         setEdits(nextLocalEdits)
         setConflict((current) => mergeConflictSummary(current, nextConflict))
         setSaveUnconfirmed(false)
@@ -447,6 +470,8 @@ function AssessmentContent({ attemptId, onResult, onBack, registerNavigationGuar
 
   function handleDiscardLocalEdits() {
     if (busy) return
+    setMarks(attempt?.uncertainMarks ?? [])
+    pendingMarkEdits.current.clear()
     setEdits({})
     setConflict((current) => resolveConflictEdits(current))
     setSaveUnconfirmed(false)
@@ -725,10 +750,8 @@ function AssessmentContent({ attemptId, onResult, onBack, registerNavigationGuar
                       type="button"
                       className="assessment-btn-ghost assessment-mark"
                       aria-pressed={marked}
-                      disabled={submitted}
-                      onClick={() => setMarks(marked
-                        ? marks.filter((id) => id !== question.id)
-                        : [...marks, question.id])}
+                      disabled={locked}
+                      onClick={toggleMark}
                     >
                       <span aria-hidden="true">{marked ? '★' : '☆'} </span>
                       {marked ? '取消标记' : '标记不确定'}
@@ -851,6 +874,10 @@ function AssessmentContent({ attemptId, onResult, onBack, registerNavigationGuar
                     <span className="assessment-legend-item">
                       <span className="assessment-legend-swatch is-current" />
                       当前题
+                    </span>
+                    <span className="assessment-legend-item">
+                      <span className="assessment-legend-swatch is-uncertain" aria-hidden="true">★</span>
+                      不确定
                     </span>
                     {hasSameQuestionConflict && (
                       <span className="assessment-legend-item">

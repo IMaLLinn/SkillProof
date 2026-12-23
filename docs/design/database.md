@@ -118,6 +118,7 @@ T01 采用 HttpOnly Cookie 携带服务端会话凭据，因此需要此表。
 | resources_json | TEXT | 当前迁移保留的后续资源快照字段；Alpha 可显式写入 `[]`，无默认值 |
 | answers_json | TEXT | 用户选择，默认 `{}` |
 | answers_version | INTEGER | `002_answers_version.sql` 新增，非空、默认 0、CHECK 大于等于 0；已有记录保留答案并补 0，成功保存答案时在同一事务中递增 |
+| uncertain_marks_json | TEXT | `008_uncertain_marks.sql` 新增，非空、默认 `[]`；保存本次测评中用户标记为不确定的题目 ID 数组（按原题序），迁移前的旧草稿和历史记录自动补 `[]`，不改变原答案和历史报告 |
 | report_json | TEXT，可空 | 已提交结果快照 |
 | reused_question_count | INTEGER | 默认 0，后续抽题业务使用；T02 不实现其计算 |
 

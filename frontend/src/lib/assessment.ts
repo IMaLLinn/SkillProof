@@ -26,13 +26,17 @@ export function resumeIndex({ questions, answers }: Attempt) {
   return first < 0 ? Math.max(0, questions.length - 1) : first
 }
 
-export function readMarks(key: string): string[] {
-  try {
-    const ids: unknown = JSON.parse(sessionStorage.getItem(key) ?? '[]')
-    return Array.isArray(ids) && ids.every((id) => typeof id === 'string') ? ids : []
-  } catch {
-    return []
-  }
+export function mergeUncertainMarks(
+  questions: readonly Question[],
+  base: string[],
+  local: string[],
+  remote: string[],
+  pendingMarkEdits?: ReadonlySet<string>,
+) {
+  return questions.filter(({ id }) => {
+    const localChanged = base.includes(id) !== local.includes(id) || pendingMarkEdits?.has(id)
+    return localChanged ? local.includes(id) : remote.includes(id)
+  }).map(({ id }) => id)
 }
 
 export function sameChoice(left?: readonly string[], right?: readonly string[]) {

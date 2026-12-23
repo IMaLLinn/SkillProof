@@ -1,0 +1,16 @@
+{
+  "required_tests": [
+    "test_answer_save_order.AnswerSaveOrderTests.test_uncertain_marks_cross_device_recovery_and_concurrent_conflict",
+    "test_assessments.AssessmentTests.test_uncertain_marks_persist_isolate_and_validate_ownership",
+    "test_assessments.AssessmentTests.test_uncertain_marks_do_not_alter_scoring_or_weights",
+    "test_attempt_review.AttemptReviewTests.test_review_preserves_uncertain_marks_and_distinguishes_categories",
+    "test_database.DatabaseTests.test_uncertain_marks_migration_from_v7_preserves_legacy_attempts",
+    "frontend/tests/assessmentUtils.test.ts > assessment logic helpers > computes resume index and reconciles concurrent mark edits",
+    "frontend/tests/Assessment.test.tsx > Assessment page > persists uncertain marks to server, restores across reloads, isolates attempts, and retries on conflict",
+    "frontend/tests/AttemptReview.test.tsx > AttemptReview > distinguishes and filters uncertain-correct, uncertain-wrong, and plain-wrong questions",
+    "frontend/tests/AttemptReview.test.tsx > AttemptReview > defaults omitted isUncertain to false for legacy responses and rejects invalid values",
+    "frontend/tests/api.test.ts > assessment requests > normalizes valid uncertainMarks and rejects malformed or foreign marks",
+    "frontend/tests/integration/apiIntegration.test.ts > API integration > persists uncertain marks across logins and devices, guards conflicts, isolates accounts/attempts, and exposes them in review",
+    "frontend/tests/Assessment.test.tsx > Assessment page > retains a reverted uncertain mark after an unconfirmed autosave timeout"
+  ]
+}

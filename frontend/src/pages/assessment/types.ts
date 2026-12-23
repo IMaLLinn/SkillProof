@@ -21,6 +21,7 @@ export type Attempt = {
   questions: Question[]
   answers: Answers
   answersVersion: number
+  uncertainMarks?: string[]
 }
 
 export type AssessmentResult = {
