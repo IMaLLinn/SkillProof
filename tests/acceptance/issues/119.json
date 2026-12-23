@@ -10,6 +10,8 @@
     "frontend/tests/AppHome.test.tsx > logs in and starts an assessment under SkillProof base",
     "frontend/tests/AppHome.test.tsx > retries the summary and opens the latest submitted report, history, wrongbook and pending attempt",
     "frontend/tests/homeSummary.test.ts > homeSummary > reports unavailable comparisons when submitted history lacks usable scores or dimensions",
-    "frontend/tests/homeSummary.test.ts > homeSummary > orders equal submission times by creation time and identifies the most recent score"
+    "frontend/tests/homeSummary.test.ts > homeSummary > orders equal submission times by creation time and identifies the most recent score",
+    "frontend/tests/e2e/personal-home-navigation.test.ts > desktop > 桌面端个人首页与全站导航回归 > 首次登录引导、进行中进度、六维画像、同岗位趋势及统一顶部导航",
+    "frontend/tests/e2e/mobile-home-navigation.test.ts > mobile > 移动端个人首页与全站导航回归 > 移动端首页状态流转、统一导航切换与布局无横向溢出"
   ]
 }

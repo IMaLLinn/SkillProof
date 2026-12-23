@@ -59,47 +59,49 @@ $env:PYTHONPATH = 'backend'
 | `frontend/tests/e2e/retake-history.test.ts` | `desktop` (1280×800) | 同岗位（前端开发）首次完整测评、历史页单条记录提示、点击“复测该岗位”完成第二次完整 18 题测评、勾选同岗位两条已提交记录展示六维雷达与差值对比表、清空对比选择 | 通过 |
 | `frontend/tests/e2e/conflict-and-network.test.ts` | `desktop` (1280×800) | 双标签页打开同一测评，标签页 A 先保存推进版本、标签页 B 旧版本触发真实 409 冲突并展示错误提示与“重新保存”、同步版本后重试保存成功并在标签页 A 刷新验证 | 通过 |
 | `frontend/tests/e2e/conflict-and-network.test.ts` | `desktop` (1280×800) | 岗位目录加载网络中断展示错误提示并点击“重新加载”恢复；答题保存网络中断展示保存失败与“重新保存”并在网络恢复后重试保存落库 | 通过 |
+| `frontend/tests/e2e/uncertain-marks-review.test.ts` | `desktop` (1280×800) | 不确定标记添加/取消与答题卡图例、不依赖 `sessionStorage`、刷新及独立浏览器上下文跨设备恢复、双端并发修改触发 409 冲突并合并保存不静默覆盖、交卷冻结后复盘分类汇总与全部 6 项筛选按钮、复测新实例隔离（`#117`） | 通过 |
+| `frontend/tests/e2e/personal-home-navigation.test.ts` | `desktop` (1280×800) | 统一顶部导航与当前页高亮、首次登录引导与真实 KPI 初始态、后端岗位长知识点折叠展开、进行中测评进度条与续答入口、提交后六维画像与待复习错题卡片、同岗位复测后的趋势折线图与真实分差（`#119`） | 通过 |
 | `frontend/tests/e2e/mobile-regression.test.ts` | `mobile` (Pixel 5, 393×851) | 移动端品牌区展示与各核心页面无横向溢出、注册登录、选岗、自动保存刷新续答、18 题作答提交、能力画像、作答复盘错题筛选、错题本详情及移动端返回列表按钮、掌握状态切换、历史记录页展示 | 通过 |
+| `frontend/tests/e2e/mobile-home-navigation.test.ts` | `mobile` (Pixel 5, 393×851) | 移动端个人首页首次登录、进行中进度、提交后六维画像与待复习错题状态流转，后端知识点展开及统一顶部导航切换，全流程无横向溢出（`#119`） | 通过 |
 
 ### 二、待后续集成的测试（未合并新功能，已显式 `test.fixme`，不计入通过）
 
-以下 3 条用例独立存放于 `frontend/tests/e2e/pending-integration.test.ts`，对应其他分支或未合并 Issue 的功能，当前 `main` 尚未包含对应实现，执行时显式标记为 `skipped`（`test.fixme`），不会被 `scripts/run_e2e_tests.py` 计入通过列表：
+以下 1 条用例独立存放于 `frontend/tests/e2e/pending-integration.test.ts`，对应尚未接入前端分页交互的功能，执行时显式标记为 `skipped`（`test.fixme`），不会被 `scripts/run_e2e_tests.py` 计入通过列表：
 
-1. 不确定标记跨会话持久化并在作答复盘页按标记筛选（待 `Issue #117` 合并）
-2. 历史测评记录前端分页加载与翻页交互（后端 `#112` 已合并，待前端分页 UI 接入）
-3. 个人首页视觉统一与新增展示模块回归（待 `Issue #119` 合并）
+1. 历史测评记录前端分页加载与翻页交互（后端 `#112` 已合并，待前端分页 UI 接入）
 
 ## 稳定性与失败留痕验证
 
 - 全部用例采用语义化定位（`getByRole`、`getByLabel`、`getByText` 等），未使用固定 `waitForTimeout`，不依赖随机题号或硬编码题目答案：
   - 单多选回归选用题库配额保证含多选题的岗位（前端开发 / 测试开发），按题型徽标动态定位单选与多选题；
-  - 错题重练直接从错题详情页读取展示的“正确答案”进行重练，不依赖随机抽题内容或直连数据库。
+  - 错题重练直接从错题详情页读取展示的“正确答案”进行重练，不依赖随机抽题内容或直连数据库；
+  - 不确定标记复盘回归按已标记的多选题必错特性与复盘分类统计等式校验，覆盖全部 6 项筛选按钮及空态文案，不依赖随机抽题结果。
 - 失败产物留痕已通过一次真实失败（初版网络故障用例受 React `<StrictMode>` 双挂载影响导致首次拦截被提前消费）实际验证：`frontend/test-results/` 成功保留了失败截图（`test-failed-1.png`）、Playwright Trace（`trace.zip`）、页面快照（`error-context.md`）以及前后端服务日志（`server-logs/backend.log`、`server-logs/frontend.log`）；并已修正诊断附件捕获逻辑，确保异常时附加 `browser-diagnostics.txt`。
 
 ## 本轮实测结果汇总
 
-> 以下数据来自最新 main 上本分支的实际运行。前端使用 npm run coverage，后端使用 coverage run 并设置 PYTHONUTF8=1，以保证 Windows 子进程输出编码一致。
+> 以下数据来自 `main`（合并 PR #125 后，基线 `c721b14`）上的实际运行结果（Linux Ubuntu 24.04、Python 3.12.16、Node.js v22.23.5）。
 
-| 检查项 | 执行命令 | 通过 | 失败 | 跳过（待合并） | 耗时 |
-|---|---|---:|---:|---:|---|
-| Playwright 浏览器回归 | `.\backend\.venv\Scripts\python.exe -X utf8 scripts/run_e2e_tests.py` | 6 | 0 | 3 | 29.8s |
-| Vitest 前端单元/组件测试 | `.\backend\.venv\Scripts\python.exe -X utf8 scripts/run_frontend_tests.py` | 109 | 0 | 0 | — |
-| 前后端 API 集成测试 | `.\backend\.venv\Scripts\python.exe -X utf8 scripts/run_integration_tests.py` | 7 | 0 | 0 | — |
-| 后端单元与 QA 自测 | `$env:PYTHONPATH='backend'; .\backend\.venv\Scripts\python.exe -X utf8 scripts/run_backend_tests.py` | 216 | 0 | 0 | 63.5s |
-| Ruff 静态检查 | `.\backend\.venv\Scripts\python.exe -m ruff check backend scripts` | 通过 | 0 | 0 | — |
-| 前端 Lint 与类型构建 | `npm run lint`、`npm run build` | 通过 | 0 | 0 | — |
+| 检查项 | 执行命令 | 通过 | 失败 | 跳过（待合并） |
+|---|---|---:|---:|---:|
+| Playwright 浏览器回归 | `python scripts/run_e2e_tests.py` | 9 | 0 | 1 |
+| Vitest 前端单元/组件测试 | `python scripts/run_frontend_tests.py` | 141 | 0 | 0 |
+| 前后端 API 集成测试 | `python scripts/run_integration_tests.py` | 9 | 0 | 0 |
+| 后端单元与 QA 自测 | `PYTHONPATH=backend python scripts/run_backend_tests.py` | 227 | 0 | 0 |
+| Ruff 静态检查 | `python -m ruff check backend scripts` | 通过 | 0 | 0 |
+| 前端 Lint 与类型构建 | `npm run lint`、`npm run build` | 通过 | 0 | 0 |
 
 说明：
 
-- 现有已合并功能回归用例共 6 条（桌面端 5 条 + 移动端 1 条），全部执行通过；
-- 未合并新功能的 3 条用例显式使用 `test.fixme` 跳过，不计入 `passed_tests`，不提前宣称通过；
-- 首次基于最新 main 运行时有 4 条通过、2 条失败、4 条跳过，失败原因为 PR #115 修改了错题数量文本和移动端返回按钮定位。已更新定位并补充岗位筛选断言；失败留痕机制经真实失败触发并验证，确认 `frontend/test-results/` 保留了失败截图、Trace、页面快照、浏览器诊断日志及前后端服务日志。
+- 已合并功能回归用例共 9 条（桌面端 7 条 + 移动端 2 条），全部执行通过；
+- 待前端分页 UI 接入的 1 条用例显式使用 `test.fixme` 跳过，不计入 `passed_tests`，不提前宣称通过；
+- `#117` 与 `#119` 新增的 3 条 Playwright E2E 用例 ID 已同步登记在 `tests/acceptance/issues/117.json`、`tests/acceptance/issues/119.json` 与 `tests/acceptance/issues/120.json`。
 
 ## 合并前集成回归
 
-另在临时副本中合并 #116、#117、#118、#119 与本分支，检查其共同运行。首次集成时由于首页和全站导航改造，原有文本定位产生冲突。调整为主内容区域的语义化定位，并兼容新旧导航按钮后，独立 main 基线再次通过 6 条、跳过 3 条（29.8s），五项合并预演同样通过 6 条、跳过 3 条（29.9s）。三条待集成用例仍保持 fixme，不计入通过。
+初始建立 E2E 框架时（Issue #120），曾在临时副本中合并 `#116`、`#117`、`#118`、`#119` 预演通过 6 条基础用例。上述功能全部正式合入 `main` 后，本轮补齐 `#117` 与 `#119` 对应的 3 条桌面端与移动端浏览器回归用例，全量 9 条回归用例一次通过、仅保留 1 条未接入前端 UI 的历史分页 `fixme`。
 
 ## 已知限制与后续事项
 
-- 本机 Python 版本为 3.12.10、Node.js 为 v24.15.0，与 CI（Python 3.13.9、Node.js 24.12.0）存在小版本差异；CI 中的 `e2e-checks` 需在创建 PR 后由 GitHub Actions Ubuntu Runner 实际验证。
-- 本任务的 Playwright E2E 与 QA 自测 ID 已登记在 `tests/acceptance/issues/120.json`。
+- 本机与 CI（Python 3.13.9、Node.js 24.12.0）存在小版本差异，提 PR 后仍需由 GitHub Actions Ubuntu Runner 的 `e2e-checks` 与 `qa-checks` 最终确认。
+- 本任务的 Playwright E2E 与 QA 自测 ID 已登记在 `tests/acceptance/issues/120.json`（并分别同步至 `117.json`、`119.json`）。

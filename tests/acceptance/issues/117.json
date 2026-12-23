@@ -11,6 +11,7 @@
     "frontend/tests/AttemptReview.test.tsx > AttemptReview > defaults omitted isUncertain to false for legacy responses and rejects invalid values",
     "frontend/tests/api.test.ts > assessment requests > normalizes valid uncertainMarks and rejects malformed or foreign marks",
     "frontend/tests/integration/apiIntegration.test.ts > API integration > persists uncertain marks across logins and devices, guards conflicts, isolates accounts/attempts, and exposes them in review",
-    "frontend/tests/Assessment.test.tsx > Assessment page > retains a reverted uncertain mark after an unconfirmed autosave timeout"
+    "frontend/tests/Assessment.test.tsx > Assessment page > retains a reverted uncertain mark after an unconfirmed autosave timeout",
+    "frontend/tests/e2e/uncertain-marks-review.test.ts > desktop > 桌面端不确定标记与复盘分类回归 > 不确定标记跨会话持久化、多端并发不覆盖与作答复盘分类筛选"
   ]
 }
